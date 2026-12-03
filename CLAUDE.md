@@ -29,13 +29,14 @@ Deployment is automatic: every push to `main` triggers GitHub Actions to build a
 ```
 App.js           — root state, holds allCards + filteredCards, passes dispatch to Search
   Search.jsx     — all filter UI; owns the FlexSearch index; emits filtered card arrays upward
+    filters.mjs         — filter, count, sort and query-string rules (no React)
     EmojiTextField.jsx  — text input with inline SVG icons
     EmojiButton.jsx     — icon buttons that append an `[Icon]` token to the search text
   InfiniteScroll
     Card.jsx     — renders a single card with background image + ability icons
 ```
 
-**Filter types in Search.jsx:** text search (name, latin name, ability text), group (main/starter/forage, the header counts), length buckets (small/medium/large), zones (sunlight/twilight/midnight), tags (Bioluminescent, Camouflage, Electric, Predator, Venomous).
+**Filters and sorting:** the rules live in `src/search/filters.mjs` (pure functions, tested by `test/filters.test.mjs` under `npm run test:data`); `Search.jsx` only draws them. Text search (name, latin name, ability text) runs first, then the filters: deck (main/starter/forage, the header counts), expansion, zone (lives in any selected zone), length (small < 50 cm, medium < 150 cm, large), ability type, cost (shows fish paid only with the selected resources; "consume" and "free" are chips too), points (1–2, 3–4, 5–6, 7+), coral needed (none/any/green/purple/blue), and tags (has all selected). Sort by number, name, points, total cost or length, either way; ties stay in number order and entries without a value stay last. A filter on something the forage fish do not have (ability, cost, points, coral, tags) hides them. Chip counts count the cards on screen, without the forage fish. The view is kept in the query string (`?zone=twilight&sort=points&order=desc`), so links can be shared and Back works.
 
 ## Card Data
 
