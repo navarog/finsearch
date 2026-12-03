@@ -1,0 +1,15 @@
+{
+ "note": "The typo set's counts, before (text search only) and with the suggestions, and the control queries that found nothing in the text search but show a guess. Checked by test/typo-search.test.mjs; re-recorded only with UPDATE_TYPO_SNAPSHOT=1, see that test.",
+ "typos": 1488,
+ "before": {
+  "first": 50,
+  "six": 54
+ },
+ "after": {
+  "first": 1355,
+  "six": 1472
+ },
+ "newlyShowing": [
+  "tuck"
+ ]
+}
