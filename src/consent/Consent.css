@@ -1,0 +1,88 @@
+/* The banner uses the footer's panel: dark text on a light, rounded panel.
+   `.page-edge` (src/footer/Footer.css) lines it up with the card grid. */
+.consent-slot {
+  margin-bottom: 12px;
+}
+
+.consent-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background-color: rgba(245, 246, 241, 0.97);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  color: #2b2b2b;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.consent-banner:focus {
+  outline: none;
+}
+
+.consent-banner:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+}
+
+.consent-text {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.consent-text h2 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: bold;
+}
+
+.consent-text p {
+  margin: 2px 0 0;
+}
+
+.consent-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 12px;
+}
+
+/* Both answers share this one rule: same size, colour and weight. */
+.consent-choice {
+  min-width: 96px;
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1px solid #2b2b2b;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #2b2b2b;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Only where there is a real pointer: on a touch screen a hover stays on the
+   button last tapped, and one answer would look picked when the banner
+   comes back. */
+@media (hover: hover) {
+  .consent-choice:hover {
+    background-color: #e8e9e3;
+  }
+}
+
+.consent-choice:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .consent-actions {
+    flex: 1 1 100%;
+  }
+
+  .consent-choice {
+    flex: 1 1 0;
+  }
+}

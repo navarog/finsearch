@@ -23,8 +23,8 @@ test("the page is not blank and cards render", async ({ page, context }) => {
   await expect(groupCounter(page, "Cards")).toHaveText("200");
   await expect(groupCounter(page, "Starters")).toHaveText("15");
   await imagesSettled(page);
-  // The analytics tag is in the page; the request was blocked, not sent.
-  expect(context.analyticsBlocked.length).toBeGreaterThan(0);
+  // Nothing asks Google for anything until the visitor accepts (e2e/consent.spec.mjs).
+  expect(context.analyticsBlocked).toEqual([]);
   expectHealthyPage(page);
 });
 

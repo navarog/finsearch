@@ -69,6 +69,13 @@ npm run test:e2e
 They block Google Analytics, so a test run never sends a hit, and fail on
 console errors or broken requests for the site's own files.
 
+`e2e/consent.spec.mjs` checks the analytics question: no request to Google
+before an answer or after "Decline", the tag after "Accept", the answer kept
+after a reload, the footer link that asks again, the keyboard, and that the
+banner covers neither the search box nor the first row of cards.
+`src/consent/` and that spec are the same in the three React repos;
+`test/consent.test.mjs` pins them, like the footer's list of sites.
+
 **Visual comparison** of two builds, for example `main` and your branch.
 It takes the same screenshots of both, then writes
 `visual-diff-report/index.html` with the images side by side and the share
