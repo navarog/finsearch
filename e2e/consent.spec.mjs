@@ -106,6 +106,15 @@ test("the footer link asks again, and a later No switches the tag off", async ({
   expectHealthyPage(page);
 });
 
+test("a yes older than 180 days is asked again, and loads nothing meanwhile", async ({ page, context }) => {
+  const key = `${SITE}.analytics-choice`;
+  const old = new Date(Date.now() - 181 * 24 * 60 * 60 * 1000).toISOString();
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [key, JSON.stringify({ choice: "granted", date: old })]);
+  await open(page);
+  await expect(banner(page)).toBeVisible();
+  expect(context.analyticsBlocked).toEqual([]);
+});
+
 test("the keyboard reaches both answers in order, with a visible focus ring", async ({ page }) => {
   await open(page);
   await searchBox(page).focus();
