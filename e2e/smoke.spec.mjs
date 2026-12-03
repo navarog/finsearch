@@ -64,7 +64,8 @@ test("the tag filter narrows the list to bioluminescent fish", async ({ page }) 
     .locator(".title")
     .evaluateAll((titles) => titles.filter((t) => t.querySelector("img[alt='Bioluminescent']")).length);
   expect(tagged).toBe(27);
-  expect(new URL(page.url()).searchParams.get("tags")).toBe("Bioluminescent");
+  // The address follows the click a moment later, so wait for it.
+  await expect.poll(() => new URL(page.url()).searchParams.get("tags")).toBe("Bioluminescent");
   expectHealthyPage(page);
 });
 
@@ -78,7 +79,7 @@ test("the expansion filter narrows the list to the base game", async ({ page }) 
   await expect(groupCounter(page, "Cards")).toHaveText("125");
   await expect(groupCounter(page, "Starters")).toHaveText("10");
   await expect(cards(page).locator(".expansion-logo")).toHaveCount(0);
-  expect(new URL(page.url()).searchParams.get("expansion")).toBe("base");
+  await expect.poll(() => new URL(page.url()).searchParams.get("expansion")).toBe("base");
   expectHealthyPage(page);
 });
 
