@@ -1,0 +1,187 @@
+[
+ {
+  "id": "c-consume-from-hand-sr",
+  "scope": "card",
+  "cards": [
+   {
+    "id": 140,
+    "name": "Basking Shark"
+   },
+   {
+    "id": 144,
+    "name": "Bluering Angelfish"
+   }
+  ],
+  "confidence": "medium",
+  "reason": "Asked about the Bluering Angelfish, the answer names the two tuck icons but not which one this card has. Finsearch's data shows the tuck-under-this-fish icon on both cards, but the publisher did not say so.",
+  "text": "This benefit consumes a shorter fish from your hand and tucks it under this fish.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-4/#comment-162433"
+  ]
+ },
+ {
+  "id": "c-kawakawa",
+  "scope": "card",
+  "cards": [
+   {
+    "id": 68,
+    "name": "Kawakawa"
+   }
+  ],
+  "confidence": "medium",
+  "reason": "The answer says an egg on each fish in the blue dive site, but finsearch's data shows the Kawakawa without \"on each\" (one egg), unlike the Humphead Wrasse and the Pudgy Cusk-Eel. Shown, it would contradict the card on screen. Waits until the printed card is checked.",
+  "text": "Put an egg on each fish in your blue dive site; each fish can hold at most 1 egg.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/comment-page-17/#comment-141434"
+  ]
+ },
+ {
+  "id": "c-humphead-any-fish",
+  "scope": "card",
+  "cards": [
+   {
+    "id": 64,
+    "name": "Humphead Wrasse"
+   }
+  ],
+  "confidence": "medium",
+  "reason": "The answer says \"any fish eligible to be placed in that dive site\", which could be read as a rule about which fish may be placed there rather than about the fish already in the site. Plain enough with the Kawakawa answer (141434), but the words do not say it directly.",
+  "text": "Every fish in that dive site can get an egg, not only fish with a matching colour band.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/comment-page-14/#comment-116651"
+  ]
+ },
+ {
+  "id": "c-fanfin-second-part",
+  "scope": "card",
+  "cards": [
+   {
+    "id": 214,
+    "name": "Fanfin Anglerfish"
+   }
+  ],
+  "confidence": "medium",
+  "reason": "The question only asks for \"clarification\" and the answer restates the card in words. It says \"the purple dive site\" where the card says \"this dive site\", without saying whether that changes anything. Found by the second pass.",
+  "text": "The second part reads: if you have at least 3 coral in the purple dive site, gain 1 coral in the green dive site.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-3/#comment-158386"
+  ]
+ },
+ {
+  "id": "c-only-other-tags",
+  "scope": "card",
+  "cards": [
+   {
+    "id": 149,
+    "name": "Dusky Shark"
+   },
+   {
+    "id": 156,
+    "name": "Frilled Shark"
+   },
+   {
+    "id": 170,
+    "name": "Lollipop Catshark"
+   },
+   {
+    "id": 200,
+    "name": "Swell Shark"
+   }
+  ],
+  "confidence": "medium",
+  "reason": "Posted under the name Jamey Stegmaier without the site account. The signed-in answer (182451) covers only the Dwarf Lanternshark; these four cards have the same \"only\" wording with a size or another tag.",
+  "text": "\"Only\" limits which fish you may play for free; the fish may also have other tags.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-3/#comment-157344"
+  ]
+ },
+ {
+  "id": "m-forage-abilities",
+  "scope": "card",
+  "cards": [
+   {
+    "id": 216,
+    "name": "Catalina Goby"
+   },
+   {
+    "id": 217,
+    "name": "Showy Bristlemouth"
+   },
+   {
+    "id": 218,
+    "name": "Glasshead Grenadier"
+   },
+   {
+    "id": 16,
+    "name": "Bearded Seadevil"
+   }
+  ],
+  "confidence": "medium",
+  "reason": "Posted under the name Jamey Stegmaier without the site account. The signed-in answers say forage fish can hold eggs (116433) and count when covered (112629), but not that every ability counts them.",
+  "text": "Forage fish are fish for all purposes, including abilities: a small forage fish gets an egg from the Bearded Seadevil.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-5/#comment-125976"
+  ]
+ },
+ {
+  "id": "g-young-school-same-slot",
+  "scope": "general",
+  "confidence": "medium",
+  "reason": "Two signed-in answers disagree: 129303 (2025-07) says to stop at 2 young next to a school; 140889 (2025-12) answers a quote of page 9 of the rulebook and allows 3 or more. The later one agrees with the rulebook, but the conflict should be read by a person.",
+  "text": "Young may be on a slot that already has a school; when the school moves away, 3 of the young left behind become a school.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-140889",
+   "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-129303"
+  ]
+ },
+ {
+  "id": "g-any-fish-consumes",
+  "scope": "general",
+  "confidence": "medium",
+  "reason": "The question asks whether only predators may consume. It is unclear whether the answer means playing any fish on top of a smaller one or consume abilities; in the card data every fish with a consume cost is a predator. Found by the second pass.",
+  "text": "Any fish can consume smaller fish, not only predators.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-117703"
+  ]
+ },
+ {
+  "id": "g-starter-cards",
+  "scope": "general",
+  "confidence": "medium",
+  "reason": "Posted under the name Jamey Stegmaier without the site account.",
+  "text": "Starter cards are used only during setup; return the rest to the box.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-112563"
+  ]
+ },
+ {
+  "id": "g-no-break-school",
+  "scope": "general",
+  "confidence": "medium",
+  "reason": "Posted under the name Jamey Stegmaier without the site account.",
+  "text": "You cannot break up a school to pay a young cost unless a benefit says so.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-8/#comment-166899"
+  ]
+ },
+ {
+  "id": "g-week-4",
+  "scope": "general",
+  "confidence": "medium",
+  "reason": "Posted under the name Jamey Stegmaier without the site account.",
+  "text": "After the fourth week there is no achievement bonus; it is only time for game end abilities and scoring.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/comment-page-17/#comment-136873"
+  ]
+ },
+ {
+  "id": "g-no-skip",
+  "scope": "general",
+  "confidence": "medium",
+  "reason": "Posted under the name Jamey Stegmaier without the site account.",
+  "text": "You cannot skip a turn; you can always dive, which costs nothing.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-138066"
+  ]
+ }
+]
