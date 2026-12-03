@@ -106,7 +106,16 @@ const sites = {
   base: `http://127.0.0.1:${port}${base}`,
   head: `http://127.0.0.1:${port + 1}${base}`,
 };
-const browser = await chromium.launch();
+// Single-threaded, CPU-only raster: without these flags the edges of rounded
+// cards come out a few pixels different from run to run.
+const browser = await chromium.launch({
+  args: [
+    "--num-raster-threads=1",
+    "--disable-partial-raster",
+    "--disable-gpu-rasterization",
+    "--force-color-profile=srgb",
+  ],
+});
 
 async function capture(url, view) {
   const context = await browser.newContext({
