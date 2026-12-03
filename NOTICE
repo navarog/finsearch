@@ -6,5 +6,10 @@ This is an unofficial fan project.
 Stonemaier Games publishes its fan-content rules at https://stonemaiergames.com/games/wingspan/wingspan-fan-creations/
 This is not an official Stonemaier product.
 
+The rulings shown on the cards (src/assets/rulings.json) are short summaries of Stonemaier Games' answers, written for this site.
+The copies of the source pages in scripts/rulings/stonemaier-comments.json and scripts/rulings/stonemaier-faq.json,
+and the quotes from them in scripts/rulings/rulings.json, are (c) Stonemaier Games and the individual commenters.
+They are not covered by the MIT licence. scripts/rulings/README.md says where they come from.
+
 The font files in src/assets/fonts/ (Panforte Pro, Dolce and Lexus Roman Optical) are third-party fonts.
 They are not covered by the MIT licence.
