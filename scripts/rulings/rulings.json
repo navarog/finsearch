@@ -549,7 +549,9 @@
      "question": 141433
     }
    ],
-   "confidence": "high"
+   "confidence": "medium",
+   "reason": "The answer says an egg on each fish in the blue dive site, but finsearch's data shows the Kawakawa without \"on each\" (one egg), unlike the Humphead Wrasse and the Pudgy Cusk-Eel. Shown, it would contradict the card on screen. Waits until the printed card is checked.",
+   "note": "The Largetooth Flounder (69) has the same icons as a game end ability and is left off for the same reason."
   },
   {
    "id": "c-humphead-any-fish",
@@ -619,7 +621,8 @@
      "question": 154755
     }
    ],
-   "confidence": "high"
+   "confidence": "high",
+   "note": "The answer covers any card that gives you an egg; the Spookfish (111) and the Bonefish (128) have the same icons but are left off, since the question named only the Snipe Eel."
   },
   {
    "id": "c-netdevil-any-site",

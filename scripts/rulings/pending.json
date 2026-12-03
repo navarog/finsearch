@@ -20,6 +20,22 @@
   ]
  },
  {
+  "id": "c-kawakawa",
+  "scope": "card",
+  "cards": [
+   {
+    "id": 68,
+    "name": "Kawakawa"
+   }
+  ],
+  "confidence": "medium",
+  "reason": "The answer says an egg on each fish in the blue dive site, but finsearch's data shows the Kawakawa without \"on each\" (one egg), unlike the Humphead Wrasse and the Pudgy Cusk-Eel. Shown, it would contradict the card on screen. Waits until the printed card is checked.",
+  "text": "Put an egg on each fish in your blue dive site; each fish can hold at most 1 egg.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/comment-page-17/#comment-141434"
+  ]
+ },
+ {
   "id": "c-humphead-any-fish",
   "scope": "card",
   "cards": [

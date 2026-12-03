@@ -123,3 +123,13 @@ test("rulings about the ocean mat attach to the three forage fish", () => {
   }
   assert.ok(pending.some((p) => p.id === "m-forage-abilities"));
 });
+
+test("the Kawakawa does not show the egg-on-each-fish answer", () => {
+  // Answer 141434 says an egg on each fish in the blue dive site, but the
+  // card data has no "on each". Shown, the ruling would contradict the card,
+  // so it waits in pending.json until the printed card is checked.
+  const kawakawa = cards.find((c) => c.name === "Kawakawa");
+  assert.ok(!/on each/.test(kawakawa.ability), "card data changed: review c-kawakawa");
+  assert.equal(shipped[kawakawa.id], undefined);
+  assert.ok(pending.some((p) => p.id === "c-kawakawa"));
+});
