@@ -17,9 +17,14 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Every job has a time limit. GitHub's default is six hours, and because deploys queue one
+# after another (above), a single hung step would hold every later deploy that long. The
+# limits are several times the longest healthy run measured on 3 Dec 2026 (build 2m 19s,
+# deploy 33s), so only a stuck run reaches them.
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -31,6 +36,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
+        timeout-minutes: 10
         run: npm ci
 
       - name: Build project
@@ -60,13 +66,26 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.e2e.outputs.playwright }}
 
+      # Only the headless shell, which is what the tests launch, and no system packages: the
+      # libraries it links against are already on GitHub's runner image, which installs Google
+      # Chrome through apt, and Chrome's package depends on all of them. Installing them again
+      # with apt (--with-deps, install-deps) took 11 to 46 seconds when the package mirror was
+      # healthy and hung for over six minutes when it was not.
       - name: Install Playwright browser
         if: steps.e2e.outputs.present == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
-        run: npx --no-install playwright install --with-deps chromium
+        timeout-minutes: 5
+        run: npx --no-install playwright install --only-shell chromium
 
-      - name: Install Playwright system dependencies
-        if: steps.e2e.outputs.present == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
-        run: npx --no-install playwright install-deps chromium
+      # Fails in seconds, with the fix in the message, if the runner image ever stops shipping a
+      # library the browser needs, instead of leaving it to the end-to-end tests.
+      - name: Check that Chromium starts
+        if: steps.e2e.outputs.present == 'true'
+        timeout-minutes: 2
+        run: |
+          if ! timeout 60 node -e "require('@playwright/test').chromium.launch().then((b) => b.close())"; then
+            echo "::error::Playwright's Chromium did not start. If the log above names a missing library, add a step before this one that runs 'npx --no-install playwright install-deps chromium' on every run (it uses apt: give it timeout-minutes and a comment saying 'This step needs apt because ...')."
+            exit 1
+          fi
 
       - name: Run end-to-end tests
         run: npm run test:e2e --if-present
@@ -87,6 +106,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    # deploy-pages gives up on its own after 10 minutes; this is the backstop.
+    timeout-minutes: 15
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
