@@ -10,7 +10,7 @@ FinSearch is a React SPA for searching and filtering Finspan trading card game c
 
 ```bash
 npm start          # Dev server at http://localhost:3000
-npm test           # Jest in watch mode (no Jest tests currently exist)
+npm test           # Jest in watch mode (src/ForageFish.test.js; not run in CI)
 npm run test:data  # Node's built-in test runner over test/ (card data checks)
 npm run build      # Production build to /build (CI=false to suppress warnings as errors)
 npm run start-prod # Build + serve production build locally

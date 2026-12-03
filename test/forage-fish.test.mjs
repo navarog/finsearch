@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 const raw = readFileSync(new URL("../src/assets/cards.json", import.meta.url), "utf8");
 const cards = JSON.parse(raw);
@@ -72,4 +72,15 @@ test("ids are unique and forage fish sort after every card", () => {
   const ids = cards.map((card) => card.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(Math.min(...forage.map((f) => f.id)) > Math.max(...deck.map((c) => c.id)));
+});
+
+test("CLAUDE.md names the Jest tests that exist", () => {
+  // The header counts, the forage panel and the forage search are tested
+  // only with Jest, so the notes must not say there are no Jest tests.
+  const src = new URL("../src/", import.meta.url);
+  const jest = readdirSync(src, { recursive: true }).filter((f) => /\.test\.jsx?$/.test(f));
+  assert.ok(jest.length > 0);
+  const notes = readFileSync(new URL("../CLAUDE.md", import.meta.url), "utf8");
+  assert.doesNotMatch(notes, /no Jest tests/i);
+  for (const file of jest) assert.ok(notes.includes(file.replaceAll("\\", "/")), `CLAUDE.md should name src/${file}`);
 });
