@@ -6,6 +6,7 @@ import Card from "./card/Card";
 import Search, { handleSearch } from "./search/Search";
 import { RulingsBadge, RulingsFilter } from "./rulings/Rulings";
 import { hasRulings } from "./rulings/rulings";
+import Footer, { SiteNote } from "./footer/Footer";
 
 const DISPLAYED_CARDS_INCREMENT = 30;
 
@@ -37,6 +38,8 @@ function App() {
     [shownCardIds, displayedCardsCount]
   );
 
+  const hasMore = displayedCardIds.length < shownCardIds.length;
+
   function displayMoreCards() {
     setDisplayedCardsCount(displayedCardsCount + DISPLAYED_CARDS_INCREMENT);
   }
@@ -50,15 +53,18 @@ function App() {
         triggerSearch={triggerSearch}
         shownCardIds={shownCardIds}
       />
-      <RulingsFilter
-        checked={onlyWithRulings}
-        onChange={setOnlyWithRulings}
-        count={idsWithRulings.length}
-      />
+      <div className="page-bar page-edge">
+        <SiteNote site="finsearch" />
+        <RulingsFilter
+          checked={onlyWithRulings}
+          onChange={setOnlyWithRulings}
+          count={idsWithRulings.length}
+        />
+      </div>
       <InfiniteScroll
         dataLength={displayedCardIds.length}
         next={displayMoreCards}
-        hasMore={displayedCardIds.length < shownCardIds.length}
+        hasMore={hasMore}
       >
         <div className="cards-container">
           {displayedCardIds.map((id) => (
@@ -69,6 +75,14 @@ function App() {
           ))}
         </div>
       </InfiniteScroll>
+      {/* The footer waits until the whole list is shown; while more cards
+          load on scroll it would keep jumping away. SiteNote above the
+          cards carries the disclaimer and the sister links meanwhile. */}
+      {!hasMore && (
+        <div className="page-edge">
+          <Footer site="finsearch" rulings />
+        </div>
+      )}
     </div>
   );
 }

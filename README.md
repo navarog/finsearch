@@ -115,6 +115,17 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/d
 
 This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
 
+## Footer and sister sites
+
+A short line above the cards and the footer after the last card say that
+this is not an official Stonemaier product and link the other card searches.
+`src/footer/sites.json` lists the four card searches (Wingspan, Wyrmspan,
+Finspan, Expeditions) with their addresses. The same file is in the
+wyrmsearch, finsearch and expeditions repos, and `test/footer.test.mjs`, also
+the same in all three, pins the whole list (`npm run test:data`). To change
+an address, change `sites.json` and the list in `test/footer.test.mjs` in all
+three repos.
+
 ## Licence and credits
 
 The source code of this site is released under the [MIT licence](LICENSE).

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "wingsearch",
+    "game": "Wingspan",
+    "url": "https://navarog.github.io/wingsearch/",
+    "source": "https://github.com/navarog/wingsearch",
+    "gamePage": "https://stonemaiergames.com/games/wingspan/",
+    "faq": "https://stonemaiergames.com/games/wingspan/rules/"
+  },
+  {
+    "id": "wyrmsearch",
+    "game": "Wyrmspan",
+    "url": "https://navarog.github.io/wyrmsearch/",
+    "source": "https://github.com/navarog/wyrmsearch",
+    "gamePage": "https://stonemaiergames.com/games/wyrmspan/",
+    "faq": "https://stonemaiergames.com/games/wyrmspan/rules-faq/"
+  },
+  {
+    "id": "finsearch",
+    "game": "Finspan",
+    "url": "https://navarog.github.io/finsearch/",
+    "source": "https://github.com/navarog/finsearch",
+    "gamePage": "https://stonemaiergames.com/games/finspan/",
+    "faq": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+    "id": "expeditions",
+    "game": "Expeditions",
+    "url": "https://navarog.github.io/expeditions/",
+    "source": "https://github.com/navarog/expeditions",
+    "gamePage": "https://stonemaiergames.com/games/expeditions/",
+    "faq": "https://stonemaiergames.com/games/expeditions/rules-faq/"
+  }
+]
