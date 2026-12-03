@@ -54,6 +54,15 @@ test("README keeps the note about Stonemaier Games content", () => {
   assert.ok(readme.includes(unofficial), `README must say "${unofficial}"`);
 });
 
+test("every path the README licence section names exists", () => {
+  const section = read("README.md").split(/^## Licence and credits$/m)[1] ?? "";
+  const paths = [...section.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
+  assert.ok(paths.length > 0, "the licence section names no files");
+  for (const path of paths) {
+    assert.ok(existsSync(root + path), `README names ${path}, which does not exist`);
+  }
+});
+
 test("NOTICE keeps the note about Stonemaier Games content", () => {
   assert.ok(existsSync(root + "NOTICE"), "NOTICE is missing");
   const notice = read("NOTICE");
