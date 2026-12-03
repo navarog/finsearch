@@ -16,7 +16,7 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(new URL(`../${
 const SHARED = {
   "src/consent/consent.js": "b8f6cb45bc74038f917c0c111efab20c0b16375c467d4710bfb56b7bf7f81b1a",
   "src/consent/ConsentBanner.jsx": "ac390795866f014cf160631dfc36235ba589a127fa9709bfb501ad29b47e09e5",
-  "src/consent/Consent.css": "86f89c9f4a26f395f333b37f24c53f413e396b66e031fb56ef6eacb64aea4aba",
+  "src/consent/Consent.css": "f4fc372e9e0b882fba9a69da7e032a0f3ac1677de7a6ce36a9cc458e2bbed032",
   "e2e/consent.spec.mjs": "d86c5cc70a178a59a6b099c3148ac4a87a52a1ee2196b0e6e883ce272d57c7eb",
 };
 

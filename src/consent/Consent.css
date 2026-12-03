@@ -63,8 +63,13 @@
   cursor: pointer;
 }
 
-.consent-choice:hover {
-  background-color: #e8e9e3;
+/* Only where there is a real pointer: on a touch screen a hover stays on the
+   button last tapped, and one answer would look picked when the banner
+   comes back. */
+@media (hover: hover) {
+  .consent-choice:hover {
+    background-color: #e8e9e3;
+  }
 }
 
 .consent-choice:focus-visible {
