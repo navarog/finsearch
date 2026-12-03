@@ -133,6 +133,21 @@ test("the keyboard reaches both answers in order, with a visible focus ring", as
   expect(ring.width).toBeGreaterThanOrEqual(2);
 });
 
+test("an answer given with the keyboard moves the focus on to the search box", async ({ page }) => {
+  await open(page);
+  await decline(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(banner(page)).toHaveCount(0);
+  await expect(searchBox(page)).toBeFocused();
+});
+
+test("an answer given with a tap leaves the focus alone", async ({ page }) => {
+  await open(page);
+  await accept(page).click();
+  await expect(banner(page)).toHaveCount(0);
+  await expect(searchBox(page)).not.toBeFocused();
+});
+
 test("both answers look the same", async ({ page }) => {
   await open(page);
   const look = (b) =>

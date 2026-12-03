@@ -78,17 +78,25 @@ function deleteCookies() {
       document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
 }
 
-/** Called once by <ConsentBanner>: reads the stored answer, and starts
- * Google Analytics if the visitor accepted on an earlier visit. */
-export function start(siteId, id) {
+/** Called by <ConsentBanner> before its first render: reads the stored
+ * answer, so a stored answer never flashes the banner. Has no other effect. */
+export function init(siteId, id) {
   if (site) return;
   site = siteId;
   measurementId = id;
-  set({ choice: readStored() });
+  state = { ...state, choice: readStored() };
+}
+
+/** Called from <ConsentBanner>'s effect: starts Google Analytics if the
+ * visitor accepted on an earlier visit. */
+export function startIfGranted() {
   if (state.choice === "granted") loadTag();
 }
 
-export function choose(choice) {
+/** `fromKeyboard`: the answer was given with Enter or Space. The button is
+ * then gone, so the focus moves on to the search box instead of falling back
+ * to the top of the page. (Not after a tap: it would open a phone's keyboard.) */
+export function choose(choice, fromKeyboard = false) {
   store(choice);
   set({ choice, open: false });
   if (choice === "granted") loadTag();
@@ -98,9 +106,9 @@ export function choose(choice) {
     window[`ga-disable-${measurementId}`] = true;
     deleteCookies();
   }
-  const target = returnFocusTo;
+  const target = returnFocusTo?.isConnected ? returnFocusTo : fromKeyboard ? document.querySelector(".search-container input") : null;
   returnFocusTo = null;
-  if (target?.isConnected) target.focus();
+  target?.focus();
 }
 
 /** The footer's "Analytics choice" link: shows the banner again. */

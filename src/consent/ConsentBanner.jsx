@@ -4,13 +4,15 @@
 // wingsearch's banner. Same file in all three repos; see consent.js.
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import "./Consent.css";
-import { choose, getState, start, subscribe } from "./consent";
+import { choose, getState, init, startIfGranted, subscribe } from "./consent";
 
 export default function ConsentBanner({ site, measurementId }) {
   // Before the first render, so a stored answer never flashes the banner.
-  start(site, measurementId);
+  init(site, measurementId);
   const { choice, open } = useSyncExternalStore(subscribe, getState);
   const ref = useRef(null);
+
+  useEffect(startIfGranted, []);
 
   // Opened from the footer: take the visitor (and the focus) to the banner.
   useEffect(() => {
@@ -25,17 +27,18 @@ export default function ConsentBanner({ site, measurementId }) {
           <h2 id="consent-heading">May we count your visit?</h2>
           <p>
             If you accept, Google Analytics counts visits and page views on
-            this site. Nothing else is collected, and the site works the same
+            this site, with each page's address, which can include your
+            search. Nothing else is collected, and the site works the same
             either way.
           </p>
         </div>
         {/* Two identical buttons on purpose: declining has to be exactly as
             easy as accepting. */}
         <div className="consent-actions">
-          <button type="button" className="consent-choice" onClick={() => choose("granted")}>
+          <button type="button" className="consent-choice" onClick={(e) => choose("granted", e.detail === 0)}>
             Accept
           </button>
-          <button type="button" className="consent-choice" onClick={() => choose("denied")}>
+          <button type="button" className="consent-choice" onClick={(e) => choose("denied", e.detail === 0)}>
             Decline
           </button>
         </div>
