@@ -39,6 +39,9 @@ jobs:
       - name: Run data tests
         run: npm run test:data --if-present
 
+      - name: Run unit tests
+        run: CI=true npx react-scripts test --watchAll=false
+
       - name: Check for end-to-end tests
         id: e2e
         run: |
