@@ -31,13 +31,14 @@ Deployment is automatic: every push to `main` triggers GitHub Actions to build a
 
 **Data flow:**
 1. `App.js` loads all cards from `cards.json` and manages filtered results via `useReducer`
-2. `Search.jsx` builds a FlexSearch index over card fields and applies multi-dimensional filters
+2. `Search.jsx` builds a FlexSearch index over card fields and applies multi-dimensional filters; when the text matches nothing it offers the closest names (see "Name suggestions")
 3. Filtered cards are passed back to `App.js` and rendered via `react-infinite-scroll-component`
 
 **Component tree:**
 ```
 App.js           — root state, holds allCards + filteredCards, passes dispatch to Search
   Search.jsx     — all filter UI; owns the FlexSearch index; emits filtered card arrays upward
+    textSearch.mjs      — the FlexSearch index (no React)
     filters.mjs         — filter, count, sort and query-string rules (no React)
     EmojiTextField.jsx  — text input with inline SVG icons
     EmojiButton.jsx     — icon buttons that append an `[Icon]` token to the search text
@@ -106,6 +107,13 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 - `src/footer/Footer.jsx` renders `SiteNote` (the disclaimer and sister links above the cards, visible at once) and `Footer` (after the last card, only once the whole list is shown, so infinite scroll does not push it away)
 - `src/footer/sites.json` is the shared list of the four card searches; keep it identical in wyrmsearch, finsearch and expeditions (`test/footer.test.mjs` pins it)
 - `e2e/footer.spec.mjs` checks the footer in the browser (`npm run build && npm run test:e2e`)
+
+## Name suggestions
+
+- When the text matches no card at all, before any filter, `handleSearch` in `Search.jsx` shows the closest names instead, under a note that says they are a guess ("Nothing matches “anglerfsh”. Showing the closest names instead."). A text that matches anything keeps its own result, even an empty one after the filters
+- `src/suggest/suggest.mjs` is the matcher: wingsearch's edit distance over runs of words of each fish's name (not the latin name), six guesses chosen from the closest sixty after the panel's filters and "Has rulings". App passes the "Has rulings" switch into the search as `query.rulings` for that; the address does not keep it. `SuggestionNote.jsx` draws the note; App shows it above the cards
+- `src/suggest/` and `scripts/typo-fixture.mjs` are the same in wyrmsearch, finsearch and expeditions; `test/typo-search.test.mjs` pins their checksums, measures the typo set in `test/fixtures/typo-search.json` and checks the control queries against `test/fixtures/typo-controls.json`, which is never regenerated to make the test pass. After a change to the card data run `node scripts/typo-fixture.mjs` and update the counts in the test
+- The text index is in `src/search/textSearch.mjs`, so the test runs the same search in Node
 
 ## Analytics and the consent banner
 

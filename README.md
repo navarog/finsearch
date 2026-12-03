@@ -76,6 +76,17 @@ banner covers neither the search box nor the first row of cards.
 `src/consent/` and that spec are the same in the three React repos;
 `test/consent.test.mjs` pins them, like the footer's list of sites.
 
+`test/typo-search.test.mjs` checks the name suggestions (`src/suggest/`):
+when a search finds nothing, the closest names are shown under a note that
+says they are a guess. It runs the site's own text search over the typo set
+in `test/fixtures/typo-search.json` (misspellings of every name, made by
+`node scripts/typo-fixture.mjs`) and fails if fewer of them find their entry
+than when the suggestions were added, or if a control query returns anything
+other than what it did before (`test/fixtures/typo-controls.json`; never
+regenerate it to make the test pass). `src/suggest/` and
+`scripts/typo-fixture.mjs` are the same in the three React repos and pinned
+by that test; `e2e/typo-search.spec.mjs` checks the note in the browser.
+
 **Visual comparison** of two builds, for example `main` and your branch.
 It takes the same screenshots of both, then writes
 `visual-diff-report/index.html` with the images side by side and the share
