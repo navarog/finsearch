@@ -1,13 +1,15 @@
 // The footer and the short note above the cards: the disclaimer, the links
 // to the other card searches (checked as text, never loaded) and the
 // accessibility basics. Runs at 1280x800 and 390x844; see playwright.config.mjs.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test, expect, expectHealthyPage } from "./fixtures.mjs";
 
 const SITE = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name;
 const SITES = JSON.parse(readFileSync(new URL("../src/footer/sites.json", import.meta.url), "utf8"));
 const OWN = SITES.find((s) => s.id === SITE);
 const SISTERS = SITES.filter((s) => s.id !== SITE);
+// Sites that show rulings link the publisher's FAQ in the footer.
+const HAS_RULINGS = existsSync(new URL("../src/rulings", import.meta.url));
 const DISCLAIMER = "This is not an official Stonemaier product.";
 
 const cards = (page) => page.locator(".cards-container > *");
@@ -59,6 +61,9 @@ test("an empty search shows the whole footer", async ({ page }) => {
   await expect(foot).toContainText(DISCLAIMER);
   await expect(foot).toContainText(`fan-made card search for ${OWN.game}`);
   await expect(foot.getByRole("link", { name: `${OWN.game} page on stonemaiergames.com` })).toHaveAttribute("href", OWN.gamePage);
+  const faq = foot.getByRole("link", { name: `${OWN.game} rules and FAQ page` });
+  if (HAS_RULINGS) await expect(faq).toHaveAttribute("href", OWN.faq);
+  else await expect(faq).toHaveCount(0);
   await expect(foot.getByRole("link", { name: "Source code on GitHub" })).toHaveAttribute("href", OWN.source);
   await expect(foot.getByRole("link", { name: "Report a wrong card" })).toHaveAttribute("href", `${OWN.source}/issues`);
   const sisters = await hrefs(foot.getByRole("navigation").getByRole("link"));
