@@ -56,11 +56,11 @@ test("a guess is never a fish the filters remove", { tag: "@own-address" }, asyn
 });
 
 test("a text whose matches the filters remove is not a typo", { tag: "@own-address" }, async ({ page }) => {
-  // "bluefin" finds Atlantic Bluefin Tuna, from the base game. With only
-  // Sharks & Reefs on the list is empty, and Bluering Angelfish, one letter
-  // away from "bluefin", is not offered.
-  await page.goto("./?q=bluefin&expansion=sr");
-  await expect(searchBox(page)).toHaveValue("bluefin");
+  // "dive" is in the text of Sharks & Reefs fish only. With only the base
+  // game on the list is empty, and Live Sharksucker, one letter from "dive",
+  // is not offered.
+  await page.goto("./?q=dive&expansion=base");
+  await expect(searchBox(page)).toHaveValue("dive");
   await expect(groupCounter(page, "Cards")).toHaveText("0");
   await expect(cards(page)).toHaveCount(0);
   await expect(note(page)).toHaveCount(0);
