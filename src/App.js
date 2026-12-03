@@ -1,4 +1,4 @@
-import React, { useReducer, useState, useMemo } from "react";
+import React, { useReducer, useState, useMemo, useCallback } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import "./App.scss";
 import cards from "./assets/cards.json";
@@ -8,11 +8,12 @@ import { RulingsBadge, RulingsFilter } from "./rulings/Rulings";
 import { hasRulings } from "./rulings/rulings";
 import Footer, { SiteNote } from "./footer/Footer";
 import ConsentBanner from "./consent/ConsentBanner";
+import SuggestionNote from "./suggest/SuggestionNote";
 
 const DISPLAYED_CARDS_INCREMENT = 30;
 
 function App() {
-  const [cardState, triggerSearch] = useReducer(handleSearch, {
+  const [cardState, dispatchSearch] = useReducer(handleSearch, {
     allCards: cards.reduce(
       (acc, card) => ({ ...acc, [card.id]: card }),
       {}),
@@ -24,6 +25,14 @@ function App() {
   );
 
   const [onlyWithRulings, setOnlyWithRulings] = useState(false);
+
+  // The search hears of "Has rulings" too, so that the closest names offered
+  // for a misspelt name are the closest ones with rulings. A new function when
+  // the switch moves, so Search runs the search again.
+  const triggerSearch = useCallback(
+    (query) => dispatchSearch({ ...query, rulings: onlyWithRulings }),
+    [onlyWithRulings]
+  );
 
   const idsWithRulings = useMemo(
     () => cardState.filteredCardIds.filter(hasRulings),
@@ -63,6 +72,11 @@ function App() {
           count={idsWithRulings.length}
         />
       </div>
+      {cardState.guessFor && shownCardIds.length > 0 && (
+        <div className="page-edge">
+          <SuggestionNote text={cardState.guessFor} />
+        </div>
+      )}
       <InfiniteScroll
         dataLength={displayedCardIds.length}
         next={displayMoreCards}

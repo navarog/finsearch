@@ -1,0 +1,13 @@
+/* The light panel of the footer (src/footer/Footer.css), so it reads on any
+   part of the background picture, in the site's own font. */
+.suggestion-note {
+  margin: 0 0 14px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background-color: rgba(245, 246, 241, 0.95);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  color: #2b2b2b;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}

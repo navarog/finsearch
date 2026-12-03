@@ -8,7 +8,6 @@ import {
   Tooltip,
   createTheme,
 } from "@mui/material";
-import FlexSearch from "flexsearch";
 import { useEffect, useState, useMemo, useRef } from "react";
 import EmojiTextField, { ALLOWED_EMOJIS } from "./EmojiTextField";
 import EmojiButton from "./EmojiButton";
@@ -22,8 +21,11 @@ import {
   sortIds,
   toSearchParams,
 } from "./filters.mjs";
+import { textSearch } from "./textSearch.mjs";
 import "./Search.scss";
 import cards from "../assets/cards.json";
+import { hasRulings } from "../rulings/rulings";
+import { nameSuggester, suggestIds } from "../suggest/suggest.mjs";
 
 import FishFromHand from "../assets/icons/FishFromHand.svg";
 import StarterIcon from "../assets/icons/StarterIcon.svg";
@@ -54,40 +56,38 @@ const PurpleCoral = icon("PurpleCoral");
 const BlueCoral = icon("BlueCoral");
 const NoCost = icon("NoCost");
 
-// Extra search words for entries that are not cards, so that "forage" or
-// "mat" finds the fish printed on the ocean mat.
-const searchKeywords = (card) =>
-  card.group === "forage" ? "forage fish forager ocean mat" : "";
-
-const cardIndex = FlexSearch.Document({
-  tokenize: "full",
-  document: {
-    id: "id",
-    index: ["name", "latin", "ability", "keywords"],
-  },
-});
-
 // Filled straight away (not after an import), so that a shared link with a
 // search text finds its cards on the first render.
-[...cards]
-  .sort((a, b) => a.id - b.id)
-  .forEach((card) => cardIndex.add({ ...card, keywords: searchKeywords(card) }));
+const searchText = textSearch(cards);
 
+// Built on the first search that finds nothing; see src/suggest/suggest.mjs.
+const names = nameSuggester(cards);
+
+// `query.rulings` is the "Has rulings" switch, which App adds; the address
+// does not keep it.
 export function handleSearch(state, query) {
   const searchedIds = query.text
-    ? [
-      ...new Set(
-        cardIndex
-          .search(query.text)
-          .reduce((acc, item) => [...acc, ...item.result], [])
-      ),
-    ]
+    ? searchText(query.text)
     : Object.values(state.allCards).map((card) => card.id);
-  const filteredIds = searchedIds.filter((id) => matches(query, state.allCards[id]));
+  const passesFilters = (id) => matches(query, state.allCards[id]);
+
+  // A text that matched nothing at all, before any filter, is most often a
+  // misspelt name: show the closest names that pass the same filters, and
+  // "Has rulings", in order of closeness. A text that matched anything keeps
+  // its own result, even when the filters leave nothing of it.
+  if (query.text && !searchedIds.length) {
+    const { ids, guess } = suggestIds(names, query.text, (id) =>
+      passesFilters(id) && (!query.rulings || hasRulings(id))
+    );
+    return { ...state, filteredCardIds: ids, guessFor: guess ? query.text : null };
+  }
+
+  const filteredIds = searchedIds.filter(passesFilters);
 
   return {
     ...state,
     filteredCardIds: sortIds(filteredIds, state.allCards, query.sortBy, query.sortOrder),
+    guessFor: null,
   };
 }
 
