@@ -18,9 +18,16 @@ const PHONE = { width: 390, height: 844 };
 const MAX_HEIGHT = 3000; // long pages are cut here, so the report stays light
 
 // The fixed list of views, in a fixed order. Each one starts from a fresh
-// page at the site's base path; `steps` brings it into the state to capture.
+// page at the site's base path (plus `query`, if given); `steps` brings it into
+// the state to capture. The filter panel is closed in the home, search and
+// shared-link views and open in the filter views.
 const searchBox = (page) => page.getByRole("textbox", { name: "Search the cards" });
 const openFilters = (page) => page.locator("#panel1-header").getByTestId("ExpandMoreIcon").click();
+const chip = (page, group, name) =>
+  page
+    .getByRole("group", { name: new RegExp(`^${group}`) })
+    .getByRole("button", { name: new RegExp(`^${name} \\(`) })
+    .click();
 const VIEWS = [
   { name: "home-desktop", viewport: DESKTOP },
   { name: "home-phone", viewport: PHONE },
@@ -36,7 +43,7 @@ const VIEWS = [
     viewport: PHONE,
     steps: async (page) => {
       await openFilters(page);
-      await page.locator(".tags-row").getByAltText("Bioluminescent").click();
+      await chip(page, "Tags", "Bioluminescent");
     },
   },
   {
@@ -45,7 +52,7 @@ const VIEWS = [
     viewport: DESKTOP,
     steps: async (page) => {
       await openFilters(page);
-      await page.locator(".expansion-filter", { hasText: "Base" }).click();
+      await chip(page, "Expansion", "Base game");
     },
   },
   {
@@ -59,6 +66,12 @@ const VIEWS = [
     name: "icon-search-desktop",
     viewport: DESKTOP,
     steps: (page) => searchBox(page).fill("[AnyCoral]"),
+  },
+  {
+    // A shared link: twilight fish, highest points first, panel closed.
+    name: "shared-link-desktop",
+    viewport: DESKTOP,
+    query: "?zone=twilight&sort=points&order=desc",
   },
   {
     name: "no-results-desktop",
@@ -131,7 +144,7 @@ async function capture(url, view) {
   page.setDefaultTimeout(5_000);
   let note = "";
   try {
-    await page.goto(url, { waitUntil: "networkidle" });
+    await page.goto(url + (view.query ?? ""), { waitUntil: "networkidle" });
     await page.addStyleTag({ content: FREEZE_CSS });
     // If a step fails (say the page is blank), capture the page as it is.
     if (view.steps) await view.steps(page).catch((err) => (note = firstLine(err)));
