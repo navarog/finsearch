@@ -1,68 +1,90 @@
-name: Deploy to GitHub Pages
+name: Build and deploy to GitHub Pages
 on:
   push:
     branches:
       - main
+  pull_request:
   workflow_dispatch:
 
+# Pull requests (also from forks) only build and test, with a read-only token.
+# Only the deploy job gets the Pages permissions.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Deploys share one group and are never cancelled half-way. Each pull request
+# has its own group, where a new push cancels the older, unfinished build.
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Detect package manager
-        id: detect-package-manager
-        run: |
-          if [ -f "${{ github.workspace }}/yarn.lock" ]; then
-            echo "manager=yarn" >> $GITHUB_OUTPUT
-            echo "command=install" >> $GITHUB_OUTPUT
-            echo "runner=yarn" >> $GITHUB_OUTPUT
-            exit 0
-          elif [ -f "${{ github.workspace }}/package.json" ]; then
-            echo "manager=npm" >> $GITHUB_OUTPUT
-            echo "command=ci" >> $GITHUB_OUTPUT
-            echo "runner=npx --no-install" >> $GITHUB_OUTPUT
-            exit 0
-          else
-            echo "Unable to determine package manager"
-            exit 1
-          fi
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
-          cache: ${{ steps.detect-package-manager.outputs.manager }}
+          cache: npm
 
       - name: Install dependencies
-        run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
+        run: npm ci
 
       - name: Build project
-        run: ${{ steps.detect-package-manager.outputs.runner }} npm run build
+        run: npm run build
+
+      - name: Run data tests
+        run: npm run test:data --if-present
+
+      - name: Check for end-to-end tests
+        id: e2e
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.['test:e2e'] ? 0 : 1)"; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "playwright=$(npx --no-install playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+          else
+            echo "No test:e2e script, skipping the Playwright set-up"
+          fi
+
+      - name: Cache Playwright browser
+        id: playwright-cache
+        if: steps.e2e.outputs.present == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.e2e.outputs.playwright }}
+
+      - name: Install Playwright browser
+        if: steps.e2e.outputs.present == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Install Playwright system dependencies
+        if: steps.e2e.outputs.present == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx --no-install playwright install-deps chromium
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e --if-present
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./build
 
   deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
