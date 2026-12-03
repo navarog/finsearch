@@ -63,8 +63,6 @@ const searchText = textSearch(cards);
 // Built on the first search that finds nothing; see src/suggest/suggest.mjs.
 const names = nameSuggester(cards);
 
-// `query.rulings` is the "Has rulings" switch, which App adds; the address
-// does not keep it.
 export function handleSearch(state, query) {
   const searchedIds = query.text
     ? searchText(query.text)
@@ -72,14 +70,23 @@ export function handleSearch(state, query) {
   const passesFilters = (id) => matches(query, state.allCards[id]);
 
   // A text that matched nothing at all, before any filter, is most often a
-  // misspelt name: show the closest names that pass the same filters, and
-  // "Has rulings", in order of closeness. A text that matched anything keeps
-  // its own result, even when the filters leave nothing of it.
+  // misspelt name: show the closest names that pass the same filters, in
+  // order of closeness. A text that matched anything keeps its own result,
+  // even when the filters leave nothing of it.
+  //
+  // The six closest with rulings are chosen apart from the six closest, so
+  // that "Has rulings" counts and shows the closest ones it has, not the few of
+  // the six that happen to have rulings. App uses `guessIdsWithRulings` instead
+  // of filtering `filteredCardIds`.
   if (query.text && !searchedIds.length) {
-    const { ids, guess } = suggestIds(names, query.text, (id) =>
-      passesFilters(id) && (!query.rulings || hasRulings(id))
-    );
-    return { ...state, filteredCardIds: ids, guessFor: guess ? query.text : null };
+    const all = suggestIds(names, query.text, passesFilters);
+    const withRulings = suggestIds(names, query.text, (id) => passesFilters(id) && hasRulings(id));
+    return {
+      ...state,
+      filteredCardIds: all.ids,
+      guessIdsWithRulings: withRulings.ids,
+      guessFor: all.guess || withRulings.guess ? query.text : null,
+    };
   }
 
   const filteredIds = searchedIds.filter(passesFilters);
@@ -87,6 +94,7 @@ export function handleSearch(state, query) {
   return {
     ...state,
     filteredCardIds: sortIds(filteredIds, state.allCards, query.sortBy, query.sortOrder),
+    guessIdsWithRulings: null,
     guessFor: null,
   };
 }

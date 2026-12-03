@@ -1,4 +1,4 @@
-import React, { useReducer, useState, useMemo, useCallback } from "react";
+import React, { useReducer, useState, useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import "./App.scss";
 import cards from "./assets/cards.json";
@@ -13,7 +13,7 @@ import SuggestionNote from "./suggest/SuggestionNote";
 const DISPLAYED_CARDS_INCREMENT = 30;
 
 function App() {
-  const [cardState, dispatchSearch] = useReducer(handleSearch, {
+  const [cardState, triggerSearch] = useReducer(handleSearch, {
     allCards: cards.reduce(
       (acc, card) => ({ ...acc, [card.id]: card }),
       {}),
@@ -26,17 +26,11 @@ function App() {
 
   const [onlyWithRulings, setOnlyWithRulings] = useState(false);
 
-  // The search hears of "Has rulings" too, so that the closest names offered
-  // for a misspelt name are the closest ones with rulings. A new function when
-  // the switch moves, so Search runs the search again.
-  const triggerSearch = useCallback(
-    (query) => dispatchSearch({ ...query, rulings: onlyWithRulings }),
-    [onlyWithRulings]
-  );
-
   const idsWithRulings = useMemo(
-    () => cardState.filteredCardIds.filter(hasRulings),
-    [cardState.filteredCardIds]
+    // While the closest names are shown, the closest ones with rulings,
+    // chosen apart (see handleSearch).
+    () => cardState.guessIdsWithRulings || cardState.filteredCardIds.filter(hasRulings),
+    [cardState.guessIdsWithRulings, cardState.filteredCardIds]
   );
 
   const shownCardIds = onlyWithRulings

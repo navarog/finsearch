@@ -68,12 +68,15 @@ test("a text whose matches the filters remove is not a typo", { tag: "@own-addre
 
 test("the guesses follow the Has rulings switch", async ({ page }) => {
   // The six closest names to "shrak" are sharks without rulings; with the
-  // switch on, the closest one with rulings is shown instead.
+  // switch on, the closest one with rulings is shown instead, and the
+  // switch's count says so before it is switched on.
   await searchBox(page).fill("shrak");
   await expect(cards(page)).toHaveCount(6);
+  await expect(page.locator(".rulings-filter")).toHaveText("Has rulings (1)");
   await page.getByRole("checkbox", { name: /^Has rulings/ }).check();
   await expect(titles(page)).toHaveText(["Live Sharksucker"]);
   await expect(note(page)).toBeVisible();
+  await expect(page.locator(".rulings-filter")).toHaveText("Has rulings (1)");
 });
 
 test("a shared link with a typo shows the same guesses, and Back and Forward work as before", { tag: "@own-address" }, async ({ page }) => {
