@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import App from "./App";
 import Card from "./card/Card";
 import cards from "./assets/cards.json";
@@ -32,4 +32,27 @@ test("a forage fish shows the mat label instead of cost, points and silhouette",
   expect(screen.queryByAltText("NoCost")).toBeNull();
   expect(screen.queryByAltText("points")).toBeNull();
   expect(screen.queryByAltText("Fish silhouette")).toBeNull();
+});
+
+test.each(["forage", "forager", "ocean mat"])("searching %s finds exactly the three forage fish", async (text) => {
+  // The search index is filled asynchronously from cards.json.
+  await import("./assets/cards.json");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  render(<App />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: text } });
+  await waitFor(() => expect(screen.getByLabelText("Main cards").textContent).toBe("0"));
+  expect(screen.getByLabelText("Starter cards").textContent).toBe("0");
+  expect(screen.getByLabelText("Forage fish printed on the ocean mat").textContent).toBe("3mat");
+  expect(screen.getByText("Catalina Goby")).toBeTruthy();
+  expect(screen.getByText("Showy Bristlemouth")).toBeTruthy();
+  expect(screen.getByText("Glasshead Grenadier")).toBeTruthy();
+});
+
+test("existing cards still match their own names", async () => {
+  await import("./assets/cards.json");
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  render(<App />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "goby" } });
+  await waitFor(() => expect(screen.getByLabelText("Main cards").textContent).toBe("2"));
+  expect(screen.getByLabelText("Forage fish printed on the ocean mat").textContent).toBe("1mat");
 });

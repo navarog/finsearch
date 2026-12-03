@@ -27,18 +27,23 @@ import Electric from "../assets/icons/Electric.svg";
 import Predator from "../assets/icons/Predator.svg";
 import Venomous from "../assets/icons/Venomous.svg";
 
+// Extra search words for entries that are not cards, so that "forage" or
+// "mat" finds the fish printed on the ocean mat.
+const searchKeywords = (card) =>
+  card.group === "forage" ? "forage forager ocean mat" : "";
+
 const cardIndex = FlexSearch.Document({
   tokenize: "full",
   document: {
     id: "id",
-    index: ["name", "latin", "ability"],
+    index: ["name", "latin", "ability", "keywords"],
   },
 });
 
 import("../assets/cards.json").then((cards) => {
   cards.default
     .sort((a, b) => a.id - b.id)
-    .forEach((card) => cardIndex.add(card));
+    .forEach((card) => cardIndex.add({ ...card, keywords: searchKeywords(card) }));
 });
 
 const fields = [
