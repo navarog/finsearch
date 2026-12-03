@@ -3,10 +3,12 @@
 // footer link asks again, and the banner never covers the search box or the
 // first row of cards. Runs at 1280x800 and 390x844, and at 320 px where
 // noted. Analytics requests are aborted by the fixtures; `analyticsBlocked`
-// counts the attempts. The same file is in wyrmsearch, finsearch and
-// expeditions.
+// counts the attempts. The tests wait for states, not for the network to go
+// quiet: a tag request that should come is waited for, and one that should
+// not come is ruled out by the page itself (no tag script, no gtag). The
+// same file is in wyrmsearch, finsearch and expeditions.
 import { readFileSync } from "node:fs";
-import { test, expect, expectHealthyPage } from "./fixtures.mjs";
+import { test, expect, expectHealthyPage, pageAtRest } from "./fixtures.mjs";
 
 const SITE = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name;
 const ID = readFileSync(new URL("../src/App.js", import.meta.url), "utf8").match(/measurementId="(G-[A-Z0-9]+)"/)[1];
@@ -20,14 +22,24 @@ const searchBox = (page) => page.locator(".search-container input").first();
 const footer = (page) => page.getByRole("contentinfo");
 const choiceLink = (page) => footer(page).getByRole("button", { name: "Analytics choice" });
 
-/** Lets a late tag request (if there were one) arrive before counting. */
-const settle = (page) => page.waitForLoadState("networkidle");
-
 async function open(page) {
   await page.goto("./");
   await expect(cards(page).first()).toBeVisible();
-  await settle(page);
+  await pageAtRest(page);
 }
+
+/** The tag scripts on the page and whether the snippet ran: the only way the
+ * site asks Google for anything. */
+const tagOnPage = (page) =>
+  page.evaluate(() => ({
+    scripts: [...document.scripts].filter((s) => s.src.startsWith("https://www.googletagmanager.com/")).map((s) => s.src),
+    gtag: typeof window.gtag !== "undefined" || !!window.dataLayer,
+  }));
+const NO_TAG = { scripts: [], gtag: false };
+
+/** Waits until the context has asked for exactly these tag requests. */
+const tagRequests = (context, expected) =>
+  expect.poll(() => context.analyticsBlocked, { message: "tag requests" }).toEqual(expected);
 
 const stored = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.choice ?? null, `${SITE}.analytics-choice`);
 
@@ -35,8 +47,8 @@ test("nothing is requested from Google before an answer", async ({ page, context
   await open(page);
   await expect(banner(page)).toBeVisible();
   await expect(banner(page)).toContainText("Google Analytics counts visits and page views");
+  expect(await tagOnPage(page)).toEqual(NO_TAG);
   expect(context.analyticsBlocked).toEqual([]);
-  expect(await page.evaluate(() => typeof window.gtag === "undefined" && !window.dataLayer)).toBe(true);
   expect(await page.evaluate(() => document.cookie)).toBe("");
   expectHealthyPage(page);
 });
@@ -46,12 +58,14 @@ test("after Decline nothing is requested, also after a reload", async ({ page, c
   await decline(page).click();
   await expect(banner(page)).toHaveCount(0);
   await searchBox(page).fill("a");
-  await settle(page);
+  await pageAtRest(page);
   expect(await stored(page)).toBe("denied");
+  expect(await tagOnPage(page)).toEqual(NO_TAG);
   await page.reload();
   await expect(cards(page).first()).toBeVisible();
-  await settle(page);
+  await pageAtRest(page);
   await expect(banner(page)).toHaveCount(0);
+  expect(await tagOnPage(page)).toEqual(NO_TAG);
   expect(context.analyticsBlocked).toEqual([]);
   expect(await page.evaluate(() => document.cookie)).toBe("");
   expectHealthyPage(page);
@@ -64,23 +78,26 @@ test("Accept loads this site's tag once, and again after a reload", async ({ pag
   await tag;
   await expect(banner(page)).toHaveCount(0);
   expect(await stored(page)).toBe("granted");
-  await settle(page);
-  expect(context.analyticsBlocked).toEqual([TAG]);
+  expect(await tagOnPage(page)).toEqual({ scripts: [TAG], gtag: true });
+  await tagRequests(context, [TAG]);
   // The same snippet that was in index.html: js, then config with this id.
   const queued = await page.evaluate(() => window.dataLayer.map((args) => [...args][0] === "config" ? [...args] : [...args][0]));
   expect(queued).toEqual(["js", ["config", ID]]);
 
+  await pageAtRest(page);
   await page.reload();
   await expect(cards(page).first()).toBeVisible();
-  await settle(page);
+  await pageAtRest(page);
   await expect(banner(page)).toHaveCount(0);
-  expect(context.analyticsBlocked).toEqual([TAG, TAG]);
+  expect(await tagOnPage(page)).toEqual({ scripts: [TAG], gtag: true });
+  await tagRequests(context, [TAG, TAG]);
   expectHealthyPage(page);
 });
 
 test("the footer link asks again, and a later No switches the tag off", async ({ page, context }) => {
   await open(page);
   await accept(page).click();
+  await tagRequests(context, [TAG]);
   await searchBox(page).fill("qqzzxxvv");
   await expect(footer(page)).toBeVisible();
   await choiceLink(page).focus();
@@ -99,9 +116,11 @@ test("the footer link asks again, and a later No switches the tag off", async ({
   expect(await stored(page)).toBe("denied");
   expect(await page.evaluate((id) => window[`ga-disable-${id}`], ID)).toBe(true);
   // A fresh visit (the address may keep the empty search, so not a reload).
+  await pageAtRest(page);
   await open(page);
   await expect(banner(page)).toHaveCount(0);
   // One tag request from the Accept, none on the next visit.
+  expect(await tagOnPage(page)).toEqual(NO_TAG);
   expect(context.analyticsBlocked).toEqual([TAG]);
   expectHealthyPage(page);
 });
@@ -112,6 +131,7 @@ test("a yes older than 180 days is asked again, and loads nothing meanwhile", as
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [key, JSON.stringify({ choice: "granted", date: old })]);
   await open(page);
   await expect(banner(page)).toBeVisible();
+  expect(await tagOnPage(page)).toEqual(NO_TAG);
   expect(context.analyticsBlocked).toEqual([]);
 });
 

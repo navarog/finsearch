@@ -17,7 +17,7 @@ const SHARED = {
   "src/consent/consent.js": "b8ddaf22c1ad74e853ad4704776cd866875cc8d494e61b500f16879fac168272",
   "src/consent/ConsentBanner.jsx": "f2b76fdb77f44ad9ec8e3655c4afebceb5b2a5923d6e330a18a93434ff769519",
   "src/consent/Consent.css": "f4fc372e9e0b882fba9a69da7e032a0f3ac1677de7a6ce36a9cc458e2bbed032",
-  "e2e/consent.spec.mjs": "38c736facef52bf11df3b9c5425ecbc1fe68e3f9aef7ab654f3a24b2956eb473",
+  "e2e/consent.spec.mjs": "3ce5b281b1fe5196bbc7df532c39ba71f641f422aebaa02ddc33f680307876a6",
 };
 
 // Each site's Google Analytics measurement id, as public/index.html loaded it
