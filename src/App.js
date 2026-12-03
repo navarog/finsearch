@@ -43,7 +43,13 @@ function App() {
 
   return (
     <div className="App">
-      <Search cardState={cardState} triggerSearch={triggerSearch} />
+      {/* The counts in the search panel count what is on screen, so they
+          follow the "Has rulings" switch too. */}
+      <Search
+        cardState={cardState}
+        triggerSearch={triggerSearch}
+        shownCardIds={shownCardIds}
+      />
       <RulingsFilter
         checked={onlyWithRulings}
         onChange={setOnlyWithRulings}

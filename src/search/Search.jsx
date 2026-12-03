@@ -242,7 +242,7 @@ function FilterSection({ filter, query, setQuery, counts }) {
   );
 }
 
-function Search({ cardState, triggerSearch }) {
+function Search({ cardState, triggerSearch, shownCardIds }) {
   const [query, setQuery] = useState(readQuery);
   const previousQuery = useRef(null);
 
@@ -270,9 +270,12 @@ function Search({ cardState, triggerSearch }) {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
+  // Count what is on screen: App may hide more cards after the search (the
+  // "Has rulings" switch), and the counts must agree with the list.
+  const countedIds = shownCardIds || cardState.filteredCardIds;
   const counts = useMemo(
-    () => countValues(cardState.filteredCardIds.map((id) => cardState.allCards[id])),
-    [cardState]
+    () => countValues(countedIds.map((id) => cardState.allCards[id])),
+    [countedIds, cardState.allCards]
   );
 
   const filtersChanged =
