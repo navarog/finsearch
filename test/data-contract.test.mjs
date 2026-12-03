@@ -21,7 +21,11 @@ const iconNames = new Set(
   readdirSync(ICONS).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4))
 );
 
-const GROUPS = ["main", "starter"]; // Search.jsx group filter
+const GROUPS = ["main", "starter", "forage"]; // Search.jsx group filter
+// Forage fish are printed on the ocean mat, not on cards. Card.jsx gives them
+// a panel instead of cost, points, ability and silhouette (getForagePanel).
+const isForage = (c) => c.group === "forage";
+const DIVE_SITES = ["left", "middle", "right"]; // DIVE_SITE_NAMES in Card.jsx
 const EXPANSIONS = ["base", "sr"]; // Search.jsx expansion filter
 const ABILITY_TYPES = ["WhenPlayed", "IfActivated", "GameEnd"]; // getAbility labels
 const BANDS = [null, "blue", "green", "purple"]; // backgrounds/<band>.webp, null = base.webp
@@ -76,11 +80,11 @@ function renderedIcons(c) {
   const zoneIcons = { sunlight: "Sun", twilight: "Dusk", midnight: "Night" };
   const icons = [
     ...TAGS.filter((f) => c[f]),
-    ...COSTS.filter((f) => c[f]).map((f) => costIcons[f]),
+    ...(isForage(c) ? [] : COSTS.filter((f) => c[f]).map((f) => costIcons[f])),
     ...ZONES.filter((z) => c[z]).map((z) => (z === "midnight" && c[z] === 2 ? "PlayFishBottomRow" : zoneIcons[z])),
     `FishLength${c.length < 50 ? "Small" : c.length < 150 ? "Medium" : "Large"}`,
   ];
-  if (!COSTS.some((f) => c[f])) icons.push("NoCost");
+  if (!isForage(c) && !COSTS.some((f) => c[f])) icons.push("NoCost");
   if (c.coralCost) {
     const type = c.coralCost.split(":")[0];
     icons.push(type.charAt(0).toUpperCase() + type.slice(1) + "Coral");
@@ -100,7 +104,7 @@ test("cards.json is a non-empty array", () => {
   assert.ok(Array.isArray(cards) && cards.length > 0);
 });
 
-test("every card has the fields Card.jsx and Search.jsx read", () => {
+test("every entry has the fields Card.jsx and Search.jsx read", () => {
   eachCard("fish fields", (c) => [
     !(isInt(c.id) && c.id > 0) && `id must be a positive integer, got ${JSON.stringify(c.id)}`,
     !nonEmpty(c.name) && "name must be a non-empty string",
@@ -109,10 +113,6 @@ test("every card has the fields Card.jsx and Search.jsx read", () => {
     !GROUPS.includes(c.group) && `group must be one of ${GROUPS}, got ${JSON.stringify(c.group)}`,
     !EXPANSIONS.includes(c.expansion) &&
       `expansion must be one of ${EXPANSIONS}, got ${JSON.stringify(c.expansion)}`,
-    !ABILITY_TYPES.includes(c.abilityType) &&
-      `abilityType must be one of ${ABILITY_TYPES}, got ${JSON.stringify(c.abilityType)}`,
-    !nonEmpty(c.ability) && "ability must be a non-empty string",
-    !(isInt(c.points) && c.points >= 0) && `points must be a whole number >= 0, got ${c.points}`,
     !(typeof c.length === "number" && c.length > 0) && `length must be a number > 0, got ${c.length}`,
     !BANDS.includes(c.band) && `band must be one of ${BANDS}, got ${JSON.stringify(c.band)}`,
     ...TAGS.map((f) => !nullOrCount(c[f]) && `${f} must be null or a whole number >= 0, got ${c[f]}`),
@@ -121,6 +121,31 @@ test("every card has the fields Card.jsx and Search.jsx read", () => {
     c.coralCost !== null && !coralCostOk(c.coralCost) &&
       `coralCost must be null or "<${CORAL_TYPES.join("|")}>:<count>", got ${JSON.stringify(c.coralCost)}`,
   ]);
+});
+
+test("every card (not forage fish) has an ability and points", () => {
+  eachCard(
+    "card fields",
+    (c) => [
+      !ABILITY_TYPES.includes(c.abilityType) &&
+        `abilityType must be one of ${ABILITY_TYPES}, got ${JSON.stringify(c.abilityType)}`,
+      !nonEmpty(c.ability) && "ability must be a non-empty string",
+      !(isInt(c.points) && c.points >= 0) && `points must be a whole number >= 0, got ${c.points}`,
+    ],
+    (c) => !isForage(c)
+  );
+});
+
+test("forage fish have the fields getForagePanel reads", () => {
+  eachCard(
+    "forage fields",
+    (c) => [
+      !DIVE_SITES.includes(c.diveSite) && `diveSite must be one of ${DIVE_SITES}, got ${JSON.stringify(c.diveSite)}`,
+      ![undefined, null, "egg"].includes(c.startingToken) &&
+        `startingToken must be null or "egg", got ${JSON.stringify(c.startingToken)}`,
+    ],
+    isForage
+  );
 });
 
 test("zones are flags", () => {
@@ -188,8 +213,10 @@ test("every [Icon] token in card text has an icon file", () => {
 });
 
 test("card text has balanced [icon] markers", () => {
-  eachCard("markers", (c) =>
-    (c.ability.match(/\[/g) || []).length !== (c.ability.match(/\]/g) || []).length && "unbalanced [ ]"
+  eachCard(
+    "markers",
+    (c) => (c.ability.match(/\[/g) || []).length !== (c.ability.match(/\]/g) || []).length && "unbalanced [ ]",
+    (c) => c.ability !== null
   );
 });
 
@@ -206,7 +233,9 @@ test("every icon in the search filter row has a file", () => {
 
 test("every card has its silhouette and background", () => {
   eachCard("card art", (c) => [
-    !existsSync(join(ASSETS, "silhouettes", `${c.id}.webp`)) && `no src/assets/silhouettes/${c.id}.webp`,
+    // Forage fish show no silhouette.
+    !isForage(c) && !existsSync(join(ASSETS, "silhouettes", `${c.id}.webp`)) &&
+      `no src/assets/silhouettes/${c.id}.webp`,
     !existsSync(join(ASSETS, "backgrounds", `${c.band || "base"}.webp`)) &&
       `no src/assets/backgrounds/${c.band || "base"}.webp`,
     ["IfActivated", "GameEnd"].includes(c.abilityType) &&
