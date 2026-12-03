@@ -1,4 +1,5 @@
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import SortIcon from "@mui/icons-material/Sort";
 import {
   Accordion,
   AccordionDetails,
@@ -8,10 +9,21 @@ import {
   createTheme,
 } from "@mui/material";
 import FlexSearch from "flexsearch";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import EmojiTextField, { ALLOWED_EMOJIS } from "./EmojiTextField";
 import EmojiButton from "./EmojiButton";
+import {
+  FILTERS,
+  countValues,
+  defaultQuery,
+  fromSearchParams,
+  isDefault,
+  matches,
+  sortIds,
+  toSearchParams,
+} from "./filters.mjs";
 import "./Search.scss";
+import cards from "../assets/cards.json";
 
 import FishFromHand from "../assets/icons/FishFromHand.svg";
 import StarterIcon from "../assets/icons/StarterIcon.svg";
@@ -26,6 +38,21 @@ import Camouflage from "../assets/icons/Camouflage.svg";
 import Electric from "../assets/icons/Electric.svg";
 import Predator from "../assets/icons/Predator.svg";
 import Venomous from "../assets/icons/Venomous.svg";
+import DrawCard from "../assets/icons/DrawCard.svg";
+import FishEgg from "../assets/icons/FishEgg.svg";
+import YoungFish from "../assets/icons/YoungFish.svg";
+import SchoolFish from "../assets/icons/SchoolFish.svg";
+import ConsumeFish from "../assets/icons/ConsumeFish.svg";
+
+// Some icons (the corals, NoCost) carry Inkscape tags that the SVG-to-component
+// step of a static import cannot read, so they are loaded the way Card.jsx and
+// EmojiButton.jsx load icons.
+const icon = (name) => require(`../assets/icons/${name}.svg`);
+const AnyCoral = icon("AnyCoral");
+const GreenCoral = icon("GreenCoral");
+const PurpleCoral = icon("PurpleCoral");
+const BlueCoral = icon("BlueCoral");
+const NoCost = icon("NoCost");
 
 // Extra search words for entries that are not cards, so that "forage" or
 // "mat" finds the fish printed on the ocean mat.
@@ -40,41 +67,11 @@ const cardIndex = FlexSearch.Document({
   },
 });
 
-import("../assets/cards.json").then((cards) => {
-  cards.default
-    .sort((a, b) => a.id - b.id)
-    .forEach((card) => cardIndex.add({ ...card, keywords: searchKeywords(card) }));
-});
-
-const fields = [
-  "group",
-  "expansion",
-];
-
-const filterLength = (query, length) => {
-  let size = "small";
-
-  if (length < 50)
-    size = "small";
-  else if (length < 150)
-    size = "medium";
-  else
-    size = "large";
-
-  return query[size];
-}
-
-const filterZones = (query, card) => {
-  return Object.keys(query).reduce((acc, key) =>
-    acc && (query[key] || (!query[key] && !card[key])), true
-  )
-}
-
-const filterTags = (query, card) => {
-  return Object.keys(query).reduce((acc, key) =>
-    acc && (!query[key] || card[key]), true
-  )
-}
+// Filled straight away (not after an import), so that a shared link with a
+// search text finds its cards on the first render.
+[...cards]
+  .sort((a, b) => a.id - b.id)
+  .forEach((card) => cardIndex.add({ ...card, keywords: searchKeywords(card) }));
 
 export function handleSearch(state, query) {
   const searchedIds = query.text
@@ -86,67 +83,210 @@ export function handleSearch(state, query) {
       ),
     ]
     : Object.values(state.allCards).map((card) => card.id);
-  const filteredIds = searchedIds.filter((id) => {
-    const card = state.allCards[id];
-    return query.group[card.group] && filterLength(query.length, card.length) && filterZones(query.zones, card) && filterTags(query.tags, card) && query.expansion[card.expansion];
-  });
+  const filteredIds = searchedIds.filter((id) => matches(query, state.allCards[id]));
 
-  return { ...state, filteredCardIds: filteredIds.sort((a, b) => a - b) };
+  return {
+    ...state,
+    filteredCardIds: sortIds(filteredIds, state.allCards, query.sortBy, query.sortOrder),
+  };
 }
 
-function Search({ cardState, triggerSearch }) {
-  const defaultQuery = {
-    text: "",
-    group: {
-      main: true,
-      starter: true,
-      forage: true,
+// The labels and icons of the panel sections. The values and how they match
+// are in filters.mjs; "group" is shown as the counts in the header.
+const SECTIONS = {
+  expansion: {
+    label: "Expansion",
+    values: { base: { label: "Base game" }, sr: { label: "Sharks & Reefs" } },
+  },
+  zones: {
+    label: "Zone",
+    hint: "lives in any of",
+    values: {
+      sunlight: { label: "Sunlight", icon: Sunlight },
+      twilight: { label: "Twilight", icon: Twilight },
+      midnight: { label: "Midnight", icon: Midnight },
     },
-    expansion: {
-      base: true,
-      sr: true,
+  },
+  length: {
+    label: "Length",
+    values: {
+      small: { label: "Small", icon: LengthSmall, title: "Under 50 cm" },
+      medium: { label: "Medium", icon: LengthMedium, title: "50 to 149 cm" },
+      large: { label: "Large", icon: LengthLarge, title: "150 cm or more" },
     },
-    length: {
-      small: true,
-      medium: true,
-      large: true,
+  },
+  abilityType: {
+    label: "Ability",
+    values: {
+      WhenPlayed: { label: "When played" },
+      IfActivated: { label: "If activated" },
+      GameEnd: { label: "Game end" },
     },
-    zones: {
-      sunlight: true,
-      twilight: true,
-      midnight: true
+  },
+  cost: {
+    label: "Cost",
+    hint: "paid only with",
+    values: {
+      cards: { label: "Cards", icon: DrawCard, title: "Discard fish cards from your hand" },
+      eggs: { label: "Eggs", icon: FishEgg },
+      young: { label: "Young", icon: YoungFish, title: "Young fish" },
+      school: { label: "School fish", icon: SchoolFish },
+      consume: { label: "Consume", icon: ConsumeFish, title: "Played on top of a shorter fish" },
+      free: { label: "Free", icon: NoCost, title: "No cost" },
     },
-    tags: {
-      Bioluminescent: false,
-      Camouflage: false,
-      Electric: false,
-      Predator: false,
-      Venomous: false
-    }
-  };
-  const [query, setQuery] = useState(defaultQuery);
+  },
+  points: {
+    label: "Points",
+    values: {
+      "1-2": { label: "1–2" },
+      "3-4": { label: "3–4" },
+      "5-6": { label: "5–6" },
+      "7+": { label: "7+" },
+    },
+  },
+  coral: {
+    label: "Coral",
+    hint: "needed in the dive site",
+    values: {
+      none: { label: "None" },
+      any: { label: "Any", icon: AnyCoral, title: "Coral of any colour" },
+      green: { label: "Green", icon: GreenCoral },
+      purple: { label: "Purple", icon: PurpleCoral },
+      blue: { label: "Blue", icon: BlueCoral },
+    },
+  },
+  tags: {
+    label: "Tags",
+    hint: "has all of",
+    values: {
+      Bioluminescent: { label: "Bioluminescent", icon: Bioluminescent },
+      Camouflage: { label: "Camouflage", icon: Camouflage },
+      Electric: { label: "Electric", icon: Electric },
+      Predator: { label: "Predator", icon: Predator },
+      Venomous: { label: "Venomous", icon: Venomous },
+    },
+  },
+};
+
+const SORT_LABELS = {
+  number: "Number",
+  name: "Name",
+  points: "Points",
+  cost: "Cost",
+  length: "Length",
+};
+
+// Reads the view from the address bar. Icon tokens that have no icon are
+// dropped, as the search box does when typing, since it draws each token.
+const readQuery = () => {
+  const query = fromSearchParams(window.location.search);
+  query.text = query.text.replace(/\[([^\]]+)\]/g, (match, icon) =>
+    ALLOWED_EMOJIS.includes(icon) ? match : ""
+  );
+  return query;
+};
+
+const withoutText = (query) => toSearchParams({ ...query, text: "" });
+
+function FilterSection({ filter, query, setQuery, counts }) {
+  const section = SECTIONS[filter.key];
+  const selection = query[filter.key];
+  const setAll = (on) =>
+    setQuery({
+      ...query,
+      [filter.key]: Object.fromEntries(filter.values.map((value) => [value, on])),
+    });
+  const allOn = filter.values.every((value) => selection[value]);
+  const allOff = filter.values.every((value) => !selection[value]);
+
+  return (
+    <div className="filter-section" role="group" aria-labelledby={`filter-${filter.key}`}>
+      <div className="filter-header">
+        <span className="filter-label" id={`filter-${filter.key}`}>
+          {section.label}
+          {section.hint && <span className="filter-hint"> {section.hint}</span>}
+        </span>
+        <div className="filter-header-buttons">
+          {filter.mode !== "all" && (
+            <button type="button" className="filter-select-all" disabled={allOn} onClick={() => setAll(true)}>
+              All
+            </button>
+          )}
+          <button type="button" className="filter-clear-all" disabled={allOff} onClick={() => setAll(false)}>
+            Clear
+          </button>
+        </div>
+      </div>
+      <div className="row">
+        {filter.values.map((value) => {
+          const chip = section.values[value];
+          const on = !!selection[value];
+          return (
+            <button
+              type="button"
+              key={value}
+              className={`type-filter ${on ? "active" : ""}`}
+              aria-pressed={on}
+              title={chip.title}
+              onClick={() =>
+                setQuery({ ...query, [filter.key]: { ...selection, [value]: !on } })
+              }
+            >
+              {chip.icon && <img src={chip.icon} alt="" />}
+              {chip.label} ({counts[filter.key][value]})
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Search({ cardState, triggerSearch, shownCardIds }) {
+  const [query, setQuery] = useState(readQuery);
+  const previousQuery = useRef(null);
 
   useEffect(() => {
     triggerSearch(query);
   }, [query, triggerSearch]);
 
-  const stats = useMemo(() => {
-    return cardState.filteredCardIds
-      .map((id) => cardState.allCards[id])
-      .reduce(
-        (acc, card) => {
-          fields.forEach((field) => {
-            // Forage fish are printed on the ocean mat, not cards, so they
-            // only count towards their own group, not the expansion totals.
-            if (field !== "group" && card.group === "forage") return;
-            if (!acc[field][card[field]]) acc[field][card[field]] = 0;
-            acc[field][card[field]]++;
-          });
-          return acc;
-        },
-        fields.reduce((obj, field) => ({ ...obj, [field]: {} }), {})
-      );
-  }, [cardState]);
+  // Keep the address bar in step with the view, so that it can be shared and
+  // Back undoes a filter. Typing replaces the entry instead of adding one per
+  // letter; the first run only tidies the address that was opened.
+  useEffect(() => {
+    const previous = previousQuery.current;
+    previousQuery.current = query;
+    const search = toSearchParams(query);
+    if (search === window.location.search.replace(/^\?/, "")) return;
+    const url = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
+    if (previous === null || withoutText(previous) === withoutText(query))
+      window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
+  }, [query]);
+
+  useEffect(() => {
+    const onPopState = () => setQuery(readQuery());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  // Count what is on screen: App may hide more cards after the search (the
+  // "Has rulings" switch), and the counts must agree with the list.
+  const countedIds = shownCardIds || cardState.filteredCardIds;
+  const counts = useMemo(
+    () => countValues(countedIds.map((id) => cardState.allCards[id])),
+    [countedIds, cardState.allCards]
+  );
+
+  const filtersChanged =
+    FILTERS.some((filter) => !isDefault(filter, query[filter.key])) ||
+    query.sortBy !== "number" ||
+    query.sortOrder !== "asc";
+
+  const toggleGroup = (group) => (e) => {
+    setQuery({ ...query, group: { ...query.group, [group]: !query.group[group] } });
+    e.stopPropagation();
+  };
 
   const theme = createTheme({
     typography: {
@@ -175,49 +315,28 @@ function Search({ cardState, triggerSearch }) {
               <div className="search-count-container">
                 <Tooltip title="Main cards">
                   <div
-                    className={`search-count ${query.group.main ? "" : "disabled"
-                      }`}
-                    onClick={(e) => {
-                      setQuery({
-                        ...query,
-                        group: { ...query.group, main: !query.group.main },
-                      });
-                      e.stopPropagation();
-                    }}
+                    className={`search-count ${query.group.main ? "" : "disabled"}`}
+                    onClick={toggleGroup("main")}
                   >
-                    {stats.group.main || 0}
+                    {counts.group.main}
                     <img src={FishFromHand} alt="Cards" />
                   </div>
                 </Tooltip>
                 <Tooltip title="Starter cards">
                   <div
-                    className={`search-count ${query.group.starter ? "" : "disabled"
-                      }`}
-                    onClick={(e) => {
-                      setQuery({
-                        ...query,
-                        group: { ...query.group, starter: !query.group.starter },
-                      });
-                      e.stopPropagation();
-                    }}
+                    className={`search-count ${query.group.starter ? "" : "disabled"}`}
+                    onClick={toggleGroup("starter")}
                   >
-                    {stats.group.starter || 0}
+                    {counts.group.starter}
                     <img src={StarterIcon} alt="Starters" />
                   </div>
                 </Tooltip>
                 <Tooltip title="Forage fish printed on the ocean mat">
                   <div
-                    className={`search-count forage-count ${query.group.forage ? "" : "disabled"
-                      }`}
-                    onClick={(e) => {
-                      setQuery({
-                        ...query,
-                        group: { ...query.group, forage: !query.group.forage },
-                      });
-                      e.stopPropagation();
-                    }}
+                    className={`search-count forage-count ${query.group.forage ? "" : "disabled"}`}
+                    onClick={toggleGroup("forage")}
                   >
-                    {stats.group.forage || 0}
+                    {counts.group.forage}
                     <span className="forage-label">mat</span>
                   </div>
                 </Tooltip>
@@ -233,200 +352,59 @@ function Search({ cardState, triggerSearch }) {
                 ))}
               </div>
             </Tooltip>
-            Filter by the fish characteristics
             <div className="search-details">
-              {/* TODO: show counts for each filter by using stats */}
-              <Tooltip title="Filter out cards by zones">
-                <div className="row zones-row">
-                  <img
-                    src={Sunlight}
-                    alt="Sunlight"
-                    className={`zone ${query.zones.sunlight ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        zones: {
-                          ...query.zones,
-                          sunlight: !query.zones.sunlight,
-                        },
-                      })
-                    }
-                  />
-                  <img
-                    src={Twilight}
-                    alt="Twilight"
-                    className={`zone ${query.zones.twilight ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        zones: {
-                          ...query.zones,
-                          twilight: !query.zones.twilight,
-                        },
-                      })
-                    }
-                  />
-                  <img
-                    src={Midnight}
-                    alt="Midnight"
-                    className={`zone ${query.zones.midnight ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        zones: {
-                          ...query.zones,
-                          midnight: !query.zones.midnight,
-                        },
-                      })
-                    }
-                  />
-                </div>
-              </Tooltip>
-              <Tooltip title="Filter out cards by tags">
-                <div className="row tags-row">
-                  <img
-                    src={Bioluminescent}
-                    alt="Bioluminescent"
-                    className={`tag ${query.tags.Bioluminescent ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        tags: {
-                          ...query.tags,
-                          Bioluminescent: !query.tags.Bioluminescent,
-                        },
-                      })
-                    }
-                  />
-                  <img
-                    src={Camouflage}
-                    alt="Camouflage"
-                    className={`tag ${query.tags.Camouflage ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        tags: {
-                          ...query.tags,
-                          Camouflage: !query.tags.Camouflage,
-                        },
-                      })
-                    }
-                  />
-                  <img
-                    src={Electric}
-                    alt="Electric"
-                    className={`tag ${query.tags.Electric ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        tags: { ...query.tags, Electric: !query.tags.Electric },
-                      })
-                    }
-                  />
-                  <img
-                    src={Predator}
-                    alt="Predator"
-                    className={`tag ${query.tags.Predator ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        tags: { ...query.tags, Predator: !query.tags.Predator },
-                      })
-                    }
-                  />
-                  <img
-                    src={Venomous}
-                    alt="Venomous"
-                    className={`tag ${query.tags.Venomous ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        tags: { ...query.tags, Venomous: !query.tags.Venomous },
-                      })
-                    }
-                  />
-                </div>
-              </Tooltip>
-              <Tooltip title="Filter out cards by length">
-                <div className="row length-row">
-                  <img
-                    src={LengthSmall}
-                    alt="Small"
-                    className={`fish-length ${query.length.small ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        length: {
-                          ...query.length,
-                          small: !query.length.small,
-                        },
-                      })
-                    }
-                  />
-                  <img
-                    src={LengthMedium}
-                    alt="Medium"
-                    className={`fish-length ${query.length.medium ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        length: {
-                          ...query.length,
-                          medium: !query.length.medium,
-                        },
-                      })
-                    }
-                  />
-                  <img
-                    src={LengthLarge}
-                    alt="Large"
-                    className={`fish-length ${query.length.large ? "" : "disabled"
-                      }`}
-                    onClick={(e) =>
-                      setQuery({
-                        ...query,
-                        length: {
-                          ...query.length,
-                          large: !query.length.large,
-                        },
-                      })
-                    }
-                  />
-                </div>
-              </Tooltip>
-              <Tooltip title="Filter by expansion">
-                <div className="row expansion-row">
-                  <div
-                    className={`expansion-filter ${query.expansion.base ? "" : "disabled"}`}
-                    onClick={() => setQuery({
-                      ...query,
-                      expansion: { ...query.expansion, base: !query.expansion.base }
-                    })}
-                  >
-                    Base ({stats.expansion?.base || 0})
-                  </div>
-                  <div
-                    className={`expansion-filter ${query.expansion.sr ? "" : "disabled"}`}
-                    onClick={() => setQuery({
-                      ...query,
-                      expansion: { ...query.expansion, sr: !query.expansion.sr }
-                    })}
-                  >
-                    S&amp;R ({stats.expansion?.sr || 0})
+              {FILTERS.filter((filter) => SECTIONS[filter.key]).map((filter) => (
+                <FilterSection
+                  key={filter.key}
+                  filter={filter}
+                  query={query}
+                  setQuery={setQuery}
+                  counts={counts}
+                />
+              ))}
+              <div className="filter-section" role="group" aria-labelledby="sort-label">
+                <div className="filter-header">
+                  <span className="filter-label" id="sort-label">Sort by</span>
+                  <div className="filter-header-buttons">
+                    <button
+                      type="button"
+                      className={`sort-order-toggle ${query.sortOrder === "desc" ? "active" : ""}`}
+                      onClick={() =>
+                        setQuery({ ...query, sortOrder: query.sortOrder === "asc" ? "desc" : "asc" })
+                      }
+                      aria-label={`Sort order: ${query.sortOrder === "asc" ? "ascending" : "descending"}`}
+                    >
+                      <SortIcon sx={{ fontSize: 20 }} />
+                      {query.sortOrder === "asc" ? "Ascending" : "Descending"}
+                    </button>
                   </div>
                 </div>
-              </Tooltip>
+                <div className="row">
+                  {Object.entries(SORT_LABELS).map(([sortBy, label]) => (
+                    <button
+                      type="button"
+                      key={sortBy}
+                      className={`type-filter ${query.sortBy === sortBy ? "active" : ""}`}
+                      aria-pressed={query.sortBy === sortBy}
+                      onClick={() => setQuery({ ...query, sortBy })}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
+            {filtersChanged && (
+              <div className="filter-reset-row">
+                <button
+                  type="button"
+                  className="filter-reset"
+                  onClick={() => setQuery({ ...defaultQuery(), text: query.text })}
+                >
+                  Reset filters and sorting
+                </button>
+              </div>
+            )}
           </AccordionDetails>
         </Accordion>
       </div>

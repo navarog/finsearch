@@ -10,11 +10,20 @@ FinSearch is a React SPA for searching and filtering Finspan trading card game c
 
 ```bash
 npm start          # Dev server at http://localhost:3000
-npm test           # Jest in watch mode (src/ForageFish.test.js; not run in CI)
+npm test           # Jest in watch mode (src/ForageFish.test.js, src/Filters.test.js; not run in CI)
 npm run test:data  # Node's built-in test runner over test/ (card data checks)
 npm run build      # Production build to /build (CI=false to suppress warnings as errors)
 npm run start-prod # Build + serve production build locally
 ```
+
+Browser and visual tests (see "Testing" in README.md):
+
+```bash
+npm run build && npm run test:e2e # Playwright smoke tests on the production build served under /finsearch/, desktop and phone; analytics blocked
+npm run visual:diff -- --base <base build> --head build  # HTML report of changed pixels per view; reports only
+```
+
+`npm run test:data` (above) also runs `test/data-contract.test.mjs`: cards.json fields, ids, icon and silhouette files, unused assets and publisher card counts. `test/fixtures/card-ids.json` maps each id to its card name; after an intended change run `UPDATE_CARD_IDS=1 npm run test:data`. Known data problems are listed in `KNOWN_DEFECTS` / `KNOWN_ORPHANS` at the top of `test/data-contract.test.mjs`.
 
 Deployment is automatic: every push to `main` triggers GitHub Actions to build and deploy to GitHub Pages at `/finsearch`.
 
@@ -29,13 +38,14 @@ Deployment is automatic: every push to `main` triggers GitHub Actions to build a
 ```
 App.js           — root state, holds allCards + filteredCards, passes dispatch to Search
   Search.jsx     — all filter UI; owns the FlexSearch index; emits filtered card arrays upward
+    filters.mjs         — filter, count, sort and query-string rules (no React)
     EmojiTextField.jsx  — text input with inline SVG icons
     EmojiButton.jsx     — icon buttons that append an `[Icon]` token to the search text
   InfiniteScroll
     Card.jsx     — renders a single card with background image + ability icons
 ```
 
-**Filter types in Search.jsx:** text search (name, latin name, ability text), group (main/starter/forage, the header counts), length buckets (small/medium/large), zones (sunlight/twilight/midnight), tags (Bioluminescent, Camouflage, Electric, Predator, Venomous).
+**Filters and sorting:** the rules live in `src/search/filters.mjs` (pure functions, tested by `test/filters.test.mjs` under `npm run test:data`); `Search.jsx` only draws them. Text search (name, latin name, ability text) runs first, then the filters: deck (main/starter/forage, the header counts), expansion, zone (lives in any selected zone), length (small < 50 cm, medium < 150 cm, large), ability type, cost (shows fish paid only with the selected resources; "consume" and "free" are chips too), points (1–2, 3–4, 5–6, 7+), coral needed (none/any/green/purple/blue), and tags (has all selected). Sort by number, name, points, total cost or length, either way; ties stay in number order and entries without a value stay last. A filter on something the forage fish do not have (ability, cost, points, coral, tags) hides them. Chip counts count the cards on screen, without the forage fish. The view is kept in the query string (`?zone=twilight&sort=points&order=desc`), so links can be shared and Back works.
 
 ## Card Data
 
@@ -89,4 +99,4 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 - `scripts/rulings/` holds Stonemaier's public answers (comment threads and the two FAQ boxes) and `rulings.json`, the hand-written rulings; see its README.md for who counts as the publisher and the rules for writing one.
 - `node scripts/rulings/build.mjs` writes `src/assets/rulings.json` (high-confidence card rulings only, keyed by card id) and `scripts/rulings/pending.json`. `node scripts/rulings/review.mjs <out.html>` writes a review page with every ruling beside its quotes.
 - `npm run test:data` checks card ids and names, source links, that each quote is in the cited comment, and that nothing pending is shown.
-- `src/rulings/` renders the gavel marker, the rulings dialog and the "Has rulings" switch; `App.js` applies that filter after the search, so `Search.jsx` is untouched. Rulings about the ocean mat attach to the three forage fish entries (ids 216-218).
+- `src/rulings/` renders the gavel marker, the rulings dialog and the "Has rulings" switch; `App.js` applies that filter after the search and passes the cards left on screen to `Search.jsx` as `shownCardIds`, so the header and panel counts follow the switch. Rulings about the ocean mat attach to the three forage fish entries (ids 216-218).
