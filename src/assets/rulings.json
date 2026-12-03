@@ -46,7 +46,7 @@
  "4": [
   {
    "id": "c-under-this-one",
-   "text": "This ability counts the fish under this fish at game end; it does not let this fish consume fish after it is played. To get fish under it, play it on top of shorter fish (a covered forage fish counts), for example on a fish that is already on top of another.",
+   "text": "This ability counts the fish under this fish at game end; it does not itself let this fish consume fish after it is played. Playing it on top of shorter fish puts them under it (a covered forage fish counts): for example, play a fish on top of another, then this fish on top of both.",
    "sources": [
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-1/#comment-112270",
@@ -79,7 +79,7 @@
  "8": [
   {
    "id": "c-under-this-one",
-   "text": "This ability counts the fish under this fish at game end; it does not let this fish consume fish after it is played. To get fish under it, play it on top of shorter fish (a covered forage fish counts), for example on a fish that is already on top of another.",
+   "text": "This ability counts the fish under this fish at game end; it does not itself let this fish consume fish after it is played. Playing it on top of shorter fish puts them under it (a covered forage fish counts): for example, play a fish on top of another, then this fish on top of both.",
    "sources": [
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-1/#comment-112270",
@@ -252,6 +252,21 @@
      "date": "2026-10-04"
     }
    ]
+  },
+  {
+   "id": "c-cownose-any-legal",
+   "text": "Any fish that may legally be played in that dive site works; it does not have to be a fish that can only go there. You pay its cost and follow its placement rules.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-116302",
+     "author": "Jamey Stegmaier",
+     "date": "2025-02-26"
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
+     "author": "Stonemaier Games FAQ"
+    }
+   ]
   }
  ],
  "30": [
@@ -266,7 +281,7 @@
     },
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
-     "author": "Stonemaier Games"
+     "author": "Stonemaier Games FAQ"
     }
    ]
   }
@@ -274,7 +289,7 @@
  "31": [
   {
    "id": "c-under-this-one",
-   "text": "This ability counts the fish under this fish at game end; it does not let this fish consume fish after it is played. To get fish under it, play it on top of shorter fish (a covered forage fish counts), for example on a fish that is already on top of another.",
+   "text": "This ability counts the fish under this fish at game end; it does not itself let this fish consume fish after it is played. Playing it on top of shorter fish puts them under it (a covered forage fish counts): for example, play a fish on top of another, then this fish on top of both.",
    "sources": [
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-1/#comment-112270",
@@ -347,7 +362,7 @@
     },
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
-     "author": "Stonemaier Games"
+     "author": "Stonemaier Games FAQ"
     }
    ]
   }
@@ -482,7 +497,7 @@
     },
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
-     "author": "Stonemaier Games"
+     "author": "Stonemaier Games FAQ"
     }
    ]
   }
@@ -603,6 +618,19 @@
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-146182",
      "author": "Jamey Stegmaier",
      "date": "2026-02-02"
+    }
+   ]
+  }
+ ],
+ "77": [
+  {
+   "id": "c-grideye-bottom-row",
+   "text": "Place 1 egg on each fish in the bottom row of your ocean mat that does not already have an egg.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-16/#comment-131295",
+     "author": "Jamey Stegmaier",
+     "date": "2025-08-16"
     }
    ]
   }
@@ -757,7 +785,7 @@
     },
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
-     "author": "Stonemaier Games"
+     "author": "Stonemaier Games FAQ"
     }
    ]
   }
@@ -984,19 +1012,6 @@
    ]
   }
  ],
- "214": [
-  {
-   "id": "c-fanfin-second-part",
-   "text": "The second part reads: if you have at least 3 coral in the purple dive site, gain 1 coral in the green dive site.",
-   "sources": [
-    {
-     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-3/#comment-158386",
-     "author": "Jamey Stegmaier",
-     "date": "2026-05-28"
-    }
-   ]
-  }
- ],
  "215": [
   {
    "id": "c-netdevil-any-site",
@@ -1024,7 +1039,7 @@
   },
   {
    "id": "m-forage-covered",
-   "text": "You may play a fish on top of this forage fish (it is shorter than any card). Once covered, it counts as a fish under the fish on top, including for consume costs and for abilities that count fish under a fish.",
+   "text": "You may play a longer fish on top of this forage fish. Once covered, it counts as a fish under the fish on top, including for consume costs and for abilities that count fish under a fish.",
    "sources": [
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-112629",
@@ -1038,7 +1053,7 @@
     },
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
-     "author": "Stonemaier Games"
+     "author": "Stonemaier Games FAQ"
     }
    ]
   }
@@ -1057,7 +1072,7 @@
   },
   {
    "id": "m-forage-covered",
-   "text": "You may play a fish on top of this forage fish (it is shorter than any card). Once covered, it counts as a fish under the fish on top, including for consume costs and for abilities that count fish under a fish.",
+   "text": "You may play a longer fish on top of this forage fish. Once covered, it counts as a fish under the fish on top, including for consume costs and for abilities that count fish under a fish.",
    "sources": [
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-112629",
@@ -1071,7 +1086,7 @@
     },
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
-     "author": "Stonemaier Games"
+     "author": "Stonemaier Games FAQ"
     }
    ]
   }
@@ -1090,7 +1105,7 @@
   },
   {
    "id": "m-forage-covered",
-   "text": "You may play a fish on top of this forage fish (it is shorter than any card). Once covered, it counts as a fish under the fish on top, including for consume costs and for abilities that count fish under a fish.",
+   "text": "You may play a longer fish on top of this forage fish. Once covered, it counts as a fish under the fish on top, including for consume costs and for abilities that count fish under a fish.",
    "sources": [
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-112629",
@@ -1104,7 +1119,7 @@
     },
     {
      "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
-     "author": "Stonemaier Games"
+     "author": "Stonemaier Games FAQ"
     }
    ]
   }

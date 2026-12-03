@@ -36,6 +36,22 @@
   ]
  },
  {
+  "id": "c-fanfin-second-part",
+  "scope": "card",
+  "cards": [
+   {
+    "id": 214,
+    "name": "Fanfin Anglerfish"
+   }
+  ],
+  "confidence": "medium",
+  "reason": "The question only asks for \"clarification\" and the answer restates the card in words. It says \"the purple dive site\" where the card says \"this dive site\", without saying whether that changes anything. Found by the second pass.",
+  "text": "The second part reads: if you have at least 3 coral in the purple dive site, gain 1 coral in the green dive site.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-3/#comment-158386"
+  ]
+ },
+ {
   "id": "c-only-other-tags",
   "scope": "card",
   "cards": [
@@ -100,6 +116,16 @@
   "sources": [
    "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-140889",
    "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-129303"
+  ]
+ },
+ {
+  "id": "g-any-fish-consumes",
+  "scope": "general",
+  "confidence": "medium",
+  "reason": "The question asks whether only predators may consume. It is unclear whether the answer means playing any fish on top of a smaller one or consume abilities; in the card data every fish with a consume cost is a predator. Found by the second pass.",
+  "text": "Any fish can consume smaller fish, not only predators.",
+  "sources": [
+   "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-117703"
   ]
  },
  {
