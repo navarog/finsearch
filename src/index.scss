@@ -1,7 +1,8 @@
 // Open fonts; credits, licences and how the files were made: src/assets/fonts/README.md.
 // Each family has one face, as before: bold text is the browser's synthetic bold.
 
-// Barlow Condensed by Jeremy Tribby, SIL Open Font License 1.1. Card names, numbers, ability text.
+// Barlow Condensed by Jeremy Tribby, SIL Open Font License 1.1 (BarlowCondensed-OFL.txt).
+// Card names, numbers, ability text.
 @font-face {
   font-family: "Barlow Condensed";
   src: url("assets/fonts/BarlowCondensed-Regular.woff2") format("woff2");
@@ -9,7 +10,7 @@
   font-style: normal;
 }
 
-// Caveat by Impallari Type, SIL Open Font License 1.1. Latin names.
+// Caveat by Impallari Type, SIL Open Font License 1.1 (Caveat-OFL.txt). Latin names.
 // size-adjust brings its width to that of the font it replaces.
 @font-face {
   font-family: "Caveat";
@@ -19,7 +20,7 @@
   size-adjust: 90%;
 }
 
-// Rosario Italic by Omnibus-Type, SIL Open Font License 1.1. Flavor text.
+// Rosario Italic by Omnibus-Type, SIL Open Font License 1.1 (Rosario-OFL.txt). Flavor text.
 @font-face {
   font-family: "Rosario";
   src: url("assets/fonts/Rosario-Italic.woff2") format("woff2");
