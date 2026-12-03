@@ -12,7 +12,9 @@ const pkg = JSON.parse(read("package.json"));
 const site = `https://navarog.github.io/${pkg.homepage}/`;
 const manifest = JSON.parse(read("public", "manifest.json"));
 const html = read("public", "index.html").toString();
-const cards = JSON.parse(read("src", "assets", "cards.json"));
+// The forage fish printed on the ocean mat are listed too, but they are not
+// cards, so the description's card count leaves them out.
+const cards = JSON.parse(read("src", "assets", "cards.json")).filter((card) => card.group !== "forage");
 
 function pngSize(buf) {
   assert.equal(buf.toString("latin1", 1, 4), "PNG", "not a PNG file");

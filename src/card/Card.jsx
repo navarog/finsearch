@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import "./Card.scss";
 import WaveIcon from "../assets/icons/Wave.svg";
+import FishEggIcon from "../assets/icons/FishEgg.svg";
 
 const getNameIcons = (data) => {
   const iconFields = ["Predator", "Bioluminescent", "Camouflage", "Electric", "Venomous"];
@@ -228,7 +229,28 @@ const measureFirstLineWidth = (element) => {
   return rects.length > 0 ? rects[0].width : 0;
 };
 
+const DIVE_SITE_NAMES = {
+  left: "left (blue)",
+  middle: "middle (purple)",
+  right: "right (green)",
+};
+
+// Forage fish are printed on the ocean mat: they have no cost, points or
+// ability, so this panel replaces the ability column and says where they are.
+const getForagePanel = (data) => (
+  <div className="ability forage-panel">
+    <div className="ability-text bold">FORAGE FISH</div>
+    <div className="ability-text">Printed on the ocean mat</div>
+    {data.diveSite && <div className="ability-text">Dive site:<br />{DIVE_SITE_NAMES[data.diveSite]}</div>}
+    {data.startingToken === "egg" && <div className="ability-text starting-egg">
+      <img src={FishEggIcon} alt="Egg"></img>
+      Starting egg
+    </div>}
+  </div>
+)
+
 const Card = ({ data }) => {
+  const isForage = data.group === "forage";
   const containerRef = useRef(null);
   const [firstLineWidth, setFirstLineWidth] = useState(0);
 
@@ -253,7 +275,7 @@ const Card = ({ data }) => {
   }, []);
 
   return (
-    <div className="card" style={{ backgroundImage: `url(${getCardBackground(data)})` }}>
+    <div className={`card ${isForage ? "forage" : ""}`} style={{ backgroundImage: `url(${getCardBackground(data)})` }}>
       <div className="name">
         <div className="title" ref={containerRef}>
           {data.name}
@@ -263,19 +285,19 @@ const Card = ({ data }) => {
         </div>
         <div className="latin">{data.latin}</div>
       </div>
-      <div className="cost">{getCostIcons(data)}</div>
+      {!isForage && <div className="cost">{getCostIcons(data)}</div>}
       <div className={`zones ${getZoneClass(data)}`}>{getZoneIcons(data)}</div>
-      <div className="points">
+      {!isForage && <div className="points">
         {data.points}
         <img src={WaveIcon} alt="points"></img>
-      </div>
+      </div>}
       <div className="length">{data.length} cm
         {getLengthIcon(data.length)}
       </div>
       <div className="ability-container">
-        {getAbility(data)}
+        {isForage ? getForagePanel(data) : getAbility(data)}
       </div>
-      <img className="silhouette" src={require(`../assets/silhouettes/${data.id}.webp`)} alt="Fish silhouette"></img>
+      {!isForage && <img className="silhouette" src={require(`../assets/silhouettes/${data.id}.webp`)} alt="Fish silhouette"></img>}
       {data.expansion === 'sr' && <img className="expansion-logo" src={require('../assets/icons/SRLogo.svg').default} alt="S&R"></img>}
       <div className="description">
         {data.description}
