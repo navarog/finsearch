@@ -49,7 +49,8 @@ There are three kinds of checks. None of them changes the app.
 npm run test:data
 ```
 
-It checks `src/assets/cards.json` against what the app reads: required fields and allowed values, unique ids, an icon file for every `[Icon]` in card text, a silhouette for every card, no unused image files, and card counts against the publisher's component lists.
+This runs every `test/**/*.test.mjs` file. `test/data-contract.test.mjs`
+checks `src/assets/cards.json` against what the app reads: required fields and allowed values, unique ids, an icon file for every `[Icon]` in card text, a silhouette for every card, no unused image files, and card counts against the publisher's component lists.
 `test/fixtures/card-ids.json` records which card each id means. If a change
 to an existing id is intended (a corrected name, say), update it with
 `UPDATE_CARD_IDS=1 npm run test:data` and commit the file. Adding cards needs
@@ -71,7 +72,10 @@ console errors or broken requests for the site's own files.
 **Visual comparison** of two builds, for example `main` and your branch.
 It takes the same screenshots of both, then writes
 `visual-diff-report/index.html` with the images side by side and the share
-of changed pixels per view. It only reports; it does not fail.
+of changed pixels per view. It only reports; it does not fail. It compares
+pixel by pixel without lining content up, so a small shift high on the page
+(a taller header, say) marks everything below it as changed; the side-by-side
+images show the cause.
 
 ```sh
 git worktree add ../finsearch-base main

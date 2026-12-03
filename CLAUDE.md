@@ -16,15 +16,14 @@ npm run build      # Production build to /build (CI=false to suppress warnings a
 npm run start-prod # Build + serve production build locally
 ```
 
-Tests (see "Testing" in README.md):
+Browser and visual tests (see "Testing" in README.md):
 
 ```bash
-npm run test:data                 # Node's built-in runner on test/*.test.mjs: cards.json fields, ids, icon and silhouette files, unused assets, publisher card counts
 npm run build && npm run test:e2e # Playwright smoke tests on the production build served under /finsearch/, desktop and phone; analytics blocked
 npm run visual:diff -- --base <base build> --head build  # HTML report of changed pixels per view; reports only
 ```
 
-`test/fixtures/card-ids.json` maps each id to its card name; after an intended change run `UPDATE_CARD_IDS=1 npm run test:data`. Known data problems are listed in `KNOWN_DEFECTS` / `KNOWN_ORPHANS` at the top of `test/data-contract.test.mjs`.
+`npm run test:data` (above) also runs `test/data-contract.test.mjs`: cards.json fields, ids, icon and silhouette files, unused assets and publisher card counts. `test/fixtures/card-ids.json` maps each id to its card name; after an intended change run `UPDATE_CARD_IDS=1 npm run test:data`. Known data problems are listed in `KNOWN_DEFECTS` / `KNOWN_ORPHANS` at the top of `test/data-contract.test.mjs`.
 
 Deployment is automatic: every push to `main` triggers GitHub Actions to build and deploy to GitHub Pages at `/finsearch`.
 
