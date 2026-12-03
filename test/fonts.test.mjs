@@ -1,9 +1,11 @@
-// Every font file the site ships must be credited with an open licence, every @font-face
-// must point at a file that exists, and every font family the code names must be defined. Run with `npm run test:data`.
+// Every font file the site ships must be credited with an open licence and its checksum, every
+// @font-face must point at a file that exists, every font family the code names must be defined,
+// and no stylesheet or font may come from another host. Run with `npm run test:data`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,14 +29,14 @@ const rel = p => path.relative(root, p).split(path.sep).join('/');
 // Build tools and test scripts set text too (link-preview pictures, reports), so the family check reads them as well.
 const codeFiles = [...files, ...['tools', 'scripts', 'e2e'].filter(d => fs.existsSync(path.join(root, d))).flatMap(d => walk(path.join(root, d)))];
 
-// Rows of the credits table: | `file` | font | designer | licence | `licence file` | source |
+// Rows of the credits table: | `file` | font | designer | licence | `licence file` | source | package | `sha-256` |
 function credits() {
   const rows = [];
   for (const line of fs.readFileSync(CREDITS, 'utf8').split('\n')) {
     const cells = line.split('|').slice(1, -1).map(c => c.trim());
     if (cells.length < 6 || !cells[0].startsWith('`')) continue;
-    const [file, font, designer, licence, licenceFile, source] = cells.map(c => c.replace(/`/g, ''));
-    rows.push({ file, font, designer, licence, licenceFile, source });
+    const [file, font, designer, licence, licenceFile, source, pkg = '', sha256 = ''] = cells.map(c => c.replace(/`/g, ''));
+    rows.push({ file, font, designer, licence, licenceFile, source, pkg, sha256 });
   }
   return rows;
 }
@@ -59,6 +61,45 @@ test('every credited font file exists', () => {
   for (const r of credits()) {
     assert.ok(fs.existsSync(path.join(path.dirname(CREDITS), r.file)), `credited ${r.file} is not in src/assets/fonts`);
   }
+});
+
+test('every credited font file has the SHA-256 the table gives', () => {
+  for (const r of credits()) {
+    assert.match(r.sha256, /^[0-9a-f]{64}$/, `${r.file}: the SHA-256 column must hold the file's checksum`);
+    const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(path.dirname(CREDITS), r.file))).digest('hex');
+    assert.equal(actual, r.sha256, `${r.file} is not the file the table describes; update the row with its source`);
+  }
+});
+
+// The site serves its own fonts, so a visit asks no other host for a stylesheet or a font. Any
+// address with a scheme or starting with // is another host; %PUBLIC_URL% and relative paths are ours.
+const EXTERNAL = /^\s*(['"]?)\s*(https?:)?\/\//i;
+const FONT_HOSTS = /fonts\.googleapis\.com|fonts\.gstatic\.com|use\.typekit\.net|fonts\.bunny\.net|fast\.fonts\.net/i;
+// <link rel> values that make the browser fetch from, or connect to, the address in href.
+const FETCHING_RELS = /\b(stylesheet|preload|prefetch|preconnect|dns-prefetch|modulepreload)\b/i;
+
+test('no stylesheet, @import, @font-face or font host comes from another site', () => {
+  const sources = files.filter(f => /\.(s?css|[cm]?jsx?|tsx?|html?)$/.test(f));
+  const found = [];
+  for (const f of sources) {
+    const raw = fs.readFileSync(f, 'utf8');
+    const t = raw.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const tag of t.match(/<link\b[^>]*>/gi) || []) {
+      const linkRel = tag.match(/\brel\s*=\s*(['"]?)([^'">]*)\1/i)?.[2] || '';
+      const href = tag.match(/\bhref\s*=\s*(['"]?)([^'"\s>]*)\1/i)?.[2] || '';
+      if (FETCHING_RELS.test(linkRel) && EXTERNAL.test(href)) found.push(`${rel(f)}: <link rel="${linkRel}" href="${href}">`);
+    }
+    for (const m of t.matchAll(/@import\s+(?:url\()?\s*(['"]?)([^'")\s;]+)/g)) {
+      if (EXTERNAL.test(m[2])) found.push(`${rel(f)}: @import ${m[2]}`);
+    }
+    for (const block of t.match(/@font-face\s*\{[^}]*\}/g) || []) {
+      for (const m of block.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g)) {
+        if (EXTERNAL.test(m[2])) found.push(`${rel(f)}: @font-face url(${m[2]})`);
+      }
+    }
+    for (const m of raw.matchAll(new RegExp(FONT_HOSTS.source, 'gi'))) found.push(`${rel(f)}: names the font host ${m[0]}`);
+  }
+  assert.deepEqual(found, [], 'stylesheets and fonts must be files of this site (see src/assets/fonts/README.md)');
 });
 
 test('every @font-face source exists and woff2 files are real WOFF2', () => {
@@ -87,7 +128,7 @@ const SYSTEM = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy'
   'unset', 'revert', 'helvetica', 'helvetica neue', 'arial', 'roboto', 'menlo', 'monaco', 'consolas', 'courier new',
   'source-code-pro', 'apple-system', '-apple-system', 'blinkmacsystemfont', 'segoe ui']);
 
-test('every font family the code names is defined, loaded from Google Fonts, or a system font', () => {
+test('every font family the code names is defined in an @font-face or is a system font', () => {
   const defined = new Set();
   const sources = codeFiles.filter(f => /\.(s?css|[cm]?jsx?|tsx?|html)$/.test(f) && !/\.test\./.test(f));
   const text = new Map(sources.map(f => [f, fs.readFileSync(f, 'utf8')]));
@@ -95,10 +136,6 @@ test('every font family the code names is defined, loaded from Google Fonts, or 
     for (const block of t.match(/@font-face\s*\{[^}]*\}/g) || []) {
       const m = block.match(/font-family\s*:\s*([^;]+);/);
       if (m) defined.add(m[1].trim().replace(/^['"]|['"]$/g, '').toLowerCase());
-    }
-    // Families requested from Google Fonts: css2?family=A+B:wght@...&family=C, or icon?family=Material+Icons
-    for (const url of t.match(/fonts\.googleapis\.com\/[^"')\s]+/g) || []) {
-      for (const m of url.matchAll(/family=([^&:"')]+)/g)) for (const fam of decodeURIComponent(m[1]).split('|')) defined.add(fam.replace(/\+/g, ' ').toLowerCase());
     }
   }
   const unknown = [];
@@ -114,5 +151,5 @@ test('every font family the code names is defined, loaded from Google Fonts, or 
       }
     }
   }
-  assert.deepEqual([...new Set(unknown)], [], 'font families with no @font-face, no Google Fonts link and no system font');
+  assert.deepEqual([...new Set(unknown)], [], 'font families with no @font-face and no system font');
 });

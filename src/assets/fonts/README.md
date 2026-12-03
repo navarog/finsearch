@@ -3,11 +3,11 @@
 Every font file in this folder is openly licensed and may be redistributed. The table is read by
 `test/fonts.test.mjs`, so keep one row per file.
 
-| File | Font | Designer | Licence | Licence file | Source |
-|---|---|---|---|---|---|
-| `BarlowCondensed-Regular.woff2` | Barlow Condensed Regular | Jeremy Tribby | OFL-1.1 | `BarlowCondensed-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/barlowcondensed |
-| `Caveat-Regular.woff2` | Caveat Regular | Impallari Type | OFL-1.1 | `Caveat-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/caveat |
-| `Rosario-Italic.woff2` | Rosario Italic | Omnibus-Type | OFL-1.1 | `Rosario-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/rosario |
+| File | Font | Designer | Licence | Licence file | Source | Package | SHA-256 |
+|---|---|---|---|---|---|---|---|
+| `BarlowCondensed-Regular.woff2` | Barlow Condensed Regular | Jeremy Tribby | OFL-1.1 | `BarlowCondensed-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/barlowcondensed | none, made from the source (below) | `f2f63c2ff68ae025218fb26a835b351c7205bccf8965e7977fb20d273bc3cf97` |
+| `Caveat-Regular.woff2` | Caveat Regular | Impallari Type | OFL-1.1 | `Caveat-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/caveat | none, made from the source (below) | `5c02733880901c4e0117e4f3712e8066be0412c058cbe31aff1f8f8c490bda74` |
+| `Rosario-Italic.woff2` | Rosario Italic | Omnibus-Type | OFL-1.1 | `Rosario-OFL.txt` | https://github.com/google/fonts/tree/main/ofl/rosario | none, made from the source (below) | `2275622bd40400560c2dddec2e97b78d2cfa074451a4d41f0c300b66002a1fc0` |
 
 What each one is used for, and the font of the printed cards it stands in for:
 
@@ -17,6 +17,10 @@ What each one is used for, and the font of the printed cards it stands in for:
 
 The licences of the three earlier fonts do not allow their files to be published in a repository
 or served from this site, so they were replaced with the closest open fonts.
+
+All three are served from this site; no page asks Google Fonts or any other host for a font.
+`test/fonts.test.mjs` fails if a stylesheet, `@import`, `@font-face` or font preconnect in `src/`
+or `public/` points at another host.
 
 ## How the files were made
 
