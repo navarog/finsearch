@@ -11,5 +11,5 @@ The copies of the source pages in scripts/rulings/stonemaier-comments.json and s
 and the quotes from them in scripts/rulings/rulings.json, are (c) Stonemaier Games and the individual commenters.
 They are not covered by the MIT licence. scripts/rulings/README.md says where they come from.
 
-The font files in src/assets/fonts/ (Panforte Pro, Dolce and Lexus Roman Optical) are third-party fonts.
-They are not covered by the MIT licence.
+The font files in src/assets/fonts/ (Barlow Condensed, Caveat and Rosario) are third-party fonts under the SIL Open Font License 1.1.
+They are not covered by the MIT licence. src/assets/fonts/README.md lists each file, its designer, licence text and source.

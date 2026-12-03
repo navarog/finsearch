@@ -1,28 +1,37 @@
+// Open fonts; credits, licences and how the files were made: src/assets/fonts/README.md.
+// Each family has one face, as before: bold text is the browser's synthetic bold.
+
+// Barlow Condensed by Jeremy Tribby, SIL Open Font License 1.1 (BarlowCondensed-OFL.txt).
+// Card names, numbers, ability text.
 @font-face {
-  font-family: "Panforte Pro";
-  src: url("assets/fonts/Panforte-Pro.ttf.woff");
+  font-family: "Barlow Condensed";
+  src: url("assets/fonts/BarlowCondensed-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
 }
 
-
+// Caveat by Impallari Type, SIL Open Font License 1.1 (Caveat-OFL.txt). Latin names.
+// size-adjust brings its width to that of the font it replaces.
 @font-face {
-  font-family: "Dolce";
-  src: url("assets/fonts/Dolce-Medium.otf");
+  font-family: "Caveat";
+  src: url("assets/fonts/Caveat-Regular.woff2") format("woff2");
   font-weight: normal;
   font-style: normal;
+  size-adjust: 90%;
 }
 
+// Rosario Italic by Omnibus-Type, SIL Open Font License 1.1 (Rosario-OFL.txt). Flavor text.
 @font-face {
-  font-family: "Lexus Roman Optical";
-  src: url("assets/fonts/LexusRomanOpti-RegularIt.otf");
+  font-family: "Rosario";
+  src: url("assets/fonts/Rosario-Italic.woff2") format("woff2");
   font-weight: normal;
   font-style: italic;
+  size-adjust: 110%;
 }
 
 body {
   margin: 0;
-  font-family: "Panforte Pro", Helvetica, sans-serif;
+  font-family: "Barlow Condensed", Helvetica, sans-serif;
   font-optical-sizing: auto;
   font-weight: normal;
   font-style: normal;
