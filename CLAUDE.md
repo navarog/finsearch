@@ -35,15 +35,17 @@ App.js           — root state, holds allCards + filteredCards, passes dispatch
     Card.jsx     — renders a single card with background image + ability icons
 ```
 
-**Filter types in Search.jsx:** text search (name, latin name, ability text), group (main/starter), length buckets (small/medium/large), zones (sunlight/twilight/midnight), tags (Bioluminescent, Camouflage, Electric, Predator, Venomous).
+**Filter types in Search.jsx:** text search (name, latin name, ability text), group (main/starter/forage, the header counts), length buckets (small/medium/large), zones (sunlight/twilight/midnight), tags (Bioluminescent, Camouflage, Electric, Predator, Venomous).
 
 ## Card Data
 
 Master data is `scripts/cards.xlsx`. The `scripts/cards_to_json.py` Python script (requires pandas) converts it to `src/assets/cards.json`. After changing card data, re-run the script and commit the updated JSON.
 
-Card object shape: `id`, `name`, `latin`, `group`, `length`, `points`, `cardCost`, `eggCost`, `youngCost`, `schoolFishCost`, `consuming`, `sunlight`, `twilight`, `midnight`, `abilityType`, `ability`, tags (`Predator`, `Bioluminescent`, `Camouflage`, `Electric`, `Venomous`: counts, usually 0 or 1, rendered as that many icons), `band` (null/blue/green/purple), `description`, `expansion` (base/sr), `coralCost` (null or `"<color>:<count>"`, e.g. `"any:2"`).
+Card object shape: `id`, `name`, `latin`, `group`, `length`, `points`, `cardCost`, `eggCost`, `youngCost`, `schoolFishCost`, `consuming`, `sunlight`, `twilight`, `midnight`, `abilityType`, `ability`, tags (`Predator`, `Bioluminescent`, `Camouflage`, `Electric`, `Venomous`: counts, usually 0 or 1, rendered as that many icons), `band` (null/blue/green/purple), `description`, `expansion` (base/sr), `coralCost` (null or `"<color>:<count>"`, e.g. `"any:2"`), `diveSite` and `startingToken` (forage fish only, see below).
 
 **S&R expansion fields:** `expansion: "sr"` marks S&R cards (IDs 136–215: 75 main + 5 starter). `coralCost` is the coral a reef fish needs in its dive site; `getZoneIcons()` in `Card.jsx` draws that many coral icons next to each zone icon. `band` sets the card background colour.
+
+**Forage fish:** `group: "forage"` marks the three fish printed on the ocean mat (IDs 216–218: Catalina Goby, Showy Bristlemouth, Glasshead Grenadier). They are not cards. They have no cost, points, ability or silhouette. `diveSite` is left/middle/right, and `startingToken` is `"egg"` where the mat prints a starting egg. `Card.jsx` draws them with a "Forage fish" panel and a dashed border. The main, starter and expansion counts and the card count in the site description leave them out. `Search.jsx` adds the extra search words "forage fish forager ocean mat" for them. `cards_to_json.py` reads `points` as nullable integers, so their empty points do not turn every card's points into floats.
 
 ## Assets
 
