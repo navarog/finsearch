@@ -1,0 +1,79 @@
+/* Quiet on purpose: small dark text on a light panel, so it never competes
+   with the cards and stays readable on any part of the background picture. */
+.site-note,
+.site-footer {
+  color: #2b2b2b;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.site-note a,
+.site-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.site-note a:focus-visible,
+.site-footer a:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.site-links {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-links li {
+  display: inline;
+}
+
+.site-links li + li::before {
+  content: " · ";
+}
+
+.site-note {
+  /* 24px tall on one line, the height of the "Has rulings" switch beside it */
+  line-height: 20px;
+  padding: 2px 10px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.site-footer {
+  margin: 40px 0 24px;
+  padding: 14px 20px;
+  border-radius: 4px;
+  background-color: rgba(245, 246, 241, 0.95);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.site-footer p,
+.site-footer nav {
+  margin: 0;
+}
+
+.site-footer > * + * {
+  margin-top: 6px;
+}
+
+/* Lines the note and the footer up with the card grid. Set --page-width to
+   the grid's max-width where it is not 1400px. */
+.page-edge {
+  max-width: var(--page-width, 1400px);
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 min(30px, 2vw);
+}
+
+@media (min-width: 700px) {
+  .page-edge {
+    padding: 0 100px;
+  }
+}
