@@ -27,3 +27,8 @@ __pycache__/
 new_materials/
 scripts/review_output/
 .gstack/
+
+# browser tests
+/test-results
+/playwright-report
+/visual-diff-report

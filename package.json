@@ -26,6 +26,8 @@
     "start-prod": "PUBLIC_URL=/ react-scripts build && http-server build",
     "test": "react-scripts test",
     "test:data": "node --test \"test/**/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "visual:diff": "node scripts/visual-diff.mjs",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -45,5 +47,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
   }
 }
