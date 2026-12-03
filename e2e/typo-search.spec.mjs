@@ -2,7 +2,7 @@
 // name shows the closest fish under a note saying it is a guess; a search that
 // finds something, or nothing close to any name, is as it was. Runs at
 // 1280x800 and 390x844.
-import { test, expect, expectHealthyPage } from "./fixtures.mjs";
+import { test, expect, expectHealthyPage, openFilters } from "./fixtures.mjs";
 
 const cards = (page) => page.locator(".cards-container .card");
 const titles = (page) => cards(page).locator(".title");
@@ -10,7 +10,6 @@ const searchBox = (page) => page.getByRole("textbox", { name: "Search the cards"
 const note = (page) => page.locator(".suggestion-note");
 const groupCounter = (page, alt) =>
   page.locator(".search-count").filter({ has: page.getByAltText(alt, { exact: true }) });
-const openFilters = (page) => page.locator("#panel1-header").getByTestId("ExpandMoreIcon").click();
 const chip = (page, group, name) =>
   page.getByRole("group", { name: new RegExp(`^${group}`) }).getByRole("button", { name: new RegExp(`^${name} \\(`) });
 
