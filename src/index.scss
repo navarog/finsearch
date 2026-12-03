@@ -30,8 +30,30 @@ body {
     "wdth" 100;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/*
+ * The page background lives on a fixed layer behind the content instead of
+ * using background-attachment: fixed, which iOS Safari ignores (the picture
+ * then scrolls with the page and is placed against the whole card list).
+ * 100lvh keeps the layer at the largest viewport height, so it does not
+ * resize or jump when the iOS address bar shows or hides.
+ */
+html {
+  background-color: #90d5d8;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
   background-image: url(assets/backgrounds/webpage.webp);
-  background-attachment: fixed;
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
