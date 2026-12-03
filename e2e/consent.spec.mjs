@@ -1,0 +1,187 @@
+// The analytics question: nothing goes to Google before an answer or after
+// "Decline", the tag loads after "Accept", the answer is remembered, the
+// footer link asks again, and the banner never covers the search box or the
+// first row of cards. Runs at 1280x800 and 390x844, and at 320 px where
+// noted. Analytics requests are aborted by the fixtures; `analyticsBlocked`
+// counts the attempts. The same file is in wyrmsearch, finsearch and
+// expeditions.
+import { readFileSync } from "node:fs";
+import { test, expect, expectHealthyPage } from "./fixtures.mjs";
+
+const SITE = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name;
+const ID = readFileSync(new URL("../src/App.js", import.meta.url), "utf8").match(/measurementId="(G-[A-Z0-9]+)"/)[1];
+const TAG = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
+
+const banner = (page) => page.getByRole("region", { name: "May we count your visit?" });
+const accept = (page) => banner(page).getByRole("button", { name: "Accept" });
+const decline = (page) => banner(page).getByRole("button", { name: "Decline" });
+const cards = (page) => page.locator(".cards-container > *");
+const searchBox = (page) => page.locator(".search-container input").first();
+const footer = (page) => page.getByRole("contentinfo");
+const choiceLink = (page) => footer(page).getByRole("button", { name: "Analytics choice" });
+
+/** Lets a late tag request (if there were one) arrive before counting. */
+const settle = (page) => page.waitForLoadState("networkidle");
+
+async function open(page) {
+  await page.goto("./");
+  await expect(cards(page).first()).toBeVisible();
+  await settle(page);
+}
+
+const stored = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.choice ?? null, `${SITE}.analytics-choice`);
+
+test("nothing is requested from Google before an answer", async ({ page, context }) => {
+  await open(page);
+  await expect(banner(page)).toBeVisible();
+  await expect(banner(page)).toContainText("Google Analytics counts visits and page views");
+  expect(context.analyticsBlocked).toEqual([]);
+  expect(await page.evaluate(() => typeof window.gtag === "undefined" && !window.dataLayer)).toBe(true);
+  expect(await page.evaluate(() => document.cookie)).toBe("");
+  expectHealthyPage(page);
+});
+
+test("after Decline nothing is requested, also after a reload", async ({ page, context }) => {
+  await open(page);
+  await decline(page).click();
+  await expect(banner(page)).toHaveCount(0);
+  await searchBox(page).fill("a");
+  await settle(page);
+  expect(await stored(page)).toBe("denied");
+  await page.reload();
+  await expect(cards(page).first()).toBeVisible();
+  await settle(page);
+  await expect(banner(page)).toHaveCount(0);
+  expect(context.analyticsBlocked).toEqual([]);
+  expect(await page.evaluate(() => document.cookie)).toBe("");
+  expectHealthyPage(page);
+});
+
+test("Accept loads this site's tag once, and again after a reload", async ({ page, context }) => {
+  await open(page);
+  const tag = page.waitForRequest(TAG);
+  await accept(page).click();
+  await tag;
+  await expect(banner(page)).toHaveCount(0);
+  expect(await stored(page)).toBe("granted");
+  await settle(page);
+  expect(context.analyticsBlocked).toEqual([TAG]);
+  // The same snippet that was in index.html: js, then config with this id.
+  const queued = await page.evaluate(() => window.dataLayer.map((args) => [...args][0] === "config" ? [...args] : [...args][0]));
+  expect(queued).toEqual(["js", ["config", ID]]);
+
+  await page.reload();
+  await expect(cards(page).first()).toBeVisible();
+  await settle(page);
+  await expect(banner(page)).toHaveCount(0);
+  expect(context.analyticsBlocked).toEqual([TAG, TAG]);
+  expectHealthyPage(page);
+});
+
+test("the footer link asks again, and a later No switches the tag off", async ({ page, context }) => {
+  await open(page);
+  await accept(page).click();
+  await searchBox(page).fill("qqzzxxvv");
+  await expect(footer(page)).toBeVisible();
+  await choiceLink(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(banner(page)).toBeVisible();
+  await expect(banner(page)).toBeFocused();
+  await expect(banner(page)).toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(accept(page)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(decline(page)).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(banner(page)).toHaveCount(0);
+  // Focus goes back where the visitor came from.
+  await expect(choiceLink(page)).toBeFocused();
+  expect(await stored(page)).toBe("denied");
+  expect(await page.evaluate((id) => window[`ga-disable-${id}`], ID)).toBe(true);
+  // A fresh visit (the address may keep the empty search, so not a reload).
+  await open(page);
+  await expect(banner(page)).toHaveCount(0);
+  // One tag request from the Accept, none on the next visit.
+  expect(context.analyticsBlocked).toEqual([TAG]);
+  expectHealthyPage(page);
+});
+
+test("a yes older than 180 days is asked again, and loads nothing meanwhile", async ({ page, context }) => {
+  const key = `${SITE}.analytics-choice`;
+  const old = new Date(Date.now() - 181 * 24 * 60 * 60 * 1000).toISOString();
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [key, JSON.stringify({ choice: "granted", date: old })]);
+  await open(page);
+  await expect(banner(page)).toBeVisible();
+  expect(context.analyticsBlocked).toEqual([]);
+});
+
+test("the keyboard reaches both answers in order, with a visible focus ring", async ({ page }) => {
+  await open(page);
+  await searchBox(page).focus();
+  const order = [];
+  for (let i = 0; i < 30 && order.length < 2; i++) {
+    await page.keyboard.press("Tab");
+    const name = await page.evaluate(() => document.activeElement.closest(".consent-banner") && document.activeElement.textContent);
+    if (name) order.push(name);
+  }
+  expect(order).toEqual(["Accept", "Decline"]);
+  const ring = await decline(page).evaluate((b) => {
+    const s = getComputedStyle(b);
+    return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+  });
+  expect(ring.style).not.toBe("none");
+  expect(ring.width).toBeGreaterThanOrEqual(2);
+});
+
+test("an answer given with the keyboard moves the focus on to the search box", async ({ page }) => {
+  await open(page);
+  await decline(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(banner(page)).toHaveCount(0);
+  await expect(searchBox(page)).toBeFocused();
+});
+
+test("an answer given with a tap leaves the focus alone", async ({ page }) => {
+  await open(page);
+  await accept(page).click();
+  await expect(banner(page)).toHaveCount(0);
+  await expect(searchBox(page)).not.toBeFocused();
+});
+
+test("both answers look the same", async ({ page }) => {
+  await open(page);
+  const look = (b) =>
+    b.evaluate((el) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return [Math.round(r.width), Math.round(r.height), s.color, s.backgroundColor, s.fontSize, s.fontWeight, s.borderTopWidth, s.borderTopColor];
+    });
+  expect(await look(decline(page))).toEqual(await look(accept(page)));
+});
+
+const overlaps = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+for (const width of [null, 320]) {
+  test(`the banner covers neither the search box nor the first row of cards${width ? ` at ${width} px` : ""}`, async ({ page }) => {
+    if (width) await page.setViewportSize({ width, height: 640 });
+    await open(page);
+    const box = await banner(page).boundingBox();
+    const others = [await searchBox(page).boundingBox()];
+    const first = await cards(page).first().boundingBox();
+    for (const card of await cards(page).all()) {
+      const b = await card.boundingBox();
+      if (Math.abs(b.y - first.y) < 2) others.push(b);
+    }
+    for (const other of others) expect(overlaps(box, other), JSON.stringify({ box, other })).toBe(false);
+    // Nothing is drawn on top of the buttons, and nothing sticks out sideways.
+    for (const button of [accept(page), decline(page)]) {
+      const b = await button.boundingBox();
+      const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.textContent, [b.x + b.width / 2, b.y + b.height / 2]);
+      expect(hit).toBe(await button.textContent());
+    }
+    const vw = page.viewportSize().width;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(vw);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(vw);
+  });
+}

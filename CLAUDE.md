@@ -106,3 +106,10 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 - `src/footer/Footer.jsx` renders `SiteNote` (the disclaimer and sister links above the cards, visible at once) and `Footer` (after the last card, only once the whole list is shown, so infinite scroll does not push it away)
 - `src/footer/sites.json` is the shared list of the four card searches; keep it identical in wyrmsearch, finsearch and expeditions (`test/footer.test.mjs` pins it)
 - `e2e/footer.spec.mjs` checks the footer in the browser (`npm run build && npm run test:e2e`)
+
+## Analytics and the consent banner
+
+- Google Analytics is not in `public/index.html`. `src/consent/consent.js` loads Google's tag (the same snippet, the same id) only after the visitor presses "Accept"; before an answer and after "Decline" nothing is requested from Google
+- The answer is kept in `localStorage` under `<site>.analytics-choice` (`granted` or `denied`, with the date) and asked again after 180 days, like wingsearch's banner; the card searches share the `navarog.github.io` origin, hence the site in the key. No cookie is written for it
+- `src/consent/ConsentBanner.jsx` sits in the page between the search panel and the cards, so it never covers them; the footer's "Analytics choice" button brings it back
+- `src/consent/` and `e2e/consent.spec.mjs` are the same in wyrmsearch, finsearch and expeditions; `test/consent.test.mjs` pins their checksums and this site's measurement id

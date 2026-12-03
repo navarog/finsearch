@@ -7,6 +7,7 @@ import Search, { handleSearch } from "./search/Search";
 import { RulingsBadge, RulingsFilter } from "./rulings/Rulings";
 import { hasRulings } from "./rulings/rulings";
 import Footer, { SiteNote } from "./footer/Footer";
+import ConsentBanner from "./consent/ConsentBanner";
 
 const DISPLAYED_CARDS_INCREMENT = 30;
 
@@ -53,6 +54,7 @@ function App() {
         triggerSearch={triggerSearch}
         shownCardIds={shownCardIds}
       />
+      <ConsentBanner site="finsearch" measurementId="G-5ZQCX6650Q" />
       <div className="page-bar page-edge">
         <SiteNote site="finsearch" />
         <RulingsFilter

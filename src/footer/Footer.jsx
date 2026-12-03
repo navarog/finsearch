@@ -4,6 +4,7 @@
 // repo (test/footer.test.mjs checks it), so only `site` differs per repo.
 import "./Footer.css";
 import sites from "./sites.json";
+import { openAnalyticsChoice } from "../consent/consent";
 
 function siteById(id) {
   const site = sites.find((s) => s.id === id);
@@ -63,6 +64,10 @@ export default function Footer({ site: id, rulings = false }) {
         <a href={site.source}>Source code on GitHub</a>
         {" · "}
         <a href={`${site.source}/issues`}>Report a wrong card</a>
+        {" · "}
+        <button type="button" className="link-button" onClick={openAnalyticsChoice}>
+          Analytics choice
+        </button>
       </p>
     </footer>
   );
