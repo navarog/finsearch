@@ -84,6 +84,18 @@ export async function pageAtRest(page) {
   await expect.poll(() => page.ownInFlight.size, { message: "requests for the site's own files still on their way" }).toBe(0);
 }
 
+/**
+ * Runs at once the timers and idle callbacks the page has set for the next
+ * ten seconds of its own time, then waits for pageAtRest. Whatever the page
+ * would ask for a while later (a tag loaded from a timer, or when the browser
+ * is idle) is asked for now, so a test that rules a request out also sees a
+ * late one. The test must call `page.clock.install()` before the visit.
+ */
+export async function runLaterTimers(page) {
+  await page.clock.runFor(10_000);
+  await pageAtRest(page);
+}
+
 export { expect };
 
 /**
