@@ -31,7 +31,7 @@ Compare these elements between the PDF reference and the webapp screenshot:
   - Count of each icon must match the numeric field value (e.g., cardCost=2 → 2 DrawCard icons)
 - **Zone box** (left-middle pill): icons match sunlight/twilight/midnight booleans
   - sunlight=1 → Sun icon, twilight=1 → Dusk icon, midnight=1 → Night icon
-  - midnight=2 → PlayFishBottomRow icon (only 2 base cards; no S&R cards use this)
+  - midnight=2 → PlayFishBottomRow icon (ids 44, 77, 186, 209)
   - Number of icons in pill must match the number of active zones
 - **Points** (bottom-left, large number): matches the `points` field value + Wave icon next to it
 - **Length** (below points): matches `length` field in cm + correct size icon:
@@ -64,7 +64,7 @@ Compare these elements between the PDF reference and the webapp screenshot:
 
 ### Background Color (band)
 - `band` field value determines the card background: null→base (dark blue/gray), blue→blue, green→green, purple→purple
-- Cards with a `coral` type typically (but not always) have a matching `band`
+- Reef fish with a `coralCost` typically (but not always) have a matching `band`
 - If the card background is clearly the wrong color compared to the PDF, report it as a data issue (wrong `band` value)
 
 ---
@@ -81,9 +81,9 @@ You MAY edit `/Users/cief/projects/finsearch/src/assets/cards.json` to fix issue
 - `points`: wrong numeric value
 - `length`: wrong numeric value in cm
 - `cardCost`, `eggCost`, `youngCost`, `consuming`, `schoolFishCost`: wrong numeric values
-- `sunlight`, `twilight`, `midnight`: wrong zone presence (0 or 1)
-- `Bioluminescent`, `Camouflage`, `Electric`, `Predator`, `Venomous`: wrong tag values (0 or 1)
-- `coral`: wrong coral type (null / "blue" / "green" / "purple" / "any")
+- `sunlight`, `twilight`, `midnight`: wrong zone presence (0 or 1; `midnight` is 2 for the bottom-row-only fish)
+- `Bioluminescent`, `Camouflage`, `Electric`, `Predator`, `Venomous`: wrong tag counts (usually 0 or 1, sometimes 2)
+- `coralCost`: wrong coral requirement (null or `"<color>:<count>"`, color one of blue / green / purple / any)
 
 **How to edit cards.json atomically:**
 1. Read the entire `/Users/cief/projects/finsearch/src/assets/cards.json` file
@@ -93,24 +93,30 @@ You MAY edit `/Users/cief/projects/finsearch/src/assets/cards.json` to fix issue
 5. Write the complete updated array back to the file
 6. Preserve ALL other cards unchanged — do not reformat or reorder
 
-**Icon names valid in `ability` field text** (these are the SVG filenames without `.svg`):
+**Icon names valid in `ability` field text** (any SVG filename in `src/assets/icons/` without `.svg`; these are the usual ones):
 ```
 AllPlayers, AnyCoral, ArrowDown, BlueCoral, ConsumeFish, ConsumeFish1, ConsumeFish2,
 ConsumeFish3, Discard, DrawCard, Estuary, FishEgg, FishFromHand, FishHatch,
 FishLengthLarge, FishLengthMedium, FishLengthSmall, FlipperBlue, FlipperGreen,
 FlipperPurple, FreePlayFishFromHand, GreenCoral, NoCost, PlayFishBottomRow,
 PurpleCoral, SchoolFeederMove, SchoolFish, Sun, TuckedCardSolo, UnSchoolFish,
-Wave, YoungFish
+Wave, YoungFish, FishFromHandConsume, Bioluminescent, Camouflage, Predator
 ```
+
+**The icon names do not match the game terms.** Match the picture, not the name:
+`[Discard]` is the fish skeleton (gain a card from your discard pile), `[DrawCard]` is the plain
+dark blue card (discard or draw a card), `[ConsumeFish1]` is the torn card (consume a fish from
+hand), `[FishFromHandConsume]` is a fish card over a torn card. See the "Icon Tokens" table in
+CLAUDE.md.
 
 **Common ability text patterns** (reference for correct formatting):
 - WhenPlayed simple: `"[DrawCard]"` or `"[SchoolFeederMove][SchoolFeederMove]"`
 - Coral placement: `"[BlueCoral]"` or `"[AnyCoral]"`
-- Coral + fish from hand (each player): `"[BlueCoral][FishFromHand]"` — NOT `[SchoolFeederMove]`
-- All-players coral (2 icons): `"(all players) [PurpleCoral][PurpleCoral] on each [AllPlayers]"`
+- Coral + consume from hand: `"[BlueCoral][FishFromHandConsume]"`
+- All-players coral (2 icons): `"(all players) [GreenCoral][GreenCoral][AllPlayers]"`
 - IfActivated basic: `"[Discard] also, if [BlueCoral][BlueCoral][BlueCoral] in this dive site: [DrawCard]"`
 - GameEnd wave: `"5 [Wave] if [AnyCoral][AnyCoral][AnyCoral] in ALL your dive sites"`
-- GameEnd "only": `"only [FreePlayFishFromHand]"`
+- Free play with a condition: `"[FreePlayFishFromHand][Bioluminescent] only"`
 
 ---
 
@@ -154,8 +160,8 @@ At the very end of your response, output **exactly one** JSON code block with th
 {
   "severity": "high",
   "category": "ability_icons",
-  "description": "Missing FishFromHand icon after BlueCoral in ability",
-  "expected": "[BlueCoral][FishFromHand]",
+  "description": "Missing FishFromHandConsume icon after BlueCoral in ability",
+  "expected": "[BlueCoral][FishFromHandConsume]",
   "actual": "[BlueCoral]"
 }
 ```
@@ -166,7 +172,7 @@ Categories: `ability_icons`, `ability_text`, `band`, `description`, `zones`, `co
 {
   "field": "ability",
   "old_value": "[BlueCoral][SchoolFeederMove]",
-  "new_value": "[BlueCoral][FishFromHand]"
+  "new_value": "[BlueCoral][FishFromHandConsume]"
 }
 ```
 
@@ -188,6 +194,6 @@ Categories: `ability_icons`, `ability_text`, `band`, `description`, `zones`, `co
 
 - The **expansion logo size** (`.expansion-logo { height: 5cqw }`) is a known global issue. Do NOT report it as a per-card CSS issue.
 - If a card has `group: "starter"`, it should have gray diagonal corner triangles. Base set cards have none.
-- The `coral` field is NOT rendered visually as a badge — it's only game-rule data. The coral TYPE is conveyed by the `band` background color and coral icons in the ability text.
+- `coralCost` is drawn as coral icons next to the zone icons in the zone pill. The `band` field sets the background colour.
 - The `band` field controls background: null=base (dark), "blue"=blue, "green"=green, "purple"=purple.
 - If you are unsure about a fix, report it as an issue instead of applying it.
