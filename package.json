@@ -24,10 +24,10 @@
     "build": "CI=false react-scripts build",
     "start-prod": "PUBLIC_URL=/ react-scripts build && http-server build",
     "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "test:data": "node --test test/*.test.mjs",
+    "test:data": "node --test \"test/**/*.test.mjs\"",
     "test:e2e": "playwright test",
-    "visual:diff": "node scripts/visual-diff.mjs"
+    "visual:diff": "node scripts/visual-diff.mjs",
+    "eject": "react-scripts eject"
   },
   "eslintConfig": {
     "extends": [
