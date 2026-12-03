@@ -2,6 +2,7 @@
   "name": "finsearch",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "homepage": "finsearch",
   "dependencies": {
     "@emotion/react": "^11.11.4",
@@ -24,6 +25,7 @@
     "build": "CI=false react-scripts build",
     "start-prod": "PUBLIC_URL=/ react-scripts build && http-server build",
     "test": "react-scripts test",
+    "test:data": "node --test \"test/*.test.mjs\"",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
