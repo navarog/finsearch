@@ -76,6 +76,7 @@ test("description is true: names the game, the card count and that the site is u
   assert.equal(description, manifest.description);
   assert.ok(description.includes(` all ${cards.length} `), `description should say all ${cards.length} cards`);
   assert.ok(description.includes("not an official Stonemaier product"));
+  assert.ok(description.length <= 160, `search results cut descriptions after about 160 characters; this one has ${description.length}`);
   assert.equal(meta("property", "og:description"), description);
 });
 

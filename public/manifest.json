@@ -1,7 +1,7 @@
 {
   "name": "Finspan Card Search",
   "short_name": "Finsearch",
-  "description": "Search and filter all 215 fish cards of Finspan, including the S&R expansion. An unofficial fan site, not an official Stonemaier product.",
+  "description": "Search and filter all 215 fish cards of Finspan, including the Sharks & Reefs expansion. An unofficial fan site, not an official Stonemaier product.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
