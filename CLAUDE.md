@@ -84,3 +84,10 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 - **All players**: `"(all players) [Icon]...[AllPlayers]"`, e.g. `"(all players) [GreenCoral][GreenCoral][AllPlayers]"`. Base-game egg abilities end in `on each`: `"[FishEgg][ArrowDown][Predator] on each"`.
 - **Zones**: `getZoneClass()` builds a class such as `"stm"` from the initials of `sunlight`/`twilight`/`midnight`; `.zones.s`, `.st`, `.stm`, `.tm`, `.t`, `.m`, `.sm` in `Card.scss` set the alignment. `midnight: 2` draws `PlayFishBottomRow` instead of `Night` (ids 44, 77, 186, 209).
 - **IDs are not alphabetical**: S&R ids 136–215 mostly follow the alphabet, but not always (161 Great Barracuda, 162 Great Hammerhead, 163 Gray Reef Shark). Match cards by name, not by position.
+
+## Rulings
+
+- `scripts/rulings/` holds Stonemaier's public answers (comment threads and the two FAQ boxes) and `rulings.json`, the hand-written rulings; see its README.md for who counts as the publisher and the rules for writing one.
+- `node scripts/rulings/build.mjs` writes `src/assets/rulings.json` (high-confidence card rulings only, keyed by card id) and `scripts/rulings/pending.json`. `node scripts/rulings/review.mjs <out.html>` writes a review page with every ruling beside its quotes.
+- `npm run test:data` checks card ids and names, source links, that each quote is in the cited comment, and that nothing pending is shown.
+- `src/rulings/` renders the gavel marker, the rulings dialog and the "Has rulings" switch; `App.js` applies that filter after the search, so `Search.jsx` is untouched. Rulings about the ocean mat attach to the three forage fish entries (ids 216-218).

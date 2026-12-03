@@ -1,0 +1,70 @@
+{
+ "fetched": "2026-12-03",
+ "entries": [
+  {
+   "question": "When can I play a fish on top of another fish?",
+   "answer": "The first line on page 5 of the rules reads, \"You may place [a played] fish on top of a shorter fish (card or forage) either by choice or to satisfy a consume cost.\" In other words, as long as the fish you're playing is bigger than the fish you want to play it on top of, you may play it there. This is most often done to cover the preprinted forage fish, which aren't worth any points by default (hence why they don't have the same white background of fish cards).",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "Is there a hand limit?",
+   "answer": "There is no hand limit.",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "Can I gain partial benefits when activating a card's ability?",
+   "answer": "Yes. For example, if an \"if activated\" ability says that you may consume 2 cards from hand, you may consume 0, 1, or 2 cards.",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "The Giant Manta Ray provides a \"when played\" benefit of 3 young. Can I place all 3 on the same slot to make a school?",
+   "answer": "As long as there isn't already a school on that slot, absolutely!",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "Can I place a young token on a fish that has an egg token?",
+   "answer": "Absolutely! There are no rules preventing young and eggs from coexisting.\n\nFor \"all players\" benefits (which appear on \"if activate\" and \"when played\" abilities), if I choose not to use the power, do all other players still have that choice?\n\nYes. In Finspan, the active player can refuse an \"all players\" benefit for themselves but cannot deny it to other players. (Same rule as Wyrmspan.)",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "For the dive site benefits (at the top of each zone), do I gain them once per fish?",
+   "answer": "No, it's once if you have at least 1 fish in the dive site within the zone. So even if you have 3 fish there, only gain the dive site for that zone once as you dive.",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "The first time each round when my diver reaches the bottom of a dive site, am I required to gain the bonus at the bottom?",
+   "answer": "You must cover the bonus with your diver, but you are not required to use it.",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "What is a \"slot\"?",
+   "answer": "A \"slot\" in Finspan is an area the size of a card. A slot either has a fish on it (card or preprinted forage fish) or it's open (there's no card or preprinted forage fish on it).",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "How do I score achievements for specific tags on fish?",
+   "answer": "Some achievement tiles (for side B of the Achievement Board) score points for specific types of tags. For those tiles, count every matching tag on visible fish in your ocean (e.g., if it appears twice on the same or different fish, it's a total of 2 tags for the achievement).",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "How to \"play a card\" abilities work?",
+   "answer": "Some cards (\"when played\" and \"game end\" abilities) allow you to play a card in a specific place. For example, the Cownose Ray reads, \"Play a card into the blue dive site.\" You must pay the card's cost and follow its placement rules.",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "Does the Clown Anomonefish's end-game ability look at anything other than young?",
+   "answer": "At the end of the game, this fish only cares about the quantity of young (it'll still score 6 VP with 0 or 1 eggs and 0 or 1 schools as long as there are exactly 2 young on it).\n\nNautoma: When playing solo with the Ravel variant, does Ravel scoring happen at the end of week 4 or just weeks 1-3?\n\nRavel scoring happens at the end of each of the 4 weeks.",
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/"
+  },
+  {
+   "question": "What's the difference between the two sides of the coral mat?",
+   "answer": "The only difference is that one side has circles and one has exact coral shapes. In terms of gameplay, they're exactly the same. I generally recommend using the coral shape side; the other side is there in case third-party creators make their own versions of coral tokens.",
+   "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/"
+  },
+  {
+   "question": "Does the \"scatter\" benefit (found on many sharks) let you place 1 of the 4 young on the same slot as the discarded school?",
+   "answer": "Scatter's description reads, \"Discard a school token from your ocean, then place 1 young in each of four different slots. If you do not have a school token to discard, place 1 young instead.\" The slot previously occupied by the school is eligible for placing 1 of the  young.",
+   "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/"
+  }
+ ]
+}
