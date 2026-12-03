@@ -32,3 +32,24 @@ input::placeholder {
   }
 }
 
+
+/* The note about the site and the footer line up with the card grid. */
+.App {
+  --page-width: 2200px;
+}
+
+/* The short note about the site and the "Has rulings" switch share a row;
+   on a narrow screen the switch wraps below the note. */
+.page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.page-bar .rulings-filter {
+  margin: 0 0 0 auto;
+  padding: 0;
+  max-width: none;
+}
