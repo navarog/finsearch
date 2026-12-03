@@ -1,12 +1,11 @@
 // Smoke tests for the production build. They run at 1280x800 ("desktop") and
 // 390x844 ("phone"); see playwright.config.mjs.
-import { test, expect, expectHealthyPage, imagesSettled } from "./fixtures.mjs";
+import { test, expect, expectHealthyPage, imagesSettled, openFilters } from "./fixtures.mjs";
 
 const cards = (page) => page.locator(".cards-container .card");
 const searchBox = (page) => page.getByRole("textbox", { name: "Search the cards" });
 const groupCounter = (page, alt) =>
   page.locator(".search-count").filter({ has: page.getByAltText(alt, { exact: true }) });
-const openFilters = (page) => page.locator("#panel1-header").getByTestId("ExpandMoreIcon").click();
 
 // Tests tagged @own-address open their own URL instead of the home page.
 test.beforeEach(async ({ page }, testInfo) => {
@@ -65,7 +64,8 @@ test("the tag filter narrows the list to bioluminescent fish", async ({ page }) 
     .locator(".title")
     .evaluateAll((titles) => titles.filter((t) => t.querySelector("img[alt='Bioluminescent']")).length);
   expect(tagged).toBe(27);
-  expect(new URL(page.url()).searchParams.get("tags")).toBe("Bioluminescent");
+  // The address follows the click a moment later, so wait for it.
+  await expect.poll(() => new URL(page.url()).searchParams.get("tags")).toBe("Bioluminescent");
   expectHealthyPage(page);
 });
 
@@ -79,7 +79,7 @@ test("the expansion filter narrows the list to the base game", async ({ page }) 
   await expect(groupCounter(page, "Cards")).toHaveText("125");
   await expect(groupCounter(page, "Starters")).toHaveText("10");
   await expect(cards(page).locator(".expansion-logo")).toHaveCount(0);
-  expect(new URL(page.url()).searchParams.get("expansion")).toBe("base");
+  await expect.poll(() => new URL(page.url()).searchParams.get("expansion")).toBe("base");
   expectHealthyPage(page);
 });
 

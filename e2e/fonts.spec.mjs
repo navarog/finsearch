@@ -1,7 +1,7 @@
 // The site serves its own fonts: a first visit asks no other host for anything (the analytics
 // tag aside, which the fixtures block), and the card names are drawn in Barlow Condensed from a
 // file on the site's own origin. Runs at 1280x800 and 390x844; see playwright.config.mjs.
-import { test, expect, expectHealthyPage, ANALYTICS } from "./fixtures.mjs";
+import { test, expect, expectHealthyPage, ANALYTICS, runLaterTimers } from "./fixtures.mjs";
 
 const cardName = ".cards-container .card .name .title";
 
@@ -9,9 +9,13 @@ test("a first visit asks no host but the site's own", async ({ page, baseURL }) 
   const origin = new URL(baseURL).origin;
   const requests = [];
   page.on("request", (req) => requests.push(req.url()));
+  // The page's timers are Playwright's, so runLaterTimers can run them ahead.
+  await page.clock.install();
   await page.goto("./");
   await expect(page.locator(cardName).first()).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  // Everything the first view asks for, now or in the next ten seconds of
+  // the page's time, has been asked for (see runLaterTimers).
+  await runLaterTimers(page);
   await page.evaluate(() => document.fonts.ready);
   const elsewhere = requests.filter((url) => !url.startsWith(origin) && !ANALYTICS.test(url));
   expect(elsewhere, "requests to other hosts").toEqual([]);
