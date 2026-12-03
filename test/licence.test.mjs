@@ -63,6 +63,20 @@ test("every path the README licence section names exists", () => {
   }
 });
 
+// Text copied from Stonemaier's website is not openly licensed. Where a repo
+// keeps such copies, the README and NOTICE must say the MIT licence does not
+// cover them.
+const copiedText = ["scripts/rulings/stonemaier-comments.json", "scripts/rulings/stonemaier-faq.json"];
+
+test("copied Stonemaier page text is named as not covered", () => {
+  const section = read("README.md").split(/^## Licence and credits$/m)[1] ?? "";
+  const notice = existsSync(root + "NOTICE") ? read("NOTICE") : "";
+  for (const path of copiedText.filter((path) => existsSync(root + path))) {
+    assert.ok(section.includes("`" + path + "`"), `README licence section must name ${path}`);
+    assert.ok(notice.includes(path), `NOTICE must name ${path}`);
+  }
+});
+
 test("NOTICE keeps the note about Stonemaier Games content", () => {
   assert.ok(existsSync(root + "NOTICE"), "NOTICE is missing");
   const notice = read("NOTICE");
