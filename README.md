@@ -141,7 +141,7 @@ Finspan, its card text, card names, icons and artwork belong to Stonemaier Games
 
 The rulings shown on the cards (`src/assets/rulings.json`) are short summaries of Stonemaier Games' answers, written for this site, with links to the original comments. The copies of those pages in `scripts/rulings/stonemaier-comments.json` and `scripts/rulings/stonemaier-faq.json`, and the quotes from them in `scripts/rulings/rulings.json`, are © Stonemaier Games and the individual commenters and are not covered by the MIT licence. `scripts/rulings/README.md` says where they come from.
 
-The font files in `src/assets/fonts/` (Panforte Pro, Dolce and Lexus Roman Optical) are third-party fonts. They are not covered by the MIT licence.
+The font files in `src/assets/fonts/` are third-party fonts under the SIL Open Font License 1.1, not the MIT licence: [Barlow Condensed](https://github.com/jpt/barlow) by Jeremy Tribby, [Caveat](https://github.com/googlefonts/caveat) by Impallari Type and [Rosario](https://github.com/Omnibus-Type/Rosario) by Omnibus-Type. `src/assets/fonts/README.md` lists each file with its licence text and how it was made.
 
 Credits:
 

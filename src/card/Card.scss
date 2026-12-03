@@ -23,10 +23,13 @@
     height: fit-content;
     
     .title {
-        font-family: Panforte Pro;
+        font-family: "Barlow Condensed";
         font-weight: 600;
         font-size: 5.8cqw;
         text-transform: uppercase;
+        // Barlow Condensed in capitals runs a little wider than Panforte Pro did; without this,
+        // names such as "Atlantic Bluefin Tuna" broke onto a second line under their icons.
+        letter-spacing: -0.04em;
         display: flex;
         flex-direction: row;
         text-align: center;
@@ -51,7 +54,7 @@
 
     .latin {
         font-size: 5cqw;
-        font-family: Dolce;
+        font-family: Caveat;
         line-height: 1em;
     }
 }
@@ -130,7 +133,7 @@
 }
 
 .points {
-    font-family: Panforte Pro;
+    font-family: "Barlow Condensed";
     font-weight: 600;
     position: absolute;
     height: 7cqw;
@@ -148,7 +151,7 @@
 }
 
 .length {
-    font-family: Panforte Pro;
+    font-family: "Barlow Condensed";
     font-weight: 600;
     line-height: 0.65em;
     position: absolute;
@@ -306,7 +309,7 @@
     top: 50cqw;
     left: 22cqw;
     width: 50cqw;
-    font-family: Lexus Roman Optical;
+    font-family: Rosario;
     font-size: 2.5cqw;
     text-wrap: pretty;
 
