@@ -1,0 +1,1495 @@
+{
+ "rulings": [
+  {
+   "id": "c-under-this-one",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 4,
+     "name": "Angelshark"
+    },
+    {
+     "id": 8,
+     "name": "Atlantic Bonito"
+    },
+    {
+     "id": 31,
+     "name": "Common Fangtooth"
+    }
+   ],
+   "text": "This ability counts the fish under this fish at game end; it does not itself let this fish consume fish after it is played. Playing it on top of shorter fish puts them under it (a covered forage fish counts): for example, play a fish on top of another, then this fish on top of both.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-1/#comment-112270",
+     "comment": 112270,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-01-28",
+     "quote": "The Angelshark's ability looks at the number of cards underneath–it does not allow you to consume fish after the Angelshark is on your ocean mat.",
+     "question": 112269
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-127065",
+     "comment": 127065,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-06-20",
+     "quote": "You are correct that you need to play a fish on a fish on a fish, then play the shark on top of them.",
+     "question": 127064
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-114612",
+     "comment": 114612,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-15",
+     "quote": "For cards like the Angelshark, you need to play them on top of shorter fish (you can always play a fish on top of a shorter fish).",
+     "question": 114595
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-138302",
+     "comment": 138302,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-11-22",
+     "quote": "Whenever you play a fish, you may play it on an empty space or on top of a smaller fish",
+     "question": 138300
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-112629",
+     "comment": 112629,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-02",
+     "quote": "They do! :)",
+     "question": 112628
+    }
+   ],
+   "confidence": "high",
+   "note": "The three cards have the same printed condition (N+ fish under this one). The question behind 114612 names the Atlantic Bonito and the Angelshark; 138302 is about the Common Fangtooth; 112629 says covered forage fish count as tucked fish. The Sharks & Reefs tuck-anywhere icon (for example on the Sixgill Sawshark, 158439) can also put a fish under these cards, so the text does not say playing on top is the only way."
+  },
+  {
+   "id": "c-consume-from-hand",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 34,
+     "name": "Creolefish"
+    },
+    {
+     "id": 90,
+     "name": "Pennant Coralfish"
+    },
+    {
+     "id": 97,
+     "name": "Rockmover Wrasse"
+    },
+    {
+     "id": 99,
+     "name": "Sargassum Fish"
+    },
+    {
+     "id": 100,
+     "name": "Scaleless Black Dragonfish"
+    },
+    {
+     "id": 120,
+     "name": "White Suckerfish"
+    },
+    {
+     "id": 72,
+     "name": "Live Sharksucker"
+    },
+    {
+     "id": 117,
+     "name": "Tripodfish"
+    }
+   ],
+   "text": "This benefit consumes a shorter fish from your hand: tuck it under this fish. It cannot put the fish under a different fish in your ocean, and the tucked fish only needs to be shorter; its zones do not matter.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-5/#comment-119043",
+     "comment": 119043,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-03-30",
+     "quote": "If Fish A has an \"if activated\" ability to consume a fish, you select any shorter fish in your hand and place it under Fish A.",
+     "question": 119029
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-154761",
+     "comment": 154761,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-04-25",
+     "quote": "The White Suckerfish consumes a smaller fish from your hand.",
+     "question": 154755
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-114612",
+     "comment": 114612,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-15",
+     "quote": "Great question! Unfortunately you can't do that.",
+     "question": 114595
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-146182",
+     "comment": 146182,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-02-02",
+     "quote": "It just needs to be smaller; the fish you consume from hand (as a benefit) can otherwise be any fish.",
+     "question": 146181
+    }
+   ],
+   "confidence": "high",
+   "note": "Base-game cards whose ability is the consume icon as a benefit (if activated, when played or game end). 114612 answers whether these abilities can tuck under other fish such as the Angelshark. The Sharks & Reefs cards with this icon wait in c-consume-from-hand-sr."
+  },
+  {
+   "id": "c-consume-from-hand-sr",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 140,
+     "name": "Basking Shark"
+    },
+    {
+     "id": 144,
+     "name": "Bluering Angelfish"
+    }
+   ],
+   "text": "This benefit consumes a shorter fish from your hand and tucks it under this fish.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-4/#comment-162433",
+     "comment": 162433,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-07-11",
+     "quote": "There are two different tuck icons now, with one of them requiring you to tuck under it and the other (see page 5 of the expansion rulebook) allowing you to tuck anywhere (as long as the fish is shorter).",
+     "question": 162427
+    }
+   ],
+   "confidence": "medium",
+   "reason": "Asked about the Bluering Angelfish, the answer names the two tuck icons but not which one this card has. Finsearch's data shows the tuck-under-this-fish icon on both cards, but the publisher did not say so."
+  },
+  {
+   "id": "c-play-fish-pay-cost",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 2,
+     "name": "Abyssal Halosaur"
+    },
+    {
+     "id": 11,
+     "name": "Atlantic Salmon"
+    },
+    {
+     "id": 22,
+     "name": "Black Swallower"
+    },
+    {
+     "id": 23,
+     "name": "Blob Sculpin"
+    },
+    {
+     "id": 29,
+     "name": "Chola Guitarfish"
+    },
+    {
+     "id": 33,
+     "name": "Cownose Ray"
+    },
+    {
+     "id": 35,
+     "name": "Crocodilefish"
+    },
+    {
+     "id": 44,
+     "name": "Faceless Cusk"
+    },
+    {
+     "id": 54,
+     "name": "Giant Trevally"
+    },
+    {
+     "id": 67,
+     "name": "Kaluga"
+    },
+    {
+     "id": 95,
+     "name": "Red Lionfish"
+    },
+    {
+     "id": 115,
+     "name": "Striped Marlin"
+    },
+    {
+     "id": 182,
+     "name": "Reef Triggerfish"
+    },
+    {
+     "id": 209,
+     "name": "Yokozuna Slickhead"
+    }
+   ],
+   "text": "This icon means play one fish from your hand into the place shown, paying its cost as normal. It is always just one fish, also at game end; only the \"no cost\" icon lets you skip the cost.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-5/#comment-119919",
+     "comment": 119919,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-04-06",
+     "quote": "Yes, that icon always means \"play a fish by paying its cost\".",
+     "question": 119900
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-5/#comment-123236",
+     "comment": 123236,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-05-04",
+     "quote": "That icon means \"play 1 fish card (pay its cost)\". So it's just 1 fish card, and you must pay for it.",
+     "question": 123216
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-138942",
+     "comment": 138942,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-12-02",
+     "quote": "For an ability like that, you'll pay the cost of 1 fish to play that fish in the corresponding location.",
+     "question": 138941
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-8/#comment-178223",
+     "comment": 178223,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-09-21",
+     "quote": "Yes, that icon always means \"Play a fish from hand on an empty or occupied slot on your ocean mat after paying its cost.\"",
+     "question": 178219
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-8/#comment-182440",
+     "comment": 182440,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-10-04",
+     "quote": "Always just one card, and you must pay the cost of that card unless the icon has the \"no cost\" icon on it.",
+     "question": 182426
+    }
+   ],
+   "confidence": "high",
+   "note": "Every card with the play-a-fish-from-hand icon (not the free-play one). The answers are about the Blob Sculpin (123236), the Giant Trevally (138942), the Crocodilefish (178223) and the Yokozuna Slickhead (182440), and say the icon always means this."
+  },
+  {
+   "id": "c-bottom-row",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 2,
+     "name": "Abyssal Halosaur"
+    },
+    {
+     "id": 44,
+     "name": "Faceless Cusk"
+    }
+   ],
+   "text": "Play a fish from your hand, paying its cost as normal, into the bottom row of your ocean mat.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-127170",
+     "comment": 127170,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-06-21",
+     "quote": "The Halosaur's \"when played\" ability says that you can play a fish from hand (paying its cost as normal) into the bottom row of your ocean mat.",
+     "question": 127169
+    }
+   ],
+   "confidence": "high",
+   "note": "The Faceless Cusk has the same two icons as a game end ability."
+  },
+  {
+   "id": "c-cownose-any-legal",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 33,
+     "name": "Cownose Ray"
+    },
+    {
+     "id": 29,
+     "name": "Chola Guitarfish"
+    }
+   ],
+   "text": "Any fish that may legally be played in that dive site works; it does not have to be a fish that can only go there. You pay its cost and follow its placement rules.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-116302",
+     "comment": 116302,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-26",
+     "quote": "Any card that is legal to play in the blue dive zone will work!",
+     "question": 116298
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
+     "faq": "How to \"play a card\" abilities work?",
+     "author": "Stonemaier Games FAQ",
+     "quote": "You must pay the card's cost and follow its placement rules."
+    }
+   ],
+   "confidence": "high",
+   "note": "The Chola Guitarfish has the same icons. The answer and the FAQ call the Cownose Ray's dive site blue; finsearch's data shows a purple flipper on both cards, so the text leaves the colour out."
+  },
+  {
+   "id": "c-clown-anemonefish",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 30,
+     "name": "Clown Anemonefish"
+    }
+   ],
+   "text": "Only the young count: with exactly 2 young on this fish it scores, whatever eggs or school are also on it.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-113667",
+     "comment": 113667,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-11",
+     "quote": "It's scoring only cares about the number of young. If you have exactly 2 young on it, it doesn't matter what else is (or isn't) on it.",
+     "question": 113663
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
+     "faq": "Does the Clown Anomonefish's end-game ability look at anything other than young?",
+     "author": "Stonemaier Games FAQ",
+     "quote": "it'll still score 6 VP with 0 or 1 eggs and 0 or 1 schools as long as there are exactly 2 young on it"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "c-manta-instant-school",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 52,
+     "name": "Giant Manta Ray"
+    }
+   ],
+   "text": "You may put all 3 young on the same slot to make a school at once, as long as that slot does not already have a school.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-13/#comment-114461",
+     "comment": 114461,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-14",
+     "quote": "That card gives you the flexibility to put them wherever you'd like, and one of the options is to create an instant school (on a slot that doesn't already have a school).",
+     "question": 114457
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
+     "faq": "The Giant Manta Ray provides a \"when played\" benefit of 3 young. Can I place all 3 on the same slot to make a school?",
+     "author": "Stonemaier Games FAQ",
+     "quote": "As long as there isn't already a school on that slot, absolutely!"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "c-devil-ray-same-slot",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 49,
+     "name": "Giant Devil Ray"
+    }
+   ],
+   "text": "Both young may go on the same slot.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-113325",
+     "comment": 113325,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-08",
+     "quote": "They can! Young can share the same slot.",
+     "question": 113324
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "c-sardine-order",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 83,
+     "name": "Pacific Sardine"
+    }
+   ],
+   "text": "You choose the order of the egg and hatch benefits, and you may hatch an egg you just laid with this card.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-115544",
+     "comment": 115544,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-22",
+     "quote": "It's friendly: You get to choose the order that's best for you.",
+     "question": 115543
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-128142",
+     "comment": 128142,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-07-07",
+     "quote": "You can! :)",
+     "question": 128129
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "c-sargassum-partial",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 99,
+     "name": "Sargassum Fish"
+    }
+   ],
+   "text": "You may use all or part of the benefit, so you may consume just 1 fish from your hand (or none).",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-5/#comment-122876",
+     "comment": 122876,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-04-30",
+     "quote": "Gaining all or part of a benefit is allowed, so you could just consume 1 card from hand instead.",
+     "question": 122875
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-112825",
+     "comment": 112825,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-04",
+     "quote": "For card abilities, you're allowed to gain partial benefits.",
+     "question": 112824
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
+     "faq": "Can I gain partial benefits when activating a card's ability?",
+     "author": "Stonemaier Games FAQ",
+     "quote": "if an \"if activated\" ability says that you may consume 2 cards from hand, you may consume 0, 1, or 2 cards."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "c-grideye-bottom-row",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 59,
+     "name": "Grideye Fish"
+    },
+    {
+     "id": 77,
+     "name": "Mariana Snailfish"
+    }
+   ],
+   "text": "Place 1 egg on each fish in the bottom row of your ocean mat that does not already have an egg.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-16/#comment-131295",
+     "comment": 131295,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-08-16",
+     "quote": "Place 1 egg on each fish on the very bottom row of your ocean mat (if they don't already have an egg)",
+     "question": 131276
+    }
+   ],
+   "confidence": "high",
+   "note": "The Mariana Snailfish has the same icons as a game end ability."
+  },
+  {
+   "id": "c-kawakawa",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 68,
+     "name": "Kawakawa"
+    }
+   ],
+   "text": "Put an egg on each fish in your blue dive site; each fish can hold at most 1 egg.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-17/#comment-141434",
+     "comment": 141434,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-12-28",
+     "quote": "Put an egg on each fish in your blue dive site (each fish can hold a max of 1 egg).",
+     "question": 141433
+    }
+   ],
+   "confidence": "medium",
+   "reason": "The answer says an egg on each fish in the blue dive site, but finsearch's data shows the Kawakawa without \"on each\" (one egg), unlike the Humphead Wrasse and the Pudgy Cusk-Eel. Shown, it would contradict the card on screen. Waits until the printed card is checked.",
+   "note": "The Largetooth Flounder (69) has the same icons as a game end ability and is left off for the same reason."
+  },
+  {
+   "id": "c-humphead-any-fish",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 64,
+     "name": "Humphead Wrasse"
+    }
+   ],
+   "text": "Every fish in that dive site can get an egg, not only fish with a matching colour band.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-14/#comment-116651",
+     "comment": 116651,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-03-02",
+     "quote": "Any fish eligible to be placed in that dive site (or zone) qualifies for this card.",
+     "question": 116648
+    }
+   ],
+   "confidence": "medium",
+   "reason": "The answer says \"any fish eligible to be placed in that dive site\", which could be read as a rule about which fish may be placed there rather than about the fish already in the site. Plain enough with the Kawakawa answer (141434), but the words do not say it directly."
+  },
+  {
+   "id": "c-binocular-fish",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 19,
+     "name": "Binocular Fish"
+    }
+   ],
+   "text": "At game end, place 1 egg on each small fish in your ocean (only 1 egg per fish). End-game benefits happen before end-game scoring.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-8/#comment-178074",
+     "comment": 178074,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-09-20",
+     "quote": "The Binocular Fish reads, \"At the end of the game, place 1 egg on each small fish in your ocean (following normal egg-placement rules–only 1 egg per fish).\" These end-game benefits happen before end game scoring",
+     "question": 178065
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "c-snipe-eel-egg",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 108,
+     "name": "Snipe Eel"
+    }
+   ],
+   "text": "The egg can go on any fish on your mat that does not already have an egg, not only on this one.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-154761",
+     "comment": 154761,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-04-25",
+     "quote": "For the Snipe Eel and any other card that has you gain an egg, the egg can go on any fish on your mat that doesn't already have an egg.",
+     "question": 154755
+    }
+   ],
+   "confidence": "high",
+   "note": "The answer covers any card that gives you an egg; the Spookfish (111) and the Bonefish (128) have the same icons but are left off, since the question named only the Snipe Eel."
+  },
+  {
+   "id": "c-netdevil-any-site",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 215,
+     "name": "Illuminated Netdevil"
+    }
+   ],
+   "text": "The coral can go in any dive site, and each player chooses their own.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-3/#comment-158066",
+     "comment": 158066,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-05-25",
+     "quote": "For that icon, the coral can go in any dive site (chosen independently by each player).",
+     "question": 158065
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "c-fanfin-second-part",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 214,
+     "name": "Fanfin Anglerfish"
+    }
+   ],
+   "text": "The second part reads: if you have at least 3 coral in the purple dive site, gain 1 coral in the green dive site.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-3/#comment-158386",
+     "comment": 158386,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-05-28",
+     "quote": "The second part of that card reads, \"If you have at least 3 coral in the purple dive site, gain 1 coral in the green dive site.\"",
+     "question": 158385
+    }
+   ],
+   "confidence": "medium",
+   "reason": "The question only asks for \"clarification\" and the answer restates the card in words. It says \"the purple dive site\" where the card says \"this dive site\", without saying whether that changes anything. Found by the second pass."
+  },
+  {
+   "id": "c-sixgill-sawshark",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 193,
+     "name": "Sixgill Sawshark"
+    }
+   ],
+   "text": "At game end you gain 1 young and tuck 1 card from your hand under any fish in your ocean; it is not one young per tucked card.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-3/#comment-158439",
+     "comment": 158439,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-05-29",
+     "quote": "This card says that at the end of the game, you gain 1 young and tuck one card from hand (under any fish in your ocean).",
+     "question": 158424
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "c-dwarf-lanternshark-only",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 150,
+     "name": "Dwarf Lanternshark"
+    }
+   ],
+   "text": "You may choose only from bioluminescent fish, but the fish you play may also have other tags.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-8/#comment-182451",
+     "comment": 182451,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-10-04",
+     "quote": "It's dating that you can only choose from luminescent fish (which can also have other tags).",
+     "question": 182444
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "c-only-other-tags",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 149,
+     "name": "Dusky Shark"
+    },
+    {
+     "id": 156,
+     "name": "Frilled Shark"
+    },
+    {
+     "id": 170,
+     "name": "Lollipop Catshark"
+    },
+    {
+     "id": 200,
+     "name": "Swell Shark"
+    }
+   ],
+   "text": "\"Only\" limits which fish you may play for free; the fish may also have other tags.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-3/#comment-157344",
+     "comment": 157344,
+     "author": "Jamey Stegmaier",
+     "role": "publisher-guest",
+     "date": "2026-05-19",
+     "quote": "you can play any fish, and the only criteria is that it must have bioluminescence but can any other tag(s) as well",
+     "question": 157339
+    }
+   ],
+   "confidence": "medium",
+   "reason": "Posted under the name Jamey Stegmaier without the site account. The signed-in answer (182451) covers only the Dwarf Lanternshark; these four cards have the same \"only\" wording with a size or another tag."
+  },
+  {
+   "id": "m-forage-egg",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 216,
+     "name": "Catalina Goby"
+    },
+    {
+     "id": 217,
+     "name": "Showy Bristlemouth"
+    },
+    {
+     "id": 218,
+     "name": "Glasshead Grenadier"
+    }
+   ],
+   "text": "A forage fish printed on the ocean mat is a fish, so it can hold 1 egg like any other fish.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-116433",
+     "comment": 116433,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-27",
+     "quote": "Forage fish are fish, so they absolutely apply to the rule that each fish can hold 1 egg.",
+     "question": 116432
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "m-forage-covered",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 216,
+     "name": "Catalina Goby"
+    },
+    {
+     "id": 217,
+     "name": "Showy Bristlemouth"
+    },
+    {
+     "id": 218,
+     "name": "Glasshead Grenadier"
+    }
+   ],
+   "text": "You may play a longer fish on top of this forage fish. Once covered, it counts as a fish under the fish on top, including for consume costs and for abilities that count fish under a fish.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-112629",
+     "comment": 112629,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-02",
+     "quote": "They do! :)",
+     "question": 112628
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-117588",
+     "comment": 117588,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-03-16",
+     "quote": "When playing a card, the consume cost comes only from fish you cover (including the pre-printed forage fish), not from cards in hand.",
+     "question": 117582
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
+     "faq": "When can I play a fish on top of another fish?",
+     "author": "Stonemaier Games FAQ",
+     "quote": "This is most often done to cover the preprinted forage fish, which aren't worth any points by default"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "m-forage-abilities",
+   "scope": "card",
+   "cards": [
+    {
+     "id": 216,
+     "name": "Catalina Goby"
+    },
+    {
+     "id": 217,
+     "name": "Showy Bristlemouth"
+    },
+    {
+     "id": 218,
+     "name": "Glasshead Grenadier"
+    },
+    {
+     "id": 16,
+     "name": "Bearded Seadevil"
+    }
+   ],
+   "text": "Forage fish are fish for all purposes, including abilities: a small forage fish gets an egg from the Bearded Seadevil.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-5/#comment-125976",
+     "comment": 125976,
+     "author": "Jamey Stegmaier",
+     "role": "publisher-guest",
+     "date": "2025-06-07",
+     "quote": "They are indeed fish for all purposes, including abilities. :)",
+     "question": 125964
+    }
+   ],
+   "confidence": "medium",
+   "reason": "Posted under the name Jamey Stegmaier without the site account. The signed-in answers say forage fish can hold eggs (116433) and count when covered (112629), but not that every ability counts them."
+  },
+  {
+   "id": "g-tokens-on-slot",
+   "scope": "general",
+   "text": "There is no limit to young on a slot; when 3 young are on the same slot they become a school. A fish holds at most 1 egg, a slot holds at most 1 school, and otherwise eggs, young and schools can share a slot.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-3/#comment-110145",
+     "comment": 110145,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-01-08",
+     "quote": "There's no limit to young per space; when there are 3 young on the same space, they become a school. Eggs and young can coexist.",
+     "question": 110144
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-113560",
+     "comment": 113560,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-10",
+     "quote": "–max 1 egg per fish –if 3 young are on a slot, they turn into a school –max 1 school per slot",
+     "question": 113553
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-young-school-same-slot",
+   "scope": "general",
+   "text": "Young may be on a slot that already has a school; when the school moves away, 3 of the young left behind become a school.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-140889",
+     "comment": 140889,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-12-23",
+     "quote": "When the school moves away, 3 of the young left behind will become a school (plus 1 young).",
+     "question": 140861
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-129303",
+     "comment": 129303,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-07-20",
+     "quote": "So  you would need to stop at 2 young (and ideally move them away so they can become a school elsewhere).",
+     "question": 129302
+    }
+   ],
+   "confidence": "medium",
+   "reason": "Two signed-in answers disagree: 129303 (2025-07) says to stop at 2 young next to a school; 140889 (2025-12) answers a quote of page 9 of the rulebook and allows 3 or more. The later one agrees with the rulebook, but the conflict should be read by a person."
+  },
+  {
+   "id": "g-young-move-open",
+   "scope": "general",
+   "text": "Young and schools may move to open slots as well as to slots with fish.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-1/#comment-112453",
+     "comment": 112453,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-01-31",
+     "quote": "They can! Water is water for young and schools.",
+     "question": 112439
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-slot",
+   "scope": "general",
+   "text": "A slot is a card-sized area of the ocean mat; it either has a fish on it (a card or a printed forage fish) or it is open.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-113317",
+     "comment": 113317,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-08",
+     "quote": "A \"slot\" in Finspan is an area the size of a card. A slot either has a fish on it (card or preprinted forage fish) or it's open (there's no card or preprinted forage fish on it).",
+     "question": 113316
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-all-players",
+   "scope": "general",
+   "text": "With an \"all players\" benefit, each player decides for themselves: other players may use it even if you do not.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-13/#comment-114648",
+     "comment": 114648,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-15",
+     "quote": "Each player has the choice–even if you don't choose to use an \"all players\" ability, others may still choose to use it.",
+     "question": 114647
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-142126",
+     "comment": 142126,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-01-03",
+     "quote": "If the benefit says, \"all players,\" each player may decide whether to gain the benefit.",
+     "question": 142125
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-partial-benefits",
+   "scope": "general",
+   "text": "You may gain all or part of a benefit, and choose which parts.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-118065",
+     "comment": 118065,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-03-20",
+     "quote": "Gaining all or part of a benefit is allowed.",
+     "question": 118064
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-16/#comment-128810",
+     "comment": 128810,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-07-14",
+     "quote": "You can activate any or all parts of a benefit.",
+     "question": 128809
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-tag-achievements",
+   "scope": "general",
+   "text": "Achievement tiles that score tags count every matching tag: an Uber Predator has 2 predator tags, and each tag counts separately.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-113100",
+     "comment": 113100,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-06",
+     "quote": "So you'll count all predator tags (Uber Predators have 2 tags, so that's 2).",
+     "question": 113081
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-113147",
+     "comment": 113147,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-07",
+     "quote": "It's 1 point per tag (3 points in your example).",
+     "question": 113145
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
+     "faq": "How do I score achievements for specific tags on fish?",
+     "author": "Stonemaier Games FAQ",
+     "quote": "count every matching tag on visible fish in your ocean"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-fish-with-tokens",
+   "scope": "general",
+   "text": "The \"Fish with tokens\" achievement counts fish that have at least one egg, young or school, not the number of tokens.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-113619",
+     "comment": 113619,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-11",
+     "quote": "This scores the quantity of fish, not the quantity of tokens",
+     "question": 113616
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-147554",
+     "comment": 147554,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-02-14",
+     "quote": "If a fish has any token on it, it is a \"fish with tokens\".",
+     "question": 147553
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-achievement-ties",
+   "scope": "general",
+   "text": "Ties for end-of-week achievements are friendly: all tied players get the points.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-141789",
+     "comment": 141789,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-12-31",
+     "quote": "They're friendly–both players get the bonus points.",
+     "question": 141785
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-game-end-order",
+   "scope": "general",
+   "text": "Game end abilities are used in any order you choose, the friendliest order. A fish played by a game end ability can then use its own game end ability, and its \"when played\" ability happens too.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-126371",
+     "comment": 126371,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-06-12",
+     "quote": "Those abilities are activated in any order; i.e., the friendliest order.",
+     "question": 126352
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-157945",
+     "comment": 157945,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-05-24",
+     "quote": "The chain is legal. You choose the order of abilities at the end of the game",
+     "question": 157944
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-114950",
+     "comment": 114950,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-17",
+     "quote": "It will indeed. :)",
+     "question": 114880
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-no-card-row",
+   "scope": "general",
+   "text": "You draw cards only from a \"draw card\" benefit; there is no face-up card row to refill.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-114949",
+     "comment": 114949,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-17",
+     "quote": "In Finspan you only draw cards when you gain a \"draw card\" benefit. There's just a single deck of face-down cards to draw from; there's no face-up card row to replenish.",
+     "question": 114926
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-hatch-any",
+   "scope": "general",
+   "text": "A hatch benefit can hatch any of your eggs; it does not have to be in the same zone or dive site.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-116311",
+     "comment": 116311,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-26",
+     "quote": "Whenever you gain the \"hatch\" benefit, you choose any egg to hatch–it doesn't need to be in the same zone or dive site.",
+     "question": 116307
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-consume-cost-covered",
+   "scope": "general",
+   "text": "A consume cost is paid only with fish you cover when you play the card (including printed forage fish), not with cards from your hand.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-117588",
+     "comment": 117588,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-03-16",
+     "quote": "When playing a card, the consume cost comes only from fish you cover (including the pre-printed forage fish), not from cards in hand.",
+     "question": 117582
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-any-fish-consumes",
+   "scope": "general",
+   "text": "Any fish can consume smaller fish, not only predators.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-117703",
+     "comment": 117703,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-03-17",
+     "quote": "Any fish can consume smaller fish.",
+     "question": 117700
+    }
+   ],
+   "confidence": "medium",
+   "reason": "The question asks whether only predators may consume. It is unclear whether the answer means playing any fish on top of a smaller one or consume abilities; in the card data every fish with a consume cost is a predator. Found by the second pass."
+  },
+  {
+   "id": "g-play-on-top",
+   "scope": "general",
+   "text": "You may play a fish on top of any shorter fish (a card or a forage fish), by choice or to pay a consume cost.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
+     "faq": "When can I play a fish on top of another fish?",
+     "author": "Stonemaier Games FAQ",
+     "quote": "as long as the fish you're playing is bigger than the fish you want to play it on top of, you may play it there."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-dive-site-bonus",
+   "scope": "general",
+   "text": "When you dive, each zone's dive-site bonus is gained once if you have at least 1 fish there, not once per fish. The bonus at the bottom of each dive site can be claimed once per round.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/",
+     "faq": "For the dive site benefits (at the top of each zone), do I gain them once per fish?",
+     "author": "Stonemaier Games FAQ",
+     "quote": "it's once if you have at least 1 fish in the dive site within the zone."
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-13/#comment-114640",
+     "comment": 114640,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-02-15",
+     "quote": "the bonuses at the bottom of each dive site can only be claimed once per round.",
+     "question": 114637
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-end-of-week",
+   "scope": "general",
+   "text": "At the end of a week you only score and take back your 6 divers; nothing else resets.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-117130",
+     "comment": 117130,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2025-03-09",
+     "quote": "The only things you do at the end of the week are noted on the right side of the achievement board: Score, then regain your 6 diver meeples.",
+     "question": 117129
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-scavenge",
+   "scope": "general",
+   "text": "Each scavenge icon takes a card from your discard pile if possible; if your discard pile is empty, draw from the top of the deck instead.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-8/#comment-159086",
+     "comment": 159086,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-06-05",
+     "quote": "Each time you gain the \"scavenge\" benefit (each icon), you draw a card from your discard pile if possible. If not, you draw from the top of the deck.",
+     "question": 159083
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-benefits-no-divers",
+   "scope": "general",
+   "text": "Playing a fish through a card benefit does not use a diver.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-3/#comment-159675",
+     "comment": 159675,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-06-13",
+     "quote": "Correct, card benefits don't require divers.",
+     "question": 159673
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-coral-sites",
+   "scope": "general",
+   "text": "Coral always goes in the dive site of its colour, on either side of the coral overlay; a coral requirement looks at the dive site the fish is played in.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-8/#comment-180313",
+     "comment": 180313,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-09-27",
+     "quote": "All regular rules still apply–blue coral go in the blue dive site, green in the green, and so on.",
+     "question": 180310
+    },
+    {
+     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-2/#comment-155096",
+     "comment": 155096,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-04-29",
+     "quote": "If a fish has a coral requirement, it's looking for coral in the dive site where it's being played.",
+     "question": 155093
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-coral-discard",
+   "scope": "general",
+   "text": "A card discarded to gain coral in the green dive site goes to your own discard pile.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/comment-page-2/#comment-157128",
+     "comment": 157128,
+     "author": "Jamey Stegmaier",
+     "role": "publisher",
+     "date": "2026-05-17",
+     "quote": "It goes to your personal discard pile.",
+     "question": 157125
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-scatter",
+   "scope": "general",
+   "text": "Scatter: discard a school from your ocean, then place 1 young in each of 4 different slots (or 1 young if you have no school). The school's old slot may get one of them.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/sharks-reefs-expansion/",
+     "faq": "Does the \"scatter\" benefit (found on many sharks) let you place 1 of the 4 young on the same slot as the discarded school?",
+     "author": "Stonemaier Games FAQ",
+     "quote": "The slot previously occupied by the school is eligible for placing 1 of the  young."
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "g-starter-cards",
+   "scope": "general",
+   "text": "Starter cards are used only during setup; return the rest to the box.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-112563",
+     "comment": 112563,
+     "author": "Jamey Stegmaier",
+     "role": "publisher-guest",
+     "date": "2025-02-01",
+     "quote": "The starter cards are only used during setup; any remaining cards are returned to the box.",
+     "question": 112562
+    }
+   ],
+   "confidence": "medium",
+   "reason": "Posted under the name Jamey Stegmaier without the site account."
+  },
+  {
+   "id": "g-no-break-school",
+   "scope": "general",
+   "text": "You cannot break up a school to pay a young cost unless a benefit says so.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-8/#comment-166899",
+     "comment": 166899,
+     "author": "Jamey Stegmaier",
+     "role": "publisher-guest",
+     "date": "2026-08-06",
+     "quote": "No, you can't choose to break up a school unless a benefit specifically says to do so.",
+     "question": 166885
+    }
+   ],
+   "confidence": "medium",
+   "reason": "Posted under the name Jamey Stegmaier without the site account."
+  },
+  {
+   "id": "g-week-4",
+   "scope": "general",
+   "text": "After the fourth week there is no achievement bonus; it is only time for game end abilities and scoring.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/comment-page-17/#comment-136873",
+     "comment": 136873,
+     "author": "Jamey Stegmaier",
+     "role": "publisher-guest",
+     "date": "2025-11-01",
+     "quote": "There's no comparison bonus after the fourth round—that's just time for end-game abilities and scoring.",
+     "question": 136872
+    }
+   ],
+   "confidence": "medium",
+   "reason": "Posted under the name Jamey Stegmaier without the site account."
+  },
+  {
+   "id": "g-no-skip",
+   "scope": "general",
+   "text": "You cannot skip a turn; you can always dive, which costs nothing.",
+   "sources": [
+    {
+     "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-138066",
+     "comment": 138066,
+     "author": "Jamey Stegmaier",
+     "role": "publisher-guest",
+     "date": "2025-11-18",
+     "quote": "You can always take a turn in Finspan—there is no cost to dive, and you can dive multiple times in the same site.",
+     "question": 138064
+    }
+   ],
+   "confidence": "medium",
+   "reason": "Posted under the name Jamey Stegmaier without the site account."
+  }
+ ],
+ "notUsed": [
+  {
+   "comment": 118356,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-118356",
+   "author": "Jamey Stegmaier",
+   "role": "publisher",
+   "date": "2025-03-23",
+   "reason": "Names the card with a hedge (\"the Whale Shark, I think\"); the Whale Shark has no such ability. The point is covered by c-under-this-one."
+  },
+  {
+   "comment": 141791,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-141791",
+   "author": "Jamey Stegmaier",
+   "role": "publisher",
+   "date": "2025-12-31",
+   "reason": "Hedged (\"I'm not familiar with that fish name, but I'm guessing\")."
+  },
+  {
+   "comment": 114701,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-114701",
+   "author": "Jamey Stegmaier",
+   "role": "publisher-guest",
+   "date": "2025-02-15",
+   "reason": "Posted without the site account, and does not answer which fish get the egg beyond the Pelican Eel example."
+  },
+  {
+   "comment": 112657,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-112657",
+   "author": "Jamey Stegmaier",
+   "role": "publisher-guest",
+   "date": "2025-02-02",
+   "reason": "Posted without the site account; the signed-in answer 127170 covers the Abyssal Halosaur."
+  },
+  {
+   "comment": 121064,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-5/#comment-121064",
+   "author": "Jamey Stegmaier",
+   "role": "publisher-guest",
+   "date": "2025-04-20",
+   "reason": "Posted without the site account; the Atlantic Salmon is covered by c-play-fish-pay-cost."
+  },
+  {
+   "comment": 124853,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-5/#comment-124853",
+   "author": "Jamey Stegmaier",
+   "role": "publisher-guest",
+   "date": "2025-05-23",
+   "reason": "Posted without the site account; covered by the signed-in answers in g-game-end-order."
+  },
+  {
+   "comment": 118176,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-4/#comment-118176",
+   "author": "Jamey Stegmaier",
+   "role": "publisher-guest",
+   "date": "2025-03-21",
+   "reason": "Posted without the site account; covered by the signed-in answers in g-game-end-order."
+  },
+  {
+   "comment": 126574,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-6/#comment-126574",
+   "author": "Jamey Stegmaier",
+   "role": "publisher-guest",
+   "date": "2025-06-14",
+   "reason": "Posted without the site account; covered by c-under-this-one."
+  },
+  {
+   "comment": 113299,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-2/#comment-113299",
+   "author": "Jamey Stegmaier",
+   "role": "publisher-guest",
+   "date": "2025-02-08",
+   "reason": "Posted without the site account; the signed-in answer 116433 says the same."
+  },
+  {
+   "comment": 115123,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-3/#comment-115123",
+   "author": "Jamey Stegmaier",
+   "role": "publisher-guest",
+   "date": "2025-02-18",
+   "reason": "Posted without the site account; the signed-in answer 114461 says the same."
+  },
+  {
+   "comment": 158032,
+   "url": "https://stonemaiergames.com/games/finspan/rules-faq/comment-page-7/#comment-158032",
+   "author": "Jamey Stegmaier",
+   "role": "publisher-guest",
+   "date": "2026-05-25",
+   "reason": "Posted without the site account; the signed-in answer 117588 says the same."
+  }
+ ]
+}
