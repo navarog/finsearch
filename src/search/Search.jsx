@@ -95,6 +95,7 @@ function Search({ cardState, triggerSearch }) {
     group: {
       main: true,
       starter: true,
+      forage: true,
     },
     expansion: {
       base: true,
@@ -130,6 +131,9 @@ function Search({ cardState, triggerSearch }) {
       .reduce(
         (acc, card) => {
           fields.forEach((field) => {
+            // Forage fish are printed on the ocean mat, not cards, so they
+            // only count towards their own group, not the expansion totals.
+            if (field !== "group" && card.group === "forage") return;
             if (!acc[field][card[field]]) acc[field][card[field]] = 0;
             acc[field][card[field]]++;
           });
@@ -194,6 +198,22 @@ function Search({ cardState, triggerSearch }) {
                   >
                     {stats.group.starter || 0}
                     <img src={StarterIcon} alt="Starters" />
+                  </div>
+                </Tooltip>
+                <Tooltip title="Forage fish printed on the ocean mat">
+                  <div
+                    className={`search-count forage-count ${query.group.forage ? "" : "disabled"
+                      }`}
+                    onClick={(e) => {
+                      setQuery({
+                        ...query,
+                        group: { ...query.group, forage: !query.group.forage },
+                      });
+                      e.stopPropagation();
+                    }}
+                  >
+                    {stats.group.forage || 0}
+                    <span className="forage-label">mat</span>
                   </div>
                 </Tooltip>
               </div>
