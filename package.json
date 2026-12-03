@@ -26,7 +26,8 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "test:data": "node --test test/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "visual:diff": "node scripts/visual-diff.mjs"
   },
   "eslintConfig": {
     "extends": [
