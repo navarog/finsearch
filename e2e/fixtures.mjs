@@ -58,3 +58,20 @@ export async function imagesSettled(page) {
 }
 
 export { expect };
+
+/**
+ * Opens the filter panel and waits until it has finished sliding open.
+ * While it opens, Playwright scrolls inside the half-open panel to reach a
+ * button low in it, and the panel's growth then moves that button down under
+ * the pointer. On a busy machine the press lands on the button and the
+ * release a little above it, so the browser sends no click to the button and
+ * the filter stays as it was.
+ */
+export async function openFilters(page) {
+  const summary = page.locator("#panel1-header");
+  await summary.getByTestId("ExpandMoreIcon").click();
+  await expect(summary).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.locator(".MuiCollapse-root").filter({ has: page.locator("#panel1-content") })
+  ).toHaveClass(/MuiCollapse-entered/);
+}

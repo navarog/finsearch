@@ -1,12 +1,11 @@
 // Smoke tests for the production build. They run at 1280x800 ("desktop") and
 // 390x844 ("phone"); see playwright.config.mjs.
-import { test, expect, expectHealthyPage, imagesSettled } from "./fixtures.mjs";
+import { test, expect, expectHealthyPage, imagesSettled, openFilters } from "./fixtures.mjs";
 
 const cards = (page) => page.locator(".cards-container .card");
 const searchBox = (page) => page.getByRole("textbox", { name: "Search the cards" });
 const groupCounter = (page, alt) =>
   page.locator(".search-count").filter({ has: page.getByAltText(alt, { exact: true }) });
-const openFilters = (page) => page.locator("#panel1-header").getByTestId("ExpandMoreIcon").click();
 
 // Tests tagged @own-address open their own URL instead of the home page.
 test.beforeEach(async ({ page }, testInfo) => {
