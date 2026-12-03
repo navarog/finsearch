@@ -150,7 +150,7 @@ function Search({ cardState, triggerSearch }) {
 
   const theme = createTheme({
     typography: {
-      fontFamily: "Panforte Pro, sans-serif",
+      fontFamily: "Barlow Condensed, sans-serif",
       fontSize: 15,
     },
   });

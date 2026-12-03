@@ -6,5 +6,5 @@ This is an unofficial fan project.
 Stonemaier Games publishes its fan-content rules at https://stonemaiergames.com/games/wingspan/wingspan-fan-creations/
 This is not an official Stonemaier product.
 
-The font files in src/assets/fonts/ (Panforte Pro, Dolce and Lexus Roman Optical) are third-party fonts.
-They are not covered by the MIT licence.
+The font files in src/assets/fonts/ (Barlow Condensed, Caveat and Rosario) are third-party fonts under the SIL Open Font License 1.1.
+They are not covered by the MIT licence. src/assets/fonts/README.md lists each file, its designer, licence text and source.
