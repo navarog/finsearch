@@ -34,7 +34,7 @@ test("a forage fish shows the mat label instead of cost, points and silhouette",
   expect(screen.queryByAltText("Fish silhouette")).toBeNull();
 });
 
-test.each(["forage", "forager", "ocean mat"])("searching %s finds exactly the three forage fish", async (text) => {
+test.each(["forage", "forage fish", "Forage Fish", "forager", "ocean mat"])("searching %s finds exactly the three forage fish", async (text) => {
   // The search index is filled asynchronously from cards.json.
   await import("./assets/cards.json");
   await new Promise((resolve) => setTimeout(resolve, 0));

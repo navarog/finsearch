@@ -30,7 +30,7 @@ import Venomous from "../assets/icons/Venomous.svg";
 // Extra search words for entries that are not cards, so that "forage" or
 // "mat" finds the fish printed on the ocean mat.
 const searchKeywords = (card) =>
-  card.group === "forage" ? "forage forager ocean mat" : "";
+  card.group === "forage" ? "forage fish forager ocean mat" : "";
 
 const cardIndex = FlexSearch.Document({
   tokenize: "full",
