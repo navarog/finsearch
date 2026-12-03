@@ -1,5 +1,5 @@
 {
- "note": "What each control query in typo-search.json found in the text search at 27cb9df, before the name suggestions: entry ids in the order the index returns them. test/typo-search.test.mjs checks every non-empty one is unchanged. Do not regenerate to make that test pass.",
+ "note": "What each control query in typo-search.json found in the text search at 27cb9df, before the name suggestions: entry ids in the order the index returns them. test/typo-search.test.mjs checks every non-empty one is unchanged. Re-recorded only with UPDATE_TYPO_SNAPSHOT=1, in a commit that changes card data and not the search; see that test.",
  "results": [
   {"query":"consume","ids":[34,72,90,97,99,100,117,120,140,4,8,31,144,136,152,160,162,163,164,167,177,179,191,193,195,203,186,213]},
   {"query":"egg","ids":[144,158,180,188,198,214,6,9,16,18,19,27,28,40,41,42,47,53,57,58,59,63,64,68,69,74,76,77,81,83,85,88,89,93,105,119,125,129,15,17,39,66,75,78,106,108,111,128,131,133,139,178]},

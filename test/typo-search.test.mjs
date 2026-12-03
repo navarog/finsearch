@@ -7,10 +7,19 @@
 // pinned by checksum, like the consent banner's; after an intended change to
 // one, make it in all three repos and put the new checksums here
 // (sha256sum src/suggest/* scripts/typo-fixture.mjs).
+//
+// After an intended change to the card data (a new card, a corrected name),
+// three things move and this test says so: the typo set, the measured counts
+// and the control results. Then, in the commit that changes the data and in no
+// commit that changes the search code:
+//   node scripts/typo-fixture.mjs             # rewrite the typo set
+//   UPDATE_TYPO_SNAPSHOT=1 npm run test:data  # re-record the counts and controls
+// and read the diff of test/fixtures/typo-measured.json and typo-controls.json:
+// it shows what the data change did to the search.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { nameSuggester, suggestIds, SUGGESTION_LIMIT } from "../src/suggest/suggest.mjs";
@@ -38,6 +47,18 @@ const SITES = {
     const cards = readJson("src/assets/cards.json");
     // As src/tiles/tiles.js joins them (it imports JSON, which Node cannot
     // without an import attribute the app's build does not take).
+    // The join below is pinned to tiles.js's own lines, so that a change there
+    // fails here instead of drifting.
+    const source = readFileSync(url("src/tiles/tiles.js"), "utf8");
+    for (const line of [
+      "const parts = tile.rows ? tile.rows.map((row) => row.text) : [];",
+      "if (tile.note) parts.push(tile.note);",
+      'return parts.join(" ");',
+      "ability: searchText(tile),",
+      "sort_id: cards.length + index,",
+      "export const entries = [...cards, ...tiles];",
+    ])
+      assert.ok(source.includes(line), `src/tiles/tiles.js no longer has \`${line}\`; update the join in test/typo-search.test.mjs`);
     const tiles = readJson("src/assets/tiles.json").map((tile, index) => ({
       ...tile,
       ability: [...(tile.rows || []).map((row) => row.text), ...(tile.note ? [tile.note] : [])].join(" "),
@@ -81,29 +102,50 @@ const show = (text, allowed = () => true) => {
 };
 
 const fixture = readJson("test/fixtures/typo-search.json");
+const UPDATE = !!process.env.UPDATE_TYPO_SNAPSHOT;
+
+const tally = (rank) => {
+  let first = 0;
+  let six = 0;
+  for (const typo of fixture.typos) {
+    const ids = rank(typo.query);
+    if (ids[0] === typo.id) first++;
+    if (ids.slice(0, SUGGESTION_LIMIT).includes(typo.id)) six++;
+  }
+  return { first, six };
+};
+
+// Control queries that found nothing before and now show something.
+const newlyShowing = (results) =>
+  results.filter(({ ids }) => !ids.length).filter(({ query }) => show(query).ids.length).map(({ query }) => query);
+
+if (UPDATE) {
+  const results = fixture.controls.map(({ query }) => ({ query, ids: search(query) }));
+  writeFileSync(
+    url("test/fixtures/typo-controls.json"),
+    "{\n" +
+      ' "note": "What each control query in typo-search.json finds in the text search: entry ids in the order the index returns them. test/typo-search.test.mjs checks every non-empty one is unchanged. Re-recorded only with UPDATE_TYPO_SNAPSHOT=1, in a commit that changes card data and not the search; see that test.",\n' +
+      ` "results": [\n${results.map((r) => "  " + JSON.stringify(r)).join(",\n")}\n ]\n}\n`
+  );
+  const measured = {
+    note: "The typo set's counts, before (text search only) and with the suggestions, and the control queries that found nothing in the text search but show a guess. Checked by test/typo-search.test.mjs; re-recorded only with UPDATE_TYPO_SNAPSHOT=1, see that test.",
+    typos: fixture.typos.length,
+    before: tally((query) => sort(search(query))),
+    after: tally((query) => show(query).ids),
+    newlyShowing: newlyShowing(results),
+  };
+  writeFileSync(url("test/fixtures/typo-measured.json"), JSON.stringify(measured, null, 1) + "\n");
+  console.log(`${site}: re-recorded test/fixtures/typo-controls.json and typo-measured.json`);
+}
+
 const controls = readJson("test/fixtures/typo-controls.json").results;
 
 // The share of the typo set whose entry is shown first and in the first six,
-// before (text search only) and with the suggestions, as counts. Measured when
-// the suggestions were added; a change that lowers either "after" count fails
-// here, and one that raises it should raise the floor in the same commit.
-const FLOORS = {
-  wyrmsearch: { typos: 1931, before: { first: 62, six: 73 }, after: { first: 1658, six: 1843 } },
-  finsearch: { typos: 1488, before: { first: 50, six: 54 }, after: { first: 1355, six: 1472 } },
-  expeditions: { typos: 788, before: { first: 36, six: 39 }, after: { first: 753, six: 773 } },
-};
-
-// Control queries that found nothing before and now show something: words the
-// card text does not have, close to a name. Any other one starting to show
-// something fails here.
-const NEWLY_SHOWING = {
-  // [Egg] on your player mat; Vampiric Horned Dragon; Southern Mammoth Ridgedragon
-  wyrmsearch: ["eggs", "vampire", "mmmm"],
-  // White Suckerfish
-  finsearch: ["tuck"],
-  // Charterstone; Synergy Halo; Gearstone and four quests; two quests; Voltan
-  expeditions: ["character", "heal", "bear", "tractor", "volcano"],
-};
+// before and with the suggestions, as counts, and the control queries that now
+// show a guess. A change to the search that lowers either "after" count, or
+// makes another control show something, fails here; one that raises a count
+// should re-record it in the same commit.
+const measured = readJson("test/fixtures/typo-measured.json");
 
 test("the shared suggestion files are the same in all three repos", () => {
   for (const [path, sum] of Object.entries(SHARED)) assert.equal(sha256(path), sum, `${path} differs from the shared copy`);
@@ -176,47 +218,34 @@ test("an exact whole word of a name is shown without the guess note", () => {
 });
 
 test(`on ${site}, the typo set shows the intended entry at least as often as measured`, () => {
-  const tally = (rank) => {
-    let first = 0;
-    let six = 0;
-    for (const typo of fixture.typos) {
-      const ids = rank(typo.query);
-      if (ids[0] === typo.id) first++;
-      if (ids.slice(0, SUGGESTION_LIMIT).includes(typo.id)) six++;
-    }
-    return { first, six };
-  };
   const before = tally((query) => sort(search(query)));
   const after = tally((query) => show(query).ids);
-  const floor = FLOORS[site];
   const percent = (count) => `${((100 * count) / fixture.typos.length).toFixed(1)}%`;
   console.log(
     `${site}: ${fixture.typos.length} typos; before ${before.first} first (${percent(before.first)}), ` +
       `${before.six} in six (${percent(before.six)}); after ${after.first} first (${percent(after.first)}), ` +
       `${after.six} in six (${percent(after.six)})`
   );
-  assert.equal(fixture.typos.length, floor.typos, "the typo set changed; measure again and update FLOORS");
-  assert.deepEqual(before, floor.before, "the text search alone changed; measure again and update FLOORS");
-  assert.ok(after.first >= floor.after.first, `first: ${after.first} < ${floor.after.first}`);
-  assert.ok(after.six >= floor.after.six, `in the first six: ${after.six} < ${floor.after.six}`);
+  const update = "after an intended data change, see the top of this file";
+  assert.equal(fixture.typos.length, measured.typos, `the typo set changed; ${update}`);
+  assert.deepEqual(before, measured.before, `the text search alone finds other entries; ${update}`);
+  assert.ok(after.first >= measured.after.first, `first: ${after.first} < ${measured.after.first}`);
+  assert.ok(after.six >= measured.after.six, `in the first six: ${after.six} < ${measured.after.six}`);
 });
 
 test(`on ${site}, every control query that found something returns exactly what it did`, () => {
   assert.equal(controls.length, fixture.controls.length);
   for (const { query, ids } of controls) {
     if (!ids.length) continue;
-    assert.deepEqual(search(query), ids, query);
+    assert.deepEqual(search(query), ids, `${query}: after an intended data change, see the top of this file`);
     assert.deepEqual(show(query), { ids: sort(ids), guess: false }, query);
   }
 });
 
 test(`on ${site}, the control queries that found nothing still find nothing, but for the known few`, () => {
-  const showing = controls
-    .filter(({ ids }) => !ids.length)
-    .filter(({ query }) => show(query).ids.length)
-    .map(({ query }) => query);
+  const showing = newlyShowing(controls);
   console.log(`${site}: ${showing.length} of ${controls.filter(({ ids }) => !ids.length).length} empty controls now show something: ${showing.join(", ")}`);
-  assert.deepEqual(showing, NEWLY_SHOWING[site]);
+  assert.deepEqual(showing, measured.newlyShowing);
 });
 
 test(`on ${site}, a text whose matches the filters remove gets no guess`, () => {
