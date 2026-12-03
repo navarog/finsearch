@@ -24,7 +24,9 @@
     "band":null,
     "description":"Unlike some anglerfishes, the tiny males of this deepsea blackdevil are not believed to be parasitic.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":2,
@@ -51,7 +53,9 @@
     "band":null,
     "description":"It often hovers just above the seafloor, pectoral fins held erect and pointing forward, possibly serving a sensory function.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":3,
@@ -78,7 +82,9 @@
     "band":null,
     "description":"Underwater images have shown the trails made when this fish \u201cwalks\u201d over the seafloor on its pelvic and tail fins.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":4,
@@ -105,7 +111,9 @@
     "band":null,
     "description":"The angelshark is an ambush predator, camouflaging itself on the sea floor until prey gets close.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":5,
@@ -132,7 +140,9 @@
     "band":null,
     "description":"The angler uses a special dorsal fin ray to lure passing fish near its mouth, gulping them down.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":6,
@@ -159,7 +169,9 @@
     "band":null,
     "description":"This hardy shark inhabits coastal waters that feature coral reefs, lagoons, rocky shores, and mangrove estuaries.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":7,
@@ -186,7 +198,9 @@
     "band":null,
     "description":"The bluefin tuna is one of the open ocean\u2019s fastest and strongest predators, reaching speeds of up to 69 km\/hr.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":8,
@@ -213,7 +227,9 @@
     "band":null,
     "description":"The Atlantic bonito uses ram ventilation, meaning that it must keep swimming to breathe. It swallows prey whole.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":9,
@@ -240,7 +256,9 @@
     "band":"purple",
     "description":"Unlike other mackerel, this fish does not leap out of the water unless it\u2019s attempting to escape a predator.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":10,
@@ -267,7 +285,9 @@
     "band":null,
     "description":"The Atlantic sailfish hunts schooling fish, such as sardines, anchovies, and mackerel, utilizing its pointed bill.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":11,
@@ -294,7 +314,9 @@
     "band":null,
     "description":"Atlantic salmon go out to sea to grow. Then they return to the river where they were born to spawn.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":12,
@@ -321,7 +343,9 @@
     "band":"blue",
     "description":"Its eggs are prized as high-quality caviar, and now it is threatened by overfishing, pollution, and habitat loss.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":13,
@@ -348,7 +372,9 @@
     "band":"green",
     "description":"Males of this species guard new eggs, hardly feeding as they do. Their bite can crush the hard shells of mollusks.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":14,
@@ -375,7 +401,9 @@
     "band":"green",
     "description":"Due to limited geographical diversity and its popularity in the aquarium trade, this fish has become endangered.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":15,
@@ -402,7 +430,9 @@
     "band":"purple",
     "description":"Virtually all barramundi are born male, then turn female when they are three to four years old.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":16,
@@ -429,7 +459,9 @@
     "band":null,
     "description":"Bearded seadevils attract prey with their bioluminescent lure and elaborate bioluminescent chin barbel.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":17,
@@ -456,7 +488,9 @@
     "band":"purple",
     "description":"This fish dives deep during the day and returns to surface waters by nightfall, a 20\u00baC difference in temperature.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":18,
@@ -483,7 +517,9 @@
     "band":null,
     "description":"The genus was first discovered in 1911 off the coast of the Baja California peninsula, where its Latin name comes from.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":19,
@@ -510,7 +546,9 @@
     "band":null,
     "description":"Binocular fish have highly developed tubular eyes that face forward in their transparent heads.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":20,
@@ -537,7 +575,9 @@
     "band":null,
     "description":"Found in most temperate oceans, this species is believed to have a lifespan of over 100 years.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":21,
@@ -564,7 +604,9 @@
     "band":null,
     "description":"Hagfish produce copious amounts of expanding slime that can fill even the largest predator\u2019s mouth and gills.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":22,
@@ -591,7 +633,9 @@
     "band":null,
     "description":"It can swallow prey up to ten times its size, coiling the other fish inside its distended stomach.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":23,
@@ -618,7 +662,9 @@
     "band":null,
     "description":"Named the world\u2019s ugliest animal in 2013, the \u201cblobfish\u201d soared to fame through memes, songs, toys, and cartoons.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":24,
@@ -645,7 +691,9 @@
     "band":null,
     "description":"When in danger, it raises a pair of venomous spines on either side of its tail, then whips its body back and forth.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":25,
@@ -672,7 +720,9 @@
     "band":null,
     "description":"The horn-like appendage between its eyes starts growing when the fish reaches about 13 cm in length.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":26,
@@ -699,7 +749,9 @@
     "band":"blue",
     "description":"These fish set up cleaning stations to remove and eat unwanted ectoparasites on \u201cclient\u201d fish.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":27,
@@ -726,7 +778,9 @@
     "band":null,
     "description":"One of the world\u2019s largest sharks, it appears similar to fossilized remains dating back roughly 200 million years",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":28,
@@ -753,7 +807,9 @@
     "band":null,
     "description":"This solitary fish often darts down vertically to hunt, using suction to draw prey into its elongated, tubular snout.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":29,
@@ -780,7 +836,9 @@
     "band":null,
     "description":"Found on shallow, soft bottoms, this fish gets its common name from its guitar-like shape.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":30,
@@ -807,7 +865,9 @@
     "band":null,
     "description":"Living within an anemone in a symbiotic relationship, the two creatures defend each other from predators.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":31,
@@ -834,7 +894,9 @@
     "band":null,
     "description":"They have opposing sockets on either side of their brain to accommodate their fangs when their mouth is closed.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":32,
@@ -861,7 +923,9 @@
     "band":null,
     "description":"It is called a cookiecutter shark because it takes a perfectly round, cookie-sized plug of flesh from its prey.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":33,
@@ -888,7 +952,9 @@
     "band":null,
     "description":"Its common name comes from the shape of its head, which resembles a cow nose when seen from above.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":34,
@@ -915,7 +981,9 @@
     "band":"blue",
     "description":"A relatively short snout gives it binocular vision. When it sees danger, it retreats rapidly into rocks or a reef.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":35,
@@ -942,7 +1010,9 @@
     "band":null,
     "description":"Its eyes have iris lappets, pale projections that resemble eyelashes and provide camouflage for the black pupils.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":36,
@@ -969,7 +1039,9 @@
     "band":null,
     "description":"It rests on the seafloor, head slightly elevated, ready to strike any prey that comes close\u2014even its own kind.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":37,
@@ -996,7 +1068,9 @@
     "band":null,
     "description":"Common near beaches, it\u2019s not aggressive, but its long, venomous tail spine can still be dangerous to people.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":38,
@@ -1023,7 +1097,9 @@
     "band":null,
     "description":"It has a long whip-like lure attached to the tip of its snout, and approximately five rows of needle-like teeth.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":39,
@@ -1050,7 +1126,9 @@
     "band":"purple",
     "description":"It is a snapper, not an emperor fish. Juveniles will often shelter among sea urchin spines for protection.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":40,
@@ -1077,7 +1155,9 @@
     "band":null,
     "description":"The flesh of this fish is very oily, which makes it delicious to humans but dangerous to consume in large quantities.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":41,
@@ -1104,7 +1184,9 @@
     "band":null,
     "description":"It is euryhaline, meaning it can live in water with low salinity, such as lagoons, estuaries, and brackish lakes.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":42,
@@ -1131,7 +1213,9 @@
     "band":null,
     "description":"The flounder can be found in the sea, in estuaries, and even sometimes in freshwater rivers.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":43,
@@ -1158,7 +1242,9 @@
     "band":"blue",
     "description":"Once abundant and found in many coastal habitats around Europe, it is now a critically endangered species.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":44,
@@ -1185,7 +1271,9 @@
     "band":null,
     "description":"First collected by the HMS Challenger in 1878, the so-called \u201cfaceless fish\u201d was not rediscovered until 2017.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":45,
@@ -1212,7 +1300,9 @@
     "band":null,
     "description":"Even though it has long, narrow, catlike eyes, it is not a catshark. It\u2019s much larger and has hundreds of tiny teeth.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":46,
@@ -1239,7 +1329,9 @@
     "band":"blue",
     "description":"It mimics the cleaner wrasse and then takes a bite out of the unexpecting fish waiting for a cleaning.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":47,
@@ -1266,7 +1358,9 @@
     "band":null,
     "description":"The tiny males, once believed to be members of a different family, look quite different than the females and do not feed as adults.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":48,
@@ -1293,7 +1387,9 @@
     "band":null,
     "description":"The modified ray on its head makes a thick fishing rod, tipped with a luminous bulb, used to lure prey.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":49,
@@ -1320,7 +1416,9 @@
     "band":null,
     "description":"Devil rays get their common name from the twin horns on their head that are actually fins used to help them feed.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":50,
@@ -1347,7 +1445,9 @@
     "band":null,
     "description":"Through the use of bioluminescence, this fish can both make itself appear invisible and find other fish more easily.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":51,
@@ -1374,7 +1474,9 @@
     "band":null,
     "description":"Named for its hawklike hunting technique, it perches on the high point of a coral reef and dives down upon prey.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":52,
@@ -1401,7 +1503,9 @@
     "band":null,
     "description":"The largest ray in the world, it has the biggest brain of any fish by volume\u2014ten times larger than a whale shark\u2019s.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":53,
@@ -1428,7 +1532,9 @@
     "band":null,
     "description":"Rarely seen, the oarfish is the world\u2019s longest bony fish. It\u2019s believed to be the cause of sea serpent sightings.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":54,
@@ -1455,7 +1561,9 @@
     "band":null,
     "description":"The giant trevally is known to prey upon fledgling seabirds that fall into the water while learning to fly.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":55,
@@ -1482,7 +1590,9 @@
     "band":"blue",
     "description":"Its first, tall dorsal spine remains erect until the smaller second spine is deflexed, triggering the first.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":56,
@@ -1509,7 +1619,9 @@
     "band":"green",
     "description":"This colorful fish is known as the clown of the sea. It burrows into the sediment at the bottom of the ocean.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":57,
@@ -1536,7 +1648,9 @@
     "band":null,
     "description":"Known by scientists as simply the \u201cwhite shark,\u201d this famous predator is, itself, occasionally preyed upon by orca whales.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":58,
@@ -1563,7 +1677,9 @@
     "band":null,
     "description":"This shark currently holds the record as the longest-lived vertebrate, with an estimated lifespan of over 250 years.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":59,
@@ -1590,7 +1706,9 @@
     "band":null,
     "description":"Its eyes are flat, cornea-like, light-sensitive organs without lenses that cover most of the upper surface of the head.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":60,
@@ -1617,7 +1735,9 @@
     "band":null,
     "description":"It lives on gravelly, sandy, and pebbly seafloors, where it feeds on small fish, worms, mollusks, and eggs.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":61,
@@ -1644,7 +1764,9 @@
     "band":null,
     "description":"Its common name comes from its long pig-like snout and how it roots around the seafloor searching for food.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":62,
@@ -1671,7 +1793,9 @@
     "band":null,
     "description":"This fish can be found in deep waters during the day and in shallower areas at night, where it searches for food.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":63,
@@ -1698,7 +1822,9 @@
     "band":null,
     "description":"The humpback anglerfish is more commonly found at shallower depths than other species in its genus.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":64,
@@ -1725,7 +1851,9 @@
     "band":null,
     "description":"It excavates by ejecting water to displace sand. Then it noses around for food.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":65,
@@ -1752,7 +1880,9 @@
     "band":null,
     "description":"The world\u2019s fastest swimming fish, its intricate dorsal fin, shaped like a sail, helps it to reach up to 110 km per hour.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":66,
@@ -1779,7 +1909,9 @@
     "band":"purple",
     "description":"Large schools tend to swim close to the surface during the full moon, their silver scales shimmering in the light.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":67,
@@ -1806,7 +1938,9 @@
     "band":null,
     "description":"Endangered throughout its range from overfishing, this sturgeon spends much of its life in estuaries and rivers.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":68,
@@ -1833,7 +1967,9 @@
     "band":null,
     "description":"Adults live in open waters but remain close to the shoreline. Their young may enter bays and harbors.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":69,
@@ -1860,7 +1996,9 @@
     "band":null,
     "description":"The largetooth flounder is a species of left- eyed flatfish with both eyes of the adult on the left side of its body.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":70,
@@ -1887,7 +2025,9 @@
     "band":null,
     "description":"Lobes of skin growing all over it provide camouflage, giving it the appearance of seaweed, even as it swims.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":71,
@@ -1914,7 +2054,9 @@
     "band":null,
     "description":"Its tail contains an organ that intermittently generates a weak electric field that may be used for communication.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":72,
@@ -1941,7 +2083,9 @@
     "band":null,
     "description":"This fish can attach itself to any large host, even scuba divers, using the oval-shaped sucking disc on its head.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":73,
@@ -1968,7 +2112,9 @@
     "band":null,
     "description":"Voracious eaters, many new species of fish and mollusks have been discovered in the contents of their stomachs.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":74,
@@ -1995,7 +2141,9 @@
     "band":null,
     "description":"It uses its beak and the plates on the roof of its mouth to crush prey that would otherwise be indigestible.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":75,
@@ -2022,7 +2170,9 @@
     "band":null,
     "description":"Its common name means \u201cstrong-strong\u201d in Hawaiian. Flyingfishes make up nearly 25% of the diet of adults.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":76,
@@ -2049,7 +2199,9 @@
     "band":null,
     "description":"Critically endangered due to habitat loss, the Maltese ray faces a high risk of extinction in the wild.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":77,
@@ -2076,7 +2228,9 @@
     "band":null,
     "description":"It has been observed at a depth of 8,178 m, making it one of the deepest dwelling fishes on the planet.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":78,
@@ -2103,7 +2257,9 @@
     "band":"purple",
     "description":"Though normally a peaceful species, males aggressively guard the eggs while they develop.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":79,
@@ -2130,7 +2286,9 @@
     "band":"green",
     "description":"It starts life as female, then changes to male in adulthood, turning from bright red and yellow to gray and blue.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":80,
@@ -2157,7 +2315,9 @@
     "band":null,
     "description":"This fish has often been seen suspending itself vertically in the water, with its mouth pointing up towards the surface.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":81,
@@ -2184,7 +2344,9 @@
     "band":null,
     "description":"The largest known bony fish, it basks on the surface to thermally recharge after feeding in deeper, colder waters.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":82,
@@ -2211,7 +2373,9 @@
     "band":null,
     "description":"Its Latin name means \u201crabbit head,\u201d and, like many puffers, it contains neurotoxins that may be fatal to humans if eaten.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":83,
@@ -2238,7 +2402,9 @@
     "band":null,
     "description":"Forming schools of up to 10 million fish, it is, at times, the most abundant species in the California Current.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":84,
@@ -2265,7 +2431,9 @@
     "band":null,
     "description":"Most skates only have dermal denticles on their dorsal side, but this one has tiny spines on its belly as well.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":85,
@@ -2292,7 +2460,9 @@
     "band":null,
     "description":"Dubbed \u201cghost sharks,\u201d chimaeras \u201cflap\u201d their large pectoral fins to propel themselves forward (unlike sharks).",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":86,
@@ -2319,7 +2489,9 @@
     "band":null,
     "description":"It inhabits reef flats and rocky intertidal shorelines, and it will sometimes leave the water in pursuit of prey.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":87,
@@ -2346,7 +2518,9 @@
     "band":null,
     "description":"This species does not have a common name of its own. It\u2019s a snailfish\u2014scaleless with a thin, loose, gelatinous skin.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":88,
@@ -2373,7 +2547,9 @@
     "band":null,
     "description":"Antifreeze proteins prevent its blood and tissues from freezing in subzero temperatures.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":89,
@@ -2400,7 +2576,9 @@
     "band":null,
     "description":"The mouth of the pelican eel can open wide enough to swallow prey much larger than the eel itself.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":90,
@@ -2427,7 +2605,9 @@
     "band":"blue",
     "description":"The juveniles are solitary and sometimes clean parasites off other, larger fish. Adults live in pairs and feed on zooplankton.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":91,
@@ -2454,7 +2634,9 @@
     "band":null,
     "description":"This carnivorous fish tends to follow sharks and ships to feed on parasites and leftover scraps of food.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":92,
@@ -2481,7 +2663,9 @@
     "band":"green",
     "description":"Plate fish are experts at camouflage and can quickly change colors to match their surroundings.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":93,
@@ -2508,7 +2692,9 @@
     "band":null,
     "description":"The pudgy cusk-eel is a common fish of deep oceans. It lives along the ocean floor as deep as 4,300 m.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":94,
@@ -2535,7 +2721,9 @@
     "band":"green",
     "description":"It is nearly indistinguishable from the coral where it is found because of its tiny size and specialized camouflage.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":95,
@@ -2562,7 +2750,9 @@
     "band":null,
     "description":"Though it is a staple in the aquarium fish trade and a popular attraction for divers, this fish is quite venomous.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":96,
@@ -2589,7 +2779,9 @@
     "band":null,
     "description":"A lurking fish that uses camouflage to surprise its food, the spines of its dorsal fin house potent venom glands.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":97,
@@ -2616,7 +2808,9 @@
     "band":"blue",
     "description":"To expose its prey, it will overturn rocks. If threatened, it will dive into the sand and wriggle its way to safety.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":98,
@@ -2643,7 +2837,9 @@
     "band":"blue",
     "description":"When they leave the water, they can fly up to 400 meters at speeds of up to 70 km per hour.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":99,
@@ -2670,7 +2866,9 @@
     "band":"blue",
     "description":"Sargassum fish spend most of their life drifting with the floating seaweed mats where they live and hunt.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":100,
@@ -2697,7 +2895,9 @@
     "band":"blue",
     "description":"It has a fleshy bioluminescent barbel at its chin, used to lure prey within reach of its heavily toothed mouth.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":101,
@@ -2724,7 +2924,9 @@
     "band":null,
     "description":"The color of its body changes to match its surroundings. It can fully swallow prey as large as itself.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":102,
@@ -2751,7 +2953,9 @@
     "band":null,
     "description":"A type of dogfish found along the continental shelves, it gives birth to live young after a two-year gestation period.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":103,
@@ -2778,7 +2982,9 @@
     "band":null,
     "description":"Rows of violet light organs run along its belly, and each eye has additional light organs in front and behind it.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":104,
@@ -2805,7 +3011,9 @@
     "band":null,
     "description":"Skipjack makes up about 70% of all canned or pouched tuna. It is the most caught tuna in the world.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":105,
@@ -2832,7 +3040,9 @@
     "band":null,
     "description":"Its jaw can be unhinged, allowing it to open its mouth up to 90 degrees to catch prey as large as 63% of its own body size.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":106,
@@ -2859,7 +3069,9 @@
     "band":"purple",
     "description":"The smooth oreo dory inhabits continental slopes of all southern continents at depths up to 1,500 m.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":107,
@@ -2886,7 +3098,9 @@
     "band":null,
     "description":"It has rows of photophores on its flanks and luminescent patches above its eyes, nostrils, and pectoral fin.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":108,
@@ -2913,7 +3127,9 @@
     "band":null,
     "description":"The snipe eel\u2019s most unusual feature is its long, slender jaws that curve at the end like the bill of a snipe (bird).",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":109,
@@ -2940,7 +3156,9 @@
     "band":null,
     "description":"It can easily swim sideways or upside down. One of the few fish that mates for life, it often swims in mated pairs.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":110,
@@ -2967,7 +3185,9 @@
     "band":null,
     "description":"The tiny, parasitic male attaches itself to the larger female, its tissues and blood vessels fusing with its host.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":111,
@@ -2994,7 +3214,9 @@
     "band":null,
     "description":"There are several known species of spookfish, an elongated type of barreleye. This species is known from only a few specimens.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":112,
@@ -3021,7 +3243,9 @@
     "band":"green",
     "description":"With teeth hard as metal, parrotfish eat coral and excrete sand. They also sleep in a protective cocoon of mucus.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":113,
@@ -3048,7 +3272,9 @@
     "band":null,
     "description":"The world\u2019s most venomous fish, if you mistake it for a harmless rock, it will pop up its dorsal spines and sting.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":114,
@@ -3075,7 +3301,9 @@
     "band":null,
     "description":"Its jaw is much longer than its skull, nearly 30% of its body length, and its mouth has no floor membrane.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":115,
@@ -3102,7 +3330,9 @@
     "band":null,
     "description":"Compared to other marlin species, the bill of a striped marlin is a bit more slender and blunt.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":116,
@@ -3129,7 +3359,9 @@
     "band":null,
     "description":"Among the fastest of fish, the swordfish uses its bill to slash at its prey to make for an easier catch.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":117,
@@ -3156,7 +3388,9 @@
     "band":null,
     "description":"Perching on the ocean floor on three long, modified fin rays, it faces into the current to intercept prey drifting by.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":118,
@@ -3183,7 +3417,9 @@
     "band":"blue",
     "description":"The exceptionally large pectoral fins enable this fish to glide for long distances above the surface of the water.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":119,
@@ -3210,7 +3446,9 @@
     "band":null,
     "description":"The largest fish in the world, it may live 130 years. It has over 300 teeth but feeds on tiny fish, shrimp, and plankton.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":120,
@@ -3237,7 +3475,9 @@
     "band":"blue",
     "description":"It usually attaches itself to a large ray, but sometimes to a shark or a marlin. It often enters the gill chamber or mouth of its host.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":121,
@@ -3264,7 +3504,9 @@
     "band":null,
     "description":"Also known as the stars-and-stripes puffer, its skin and internal organs are poisonous to humans.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":122,
@@ -3291,7 +3533,9 @@
     "band":null,
     "description":"This venomous fish has electric organs located in a pouch behind its eyes and can discharge up to 50 volts.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":123,
@@ -3318,7 +3562,9 @@
     "band":null,
     "description":"This fish has its own natural fishing rod, complete with fishing line, fishhooks, and bioluminescent bait.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":124,
@@ -3345,7 +3591,9 @@
     "band":null,
     "description":"When it\u2019s threatened, the yellow boxfish releases toxins that protect it from predators.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":125,
@@ -3372,7 +3620,9 @@
     "band":null,
     "description":"Its Latin name is derived from the words \u201cgolden swift tail\u201d because its bright yellow tail is forked like that of a swift.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":126,
@@ -3399,7 +3649,9 @@
     "band":"green",
     "description":"Its head is transparent with tubular eyes peering up from inside. The twin eyeholes in front are actually nostrils.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":127,
@@ -3426,7 +3678,9 @@
     "band":null,
     "description":"Using glowing blue-green lights embedded all over its body, it can see and signal in the dark ocean depths.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":128,
@@ -3453,7 +3707,9 @@
     "band":null,
     "description":"While feeding, it can be found in waters as shallow as 10 cm. Then it retreats to waters as deep as 100 meters.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":129,
@@ -3480,7 +3736,9 @@
     "band":null,
     "description":"These bioluminescent fish are found in the depths during the day and rise to the surface at night to feed.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":130,
@@ -3507,7 +3765,9 @@
     "band":null,
     "description":"A peaceful, social fish, the longfin batfish forms schools with fish from other species.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":131,
@@ -3534,7 +3794,9 @@
     "band":null,
     "description":"Its common name comes from its vivid coloration, evoking the robes of the imperial Chinese civil service.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":132,
@@ -3561,7 +3823,9 @@
     "band":null,
     "description":"Orange roughy are estimated to live for over 150 years and don\u2019t reproduce until they are 20 to 40 years old.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":133,
@@ -3588,7 +3852,9 @@
     "band":"purple",
     "description":"It gets its common name from the sound it makes when it grinds its teeth and how it makes pig-like grunts.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":134,
@@ -3615,7 +3881,9 @@
     "band":null,
     "description":"\u201cSaddleback\u201d refers to its white-bordered black spot. This fish inhabits coral reefs, rocky shores, and lagoons.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":135,
@@ -3642,7 +3910,9 @@
     "band":"blue",
     "description":"Its body is divided into roughly geometric areas, each with a different design and color pattern.",
     "expansion":"base",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":136,
@@ -3669,7 +3939,9 @@
     "band":null,
     "description":"Besides clusters of photophores on its body, it has two pockets near its gills that secrete a luminous fluid.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":137,
@@ -3696,7 +3968,9 @@
     "band":null,
     "description":"It has a wide pink snout, massive nostrils, and pronounced dermal denticles, giving it a furry, pig-like appearance.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":138,
@@ -3723,7 +3997,9 @@
     "band":"blue",
     "description":"The armored searobin's body is completely covered in a heavy plating composed of four rows of bony spiny scales.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":139,
@@ -3750,7 +4026,9 @@
     "band":"green",
     "description":"The Atlantic thornyhead has a spined ridge between its eyes as well as spines along its back.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":140,
@@ -3777,7 +4055,9 @@
     "band":"blue",
     "description":"A filter feeder and the second-largest known living fish, the basking shark can be found in all temperate oceans.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":141,
@@ -3804,7 +4084,9 @@
     "band":null,
     "description":"The blackmouth angler hides in the mud or sand and uses its fleshy lure to ambush prey.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":142,
@@ -3831,7 +4113,9 @@
     "band":null,
     "description":"A fast, active swimmer, it sometimes makes spinning leaps out of the water when hunting schooling fishes.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":143,
@@ -3858,7 +4142,9 @@
     "band":null,
     "description":"Female blue sharks birth from 4 to over 100 pups per litter, each 35 to 50 cm in length, in nursery areas found offshore.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":144,
@@ -3885,7 +4171,9 @@
     "band":"purple",
     "description":"The bluering angelfish's Latin name means \u201cringed,\u201d which refers to the small ring on its body above the gill cover.",
     "expansion":"sr",
-    "coralCost":"purple:1"
+    "coralCost":"purple:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":145,
@@ -3912,7 +4200,9 @@
     "band":null,
     "description":"The only shark species known to be omnivorous, its diet includes crustaceans, mollusks, small fish, and seagrass.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":146,
@@ -3939,7 +4229,9 @@
     "band":null,
     "description":"Alongside the sharpnose sevengill (Heptranchias perlo), it's listed in the Guinness World Records as the fish with the most gill slits.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":147,
@@ -3966,7 +4258,9 @@
     "band":null,
     "description":"It has a varied diet, feeding on fishes, shrimps, crabs, and crustaceans, as well as plant and algae material.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":148,
@@ -3993,7 +4287,9 @@
     "band":"green",
     "description":"Older daggertooth appear to turn black, lose their teeth, and migrate to deeper waters, possibly to reproduce.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":149,
@@ -4020,7 +4316,9 @@
     "band":null,
     "description":"It migrates hundreds to thousands of km to temperate waters in the summer and toward the equator in the winter.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":150,
@@ -4047,7 +4345,9 @@
     "band":null,
     "description":"One of the smallest known sharks, the dwarf lanternshark's bioluminescent belly helps it blend in with sunlight from above.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":151,
@@ -4074,7 +4374,9 @@
     "band":null,
     "description":"It can swim, but it mostly \u201cwalks\u201d along coral reefs on its fins. It can even travel short distances over land.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":152,
@@ -4101,7 +4403,9 @@
     "band":null,
     "description":"This catshark's common name comes from the toothlike projections on its skin.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":153,
@@ -4128,7 +4432,9 @@
     "band":null,
     "description":"It usually hovers above its burrow, quick to dart inside. It flicks its long dorsal fin back and forth, perhaps as a signal.",
     "expansion":"sr",
-    "coralCost":"any:1"
+    "coralCost":"any:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":154,
@@ -4155,7 +4461,9 @@
     "band":"green",
     "description":"The male fish are slightly larger than the females, and the blue streaks along the fins are more apparent.",
     "expansion":"sr",
-    "coralCost":"green:1"
+    "coralCost":"green:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":155,
@@ -4182,7 +4490,9 @@
     "band":"green",
     "description":"During nighttime or when stressed, the foxface rabbitfish changes to a duller, mottled pattern that's harder to see.",
     "expansion":"sr",
-    "coralCost":"green:2"
+    "coralCost":"green:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":156,
@@ -4209,7 +4519,9 @@
     "band":null,
     "description":"It moves like an eel, capturing prey whole with flexible jaws that are lined with bunches of recurved trident-like teeth.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":157,
@@ -4236,7 +4548,9 @@
     "band":"blue",
     "description":"It can increase its size up to 30% by inflating its body with water and holding its breath up to four minutes.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":158,
@@ -4263,7 +4577,9 @@
     "band":"purple",
     "description":"Instead of a lure, this translucent anglerfish uses a small bioluminescent skin flap to attract prey.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":159,
@@ -4290,7 +4606,9 @@
     "band":null,
     "description":"Sheltering by day in crevices up to 50 meters deep, this nocturnal ambush predator hunts primarily by smell.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":160,
@@ -4317,7 +4635,9 @@
     "band":null,
     "description":"A sluggish swimmer, it can dramatically extend its specialized protrusible jaws to quickly capture nearby prey.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":161,
@@ -4344,7 +4664,9 @@
     "band":null,
     "description":"Its long, prominent teeth fit into pockets on the opposing jaw, allowing it to close its mouth, locking onto its prey.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":162,
@@ -4371,7 +4693,9 @@
     "band":null,
     "description":"Its unmistakably shaped head provides stereoscopic vision and improves electromagnetic signal detection.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":163,
@@ -4398,7 +4722,9 @@
     "band":null,
     "description":"Fast, agile, and social, they form schools near coral reef drop-offs, but these groups disperse at night.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":164,
@@ -4425,7 +4751,9 @@
     "band":null,
     "description":"A slender dogfish with two spined dorsal fins and large, green eyes, it typically hunts along the ocean's bottom.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":165,
@@ -4452,7 +4780,9 @@
     "band":"green",
     "description":"At night its skin becomes paler and more uniform in response to the darkness, helping it to pass unnoticed.",
     "expansion":"sr",
-    "coralCost":"green:2"
+    "coralCost":"green:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":166,
@@ -4479,7 +4809,9 @@
     "band":"blue",
     "description":"Named in honor of Danish zoologist, Adolf Severin Jensen, this skate has been found at depths over 2,500 meters.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":167,
@@ -4506,7 +4838,9 @@
     "band":null,
     "description":"The largest known shark that exhibits bioluminescence, it hunts mostly deep-sea fishes, including other sharks and rays.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":168,
@@ -4533,7 +4867,9 @@
     "band":null,
     "description":"This sociable shark's brain has the relative mass of a bird's. Its pups may remain for years in the same nursery grounds.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":169,
@@ -4560,7 +4896,9 @@
     "band":null,
     "description":"Common in shallow, intertidal waters and kelp forests, the leopard shark often forages in large nomadic schools.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":170,
@@ -4587,7 +4925,9 @@
     "band":null,
     "description":"Its body is soft, almost gelatinous. Its head contains unusually large gills, allowing it to survive in low-oxygen habitats.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":171,
@@ -4614,7 +4954,9 @@
     "band":"green",
     "description":"It's often seen perched, camouflaged, on a red gorgonian sea fan, waiting to make a short, fast rush at its prey.",
     "expansion":"sr",
-    "coralCost":"green:2"
+    "coralCost":"green:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":172,
@@ -4641,7 +4983,9 @@
     "band":null,
     "description":"Found in tropical estuaries and around coastal coral and rocky reefs, it preys on fish, crustaceans, and occasionally cephalopods.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":173,
@@ -4668,7 +5012,9 @@
     "band":null,
     "description":"Only around 200 specimens have been observed or caught. It swims with its mouth wide open, filtering water for plankton and jellyfish.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":174,
@@ -4695,7 +5041,9 @@
     "band":null,
     "description":"It can mimic the coloration of the bluestripe snapper (Lutjanus kasmira) with which it is often found in schools.",
     "expansion":"sr",
-    "coralCost":"any:1"
+    "coralCost":"any:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":175,
@@ -4722,7 +5070,9 @@
     "band":"green",
     "description":"Its genus name, Zanclus, comes from the Greek word for \u201csickle\u201d and refers to the long sickle-shaped dorsal fin.",
     "expansion":"sr",
-    "coralCost":"green:2"
+    "coralCost":"green:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":176,
@@ -4749,7 +5099,9 @@
     "band":null,
     "description":"A young cousin of the researcher who identified it suggested its common name, pointing out that \u201cninjas are awesome.\u201d",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":177,
@@ -4776,7 +5128,9 @@
     "band":null,
     "description":"Found in coral reefs and shallow waters, this bottom-feeder can generate incredible suction with its mouth.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":178,
@@ -4803,7 +5157,9 @@
     "band":"blue",
     "description":"It is characterized by its large eyes (compared to its body size), which allow it to see in the dim light of the deep ocean.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":179,
@@ -4830,7 +5186,9 @@
     "band":null,
     "description":"Its acute vision is optimized to detect small prey, but it has been known to take bites out of live seals and even whales.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":180,
@@ -4857,7 +5215,9 @@
     "band":"purple",
     "description":"This deep-sea fish has a bioluminescent lure to attract prey, and it has spikes all over its body to help ward off predators.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":181,
@@ -4884,7 +5244,9 @@
     "band":null,
     "description":"It \u201cwalks\u201d along the sandy bottom of a reef or the ocean floor. Its bright red mouth has the appearance of wearing lipstick.",
     "expansion":"sr",
-    "coralCost":"any:1"
+    "coralCost":"any:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":182,
@@ -4911,7 +5273,9 @@
     "band":null,
     "description":"Called humuhumunukunukuapua'a in Hawaiian (or just humuhumu for short), it is the state fish of Hawaii.",
     "expansion":"sr",
-    "coralCost":"any:1"
+    "coralCost":"any:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":183,
@@ -4938,7 +5302,9 @@
     "band":"green",
     "description":"It has photophores along its body and a bioluminescent lure. The larval form has eyes on long, periscopic stalks.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":184,
@@ -4965,7 +5331,9 @@
     "band":"green",
     "description":"As its common name suggests, this fish has fleshy lips. The inside of its mouth is bright red, and its chin is white.",
     "expansion":"sr",
-    "coralCost":"green:2"
+    "coralCost":"green:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":185,
@@ -4992,7 +5360,9 @@
     "band":"green",
     "description":"When seen in the dark, it appears deep purple with gleaming pink around its head and throughout its fins.",
     "expansion":"sr",
-    "coralCost":"green:1"
+    "coralCost":"green:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":186,
@@ -5019,7 +5389,9 @@
     "band":"green",
     "description":"It has an oxygen-filled swim bladder, rare for deep-sea fish, for bouyancy at the extreme depths it inhabits.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":187,
@@ -5046,7 +5418,9 @@
     "band":null,
     "description":"It is known to occasionally engage in cooperative hunting, teaming up with the giant moray (Gymnothorax javanicus).",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":188,
@@ -5073,7 +5447,9 @@
     "band":"purple",
     "description":"The sablefish spawns multiple times in a season, and it has a maximum recorded age of 94 years.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":189,
@@ -5100,7 +5476,9 @@
     "band":null,
     "description":"Not a close relative of the tiger shark, it is the only shark known to store air in its body to maintain neutral buoyancy.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":190,
@@ -5127,7 +5505,9 @@
     "band":"blue",
     "description":"Males \u201cwrestle\u201d to establish territorial dominance, pressing their distended mouths against each other.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":191,
@@ -5154,7 +5534,9 @@
     "band":null,
     "description":"One of only five species of sharks known to have warm blood, several degrees warmer than the surrounding water.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":192,
@@ -5181,7 +5563,9 @@
     "band":null,
     "description":"Most deepwater catsharks lay egg cases with long tendrils at the corners that help attach them to the seafloor.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":193,
@@ -5208,7 +5592,9 @@
     "band":null,
     "description":"It hunts using its two sensitive barbels and electric sense, incapacitating prey with a rostrum that is edged with teeth.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":194,
@@ -5235,7 +5621,9 @@
     "band":null,
     "description":"This fish can sting with dorsal and ventral fin spines, inflicting a venom that causes great pain and dizziness for humans.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":195,
@@ -5262,7 +5650,9 @@
     "band":null,
     "description":"They sometimes gather in distinct social groups, not randomly or according to the amount of food available.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":196,
@@ -5289,7 +5679,9 @@
     "band":"green",
     "description":"Like the seahorses they resemble, female pipefish deposit partial clutches into the male's brood pouch to gestate.",
     "expansion":"sr",
-    "coralCost":"green:1"
+    "coralCost":"green:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":197,
@@ -5316,7 +5708,9 @@
     "band":null,
     "description":"In addition to being able to inflate its body, it protects itself by ingesting toxic bacteria throughout its life.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":198,
@@ -5343,7 +5737,9 @@
     "band":"purple",
     "description":"Called \u201chairy\u201d for its soft spines, it has the fastest known fish bite (1\/6000th of a second), swallowing prey whole.",
     "expansion":"sr",
-    "coralCost":"purple:1"
+    "coralCost":"purple:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":199,
@@ -5370,7 +5766,9 @@
     "band":null,
     "description":"The first dorsal and each of the pectoral fins have a highly venomous spine. Wounds may even be fatal to humans.",
     "expansion":"sr",
-    "coralCost":"any:2"
+    "coralCost":"any:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":200,
@@ -5397,7 +5795,9 @@
     "band":null,
     "description":"As a defense mechanism, this catshark is able to expand its body to twice its regular size by swallowing water.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":201,
@@ -5424,7 +5824,9 @@
     "band":"green",
     "description":"Seahorses and pipefishes are very similar. There are also a few known species of pipehorses, which have attributes of both.",
     "expansion":"sr",
-    "coralCost":"green:2"
+    "coralCost":"green:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":202,
@@ -5451,7 +5853,9 @@
     "band":null,
     "description":"The largest species in its genus, this ambush predator has vibrant markings that camouflage it between rocky reefs.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":203,
@@ -5478,7 +5882,9 @@
     "band":null,
     "description":"The tiger shark is a solitary, nocturnal hunter. It has the widest range of prey among all sharks.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":204,
@@ -5505,7 +5911,9 @@
     "band":"purple",
     "description":"A mucous coating lets it shelter inside an anemone, and, in turn, the anemone defends its home from parasites and predators.",
     "expansion":"sr",
-    "coralCost":"purple:2"
+    "coralCost":"purple:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":205,
@@ -5532,7 +5940,9 @@
     "band":"blue",
     "description":"Its sucker-like pelvic fins allow the toothy goby to attach itself to soft corals (such as bubble coral) and sponges.",
     "expansion":"sr",
-    "coralCost":"blue:2"
+    "coralCost":"blue:2",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":206,
@@ -5559,7 +5969,9 @@
     "band":null,
     "description":"An ambush predator, its vibrant markings camouflage it between rocky reefs where it waits, scanning for prey.",
     "expansion":"sr",
-    "coralCost":"any:1"
+    "coralCost":"any:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":207,
@@ -5586,7 +5998,9 @@
     "band":null,
     "description":"Its black underside is not bioluminescent and is sharply delineated from the rest of its body like a patch of velvet.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":208,
@@ -5613,7 +6027,9 @@
     "band":null,
     "description":"Unlike most gobies, which are burrowers, these roost in groups of up to 15 in the outer branches of staghorn corals.",
     "expansion":"sr",
-    "coralCost":"any:1"
+    "coralCost":"any:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":209,
@@ -5640,7 +6056,9 @@
     "band":null,
     "description":"\u201cYokozuna\u201d is the highest rank of sumo wrestler. This slickhead is a top predator in Japan's abyssal Suruga Bay.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":210,
@@ -5667,7 +6085,9 @@
     "band":"green",
     "description":"Seahorses are famously ovoviviparous. The male carries the fertilized eggs in a brood pouch situated under the tail.",
     "expansion":"sr",
-    "coralCost":"green:1"
+    "coralCost":"green:1",
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":211,
@@ -5694,7 +6114,9 @@
     "band":null,
     "description":"Its oldest known fossils date back 410 million years. Once thought extinct, \u201cthe living fossil\u201d was discovered in 1938.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":212,
@@ -5721,7 +6143,9 @@
     "band":"green",
     "description":"It has a luminescent duct on its ventral surface to help it camouflage through countershading.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":213,
@@ -5748,7 +6172,9 @@
     "band":"blue",
     "description":"It has small teeth located on the roof of the mouth to grip invertebrates before swallowing them.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":214,
@@ -5775,7 +6201,9 @@
     "band":"purple",
     "description":"Recent footage has shown that its fin rays and filaments appear to emit light, in addition to its bioluminescent lure.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
   },
   {
     "id":215,
@@ -5802,6 +6230,95 @@
     "band":null,
     "description":"It has a multi-branched bioluminescent barbel hanging from its lower jaw and a bioluminescent lure on its head.",
     "expansion":"sr",
-    "coralCost":null
+    "coralCost":null,
+    "diveSite":null,
+    "startingToken":null
+  },
+  {
+    "id":216,
+    "group":"forage",
+    "name":"Catalina Goby",
+    "latin":"Lythrypnus dalli",
+    "cardCost":null,
+    "eggCost":null,
+    "youngCost":null,
+    "consuming":null,
+    "schoolFishCost":null,
+    "sunlight":1.0,
+    "twilight":null,
+    "midnight":null,
+    "points":null,
+    "length":1,
+    "abilityType":null,
+    "ability":null,
+    "Bioluminescent":null,
+    "Camouflage":null,
+    "Electric":null,
+    "Predator":null,
+    "Venomous":null,
+    "band":null,
+    "description":"Typically found in areas strewn with rocks, these tiny brightly-colored fish are popular in nano aquariums.",
+    "expansion":"base",
+    "coralCost":null,
+    "diveSite":"right",
+    "startingToken":"egg"
+  },
+  {
+    "id":217,
+    "group":"forage",
+    "name":"Showy Bristlemouth",
+    "latin":"Cyclothone signata",
+    "cardCost":null,
+    "eggCost":null,
+    "youngCost":null,
+    "consuming":null,
+    "schoolFishCost":null,
+    "sunlight":null,
+    "twilight":1.0,
+    "midnight":null,
+    "points":null,
+    "length":3,
+    "abilityType":null,
+    "ability":null,
+    "Bioluminescent":null,
+    "Camouflage":null,
+    "Electric":null,
+    "Predator":null,
+    "Venomous":null,
+    "band":null,
+    "description":"The bristlemouth (cyclothone) is the most abundant vertebrate genus on the planet, providing food to many species of fish.",
+    "expansion":"base",
+    "coralCost":null,
+    "diveSite":"middle",
+    "startingToken":null
+  },
+  {
+    "id":218,
+    "group":"forage",
+    "name":"Glasshead Grenadier",
+    "latin":"Hymenocephalus italicus",
+    "cardCost":null,
+    "eggCost":null,
+    "youngCost":null,
+    "consuming":null,
+    "schoolFishCost":null,
+    "sunlight":null,
+    "twilight":null,
+    "midnight":1.0,
+    "points":null,
+    "length":9,
+    "abilityType":null,
+    "ability":null,
+    "Bioluminescent":null,
+    "Camouflage":null,
+    "Electric":null,
+    "Predator":null,
+    "Venomous":null,
+    "band":null,
+    "description":"Living at depths up to 1,400 meters, this tiny fish feeds on even tinier crustaceans.",
+    "expansion":"base",
+    "coralCost":null,
+    "diveSite":"left",
+    "startingToken":"egg"
   }
 ]

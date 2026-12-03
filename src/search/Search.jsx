@@ -27,18 +27,23 @@ import Electric from "../assets/icons/Electric.svg";
 import Predator from "../assets/icons/Predator.svg";
 import Venomous from "../assets/icons/Venomous.svg";
 
+// Extra search words for entries that are not cards, so that "forage" or
+// "mat" finds the fish printed on the ocean mat.
+const searchKeywords = (card) =>
+  card.group === "forage" ? "forage fish forager ocean mat" : "";
+
 const cardIndex = FlexSearch.Document({
   tokenize: "full",
   document: {
     id: "id",
-    index: ["name", "latin", "ability"],
+    index: ["name", "latin", "ability", "keywords"],
   },
 });
 
 import("../assets/cards.json").then((cards) => {
   cards.default
     .sort((a, b) => a.id - b.id)
-    .forEach((card) => cardIndex.add(card));
+    .forEach((card) => cardIndex.add({ ...card, keywords: searchKeywords(card) }));
 });
 
 const fields = [
@@ -95,6 +100,7 @@ function Search({ cardState, triggerSearch }) {
     group: {
       main: true,
       starter: true,
+      forage: true,
     },
     expansion: {
       base: true,
@@ -130,6 +136,9 @@ function Search({ cardState, triggerSearch }) {
       .reduce(
         (acc, card) => {
           fields.forEach((field) => {
+            // Forage fish are printed on the ocean mat, not cards, so they
+            // only count towards their own group, not the expansion totals.
+            if (field !== "group" && card.group === "forage") return;
             if (!acc[field][card[field]]) acc[field][card[field]] = 0;
             acc[field][card[field]]++;
           });
@@ -194,6 +203,22 @@ function Search({ cardState, triggerSearch }) {
                   >
                     {stats.group.starter || 0}
                     <img src={StarterIcon} alt="Starters" />
+                  </div>
+                </Tooltip>
+                <Tooltip title="Forage fish printed on the ocean mat">
+                  <div
+                    className={`search-count forage-count ${query.group.forage ? "" : "disabled"
+                      }`}
+                    onClick={(e) => {
+                      setQuery({
+                        ...query,
+                        group: { ...query.group, forage: !query.group.forage },
+                      });
+                      e.stopPropagation();
+                    }}
+                  >
+                    {stats.group.forage || 0}
+                    <span className="forage-label">mat</span>
                   </div>
                 </Tooltip>
               </div>
