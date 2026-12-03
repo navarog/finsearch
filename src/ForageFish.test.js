@@ -18,8 +18,8 @@ test("deck counts leave out the forage fish, which get their own count", () => {
   expect(screen.getByLabelText("Starter cards").textContent).toBe("15");
   expect(screen.getByLabelText("Forage fish printed on the ocean mat").textContent).toBe("3mat");
   fireEvent.click(screen.getByTestId("ExpandMoreIcon"));
-  expect(screen.getByText("Base (135)")).toBeTruthy();
-  expect(screen.getByText("S&R (80)")).toBeTruthy();
+  expect(screen.getByText("Base game (135)")).toBeTruthy();
+  expect(screen.getByText("Sharks & Reefs (80)")).toBeTruthy();
 });
 
 test("a forage fish shows the mat label instead of cost, points and silhouette", () => {
