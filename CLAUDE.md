@@ -105,4 +105,4 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 
 - `src/footer/Footer.jsx` renders `SiteNote` (the disclaimer and sister links above the cards, visible at once) and `Footer` (after the last card, only once the whole list is shown, so infinite scroll does not push it away)
 - `src/footer/sites.json` is the shared list of the four card searches; keep it identical in wyrmsearch, finsearch and expeditions (`test/footer.test.mjs` pins it)
-- `e2e/footer.spec.mjs` checks the footer in the browser once the Playwright set-up (`npm run test:e2e`) is in the repo
+- `e2e/footer.spec.mjs` checks the footer in the browser (`npm run build && npm run test:e2e`)
