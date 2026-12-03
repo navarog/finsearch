@@ -6,9 +6,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-const cards = JSON.parse(
-  readFileSync(new URL("../src/assets/cards.json", import.meta.url), "utf8")
-);
+const raw = readFileSync(new URL("../src/assets/cards.json", import.meta.url), "utf8");
+const cards = JSON.parse(raw);
 const forage = cards.filter((card) => card.group === "forage");
 const deck = cards.filter((card) => card.group !== "forage");
 
@@ -63,6 +62,10 @@ test("existing cards, ids and counts are unchanged", () => {
   const original = deck.map(({ diveSite, startingToken, ...rest }) => rest);
   const hash = createHash("sha256").update(JSON.stringify(original)).digest("hex");
   assert.equal(hash, "99c3161a05e334d872138023dbcd7c91c174fac61c5b7b334dc842fbedfc5609");
+});
+
+test("points stay whole numbers in the generated JSON", () => {
+  assert.doesNotMatch(raw, /"points":\s*-?\d+\.\d/);
 });
 
 test("ids are unique and forage fish sort after every card", () => {
