@@ -222,9 +222,9 @@ const KNOWN_ORPHANS = {
   // at the .webp files would be the fix.)
   "src/assets/backgrounds/GameEnd.webp": "Card.jsx uses GameEnd.png",
   "src/assets/backgrounds/IfActivated.webp": "Card.jsx uses IfActivated.png",
-  // No card and no filter button uses this icon; CLAUDE.md says it is kept
-  // for possible future use.
-  "src/assets/icons/TuckedCardSolo.svg": "kept for future use",
+  // No card and no filter button uses this icon (CLAUDE.md: "Not used in
+  // the data"). Delete the file, or this entry once something uses it.
+  "src/assets/icons/TuckedCardSolo.svg": "unused icon",
 };
 
 test("every image and font in src/assets is used", () => {
