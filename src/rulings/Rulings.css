@@ -1,0 +1,99 @@
+.card-slot {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* The scroll wrapper sets overflow: auto inline, which clips the marker on
+   the first row. The page scrolls the window, so the wrapper needs none. */
+.infinite-scroll-component {
+  overflow: visible !important;
+}
+
+.rulings-badge {
+  position: absolute;
+  top: -0.6em;
+  right: -0.4em;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.15em;
+  padding: 0.2em 0.5em;
+  border: 2px solid white;
+  border-radius: 1em;
+  background-color: #0b3d5c;
+  color: white;
+  font-family: "Panforte Pro", sans-serif;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.rulings-badge:hover,
+.rulings-badge:focus-visible {
+  background-color: #1f6a93;
+}
+
+.rulings-filter {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 2200px;
+  margin: 0 auto 14px;
+  padding: 0 min(30px, 2vw);
+}
+
+.rulings-filter label {
+  margin: 0;
+  padding: 0 12px 0 4px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+@media (min-width: 700px) {
+  .rulings-filter {
+    padding: 0 100px;
+  }
+}
+
+.rulings-title {
+  padding-right: 48px !important;
+}
+
+.rulings-close {
+  position: absolute !important;
+  right: 8px;
+  top: 8px;
+}
+
+.rulings-list {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.rulings-list li + li {
+  margin-top: 0.8em;
+}
+
+.rulings-list p {
+  margin: 0;
+}
+
+.rulings-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1em;
+  font-size: 0.9em;
+}
+
+.rulings-sources a {
+  color: #0b5f8a;
+}
+
+.rulings-disclaimer {
+  margin: 1.2em 0 0;
+  font-size: 0.85em;
+  color: #555;
+}

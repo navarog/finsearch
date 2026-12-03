@@ -75,6 +75,8 @@ The source code of this site is released under the [MIT licence](LICENSE).
 
 Finspan, its card text, card names, icons and artwork belong to Stonemaier Games and are not covered by the MIT licence. In this repository that means the card data (`src/assets/cards.json` and `scripts/cards.xlsx`), the images in `src/assets/`, and the icons and link-preview image in `public/`, which `scripts/make-icons.mjs` makes from those images and from a screenshot of the site. This is an unofficial fan project. Stonemaier Games publishes its fan-content rules on its [Wingspan Fan Creations page](https://stonemaiergames.com/games/wingspan/wingspan-fan-creations/). This is not an official Stonemaier product.
 
+The rulings shown on the cards (`src/assets/rulings.json`) are short summaries of Stonemaier Games' answers, written for this site, with links to the original comments. The copies of those pages in `scripts/rulings/stonemaier-comments.json` and `scripts/rulings/stonemaier-faq.json`, and the quotes from them in `scripts/rulings/rulings.json`, are © Stonemaier Games and the individual commenters and are not covered by the MIT licence. `scripts/rulings/README.md` says where they come from.
+
 The font files in `src/assets/fonts/` are third-party fonts under the SIL Open Font License 1.1, not the MIT licence: [Barlow Condensed](https://github.com/jpt/barlow) by Jeremy Tribby, [Caveat](https://github.com/googlefonts/caveat) by Impallari Type and [Rosario](https://github.com/Omnibus-Type/Rosario) by Omnibus-Type. `src/assets/fonts/README.md` lists each file with its licence text and how it was made.
 
 Credits:
