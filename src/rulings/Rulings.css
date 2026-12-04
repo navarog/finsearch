@@ -88,7 +88,11 @@
   font-size: 0.9em;
 }
 
+/* At least 24 px high, so a finger finds the right link when they wrap. */
 .rulings-sources a {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
   color: #0b5f8a;
 }
 
