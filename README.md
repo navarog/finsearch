@@ -128,6 +128,15 @@ UPDATE_TYPO_SNAPSHOT=1 npm run test:data  # re-record test/fixtures/typo-measure
 and read the diff of those two files: it shows what the data change did to
 the search. The test itself, the same in the three repos, does not change.
 
+`e2e/readable-text.spec.mjs` checks that the search panel's own text can be
+read: the field's label while the field is in use, and every label and button
+of the filter panel as it opens and with every group cleared. It reads the
+colours the browser computed for each text and for the ground under it and
+requires the contrast line of WCAG 2: 4.5:1, or 3:1 for large text. A button
+that cannot be pressed has no line there and is left out; the count chips
+beside the field and the faces of the cards are not looked at.
+`e2e/contrast.mjs`, the same file in the three React repos, does the reading.
+
 **Visual comparison** of two builds, for example `main` and your branch.
 It takes the same screenshots of both, then writes
 `visual-diff-report/index.html` with the images side by side and the share
