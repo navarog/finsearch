@@ -53,11 +53,12 @@ test("the parameters of the view are the ones the site writes, in that order", (
 });
 
 // Google's tag does not wait to be told the address for this: when it starts
-// it looks in the address bar for these names ("Site search" in the
-// property's Enhanced measurement, switched on for this site with Google's
-// own list) and sends the value it finds to Google Analytics as a search
-// term. A parameter of the view with one of these names would hand the view
-// to Google.
+// it looks in the address bar for these names and sends the value it finds
+// to Google Analytics as a search term. That is "Site search" in the
+// property's Enhanced measurement, with Google's own list of names. It was
+// on for this site until December 2026 and can be switched on again. A
+// parameter of the view with one of these names would hand the view to
+// Google.
 const READ_BY_GOOGLE_AS_A_SEARCH = ["q", "s", "search", "query", "keyword"];
 
 test("no parameter the site writes has a name that Google's tag reads from the address as a search", () => {

@@ -391,7 +391,8 @@ test.describe("Google Analytics and the view", () => {
 
   // In place of Google's tag, which a test must not load: a script that
   // reports every address it is given or shown, the ways Google's tag for
-  // this site was seen to learn of one (its code as served on 4 Dec 2026).
+  // this site was seen to learn of one (its code as served on the morning
+  // of 4 Dec 2026, with Enhanced measurement on in the Analytics property).
   // - It takes the address given with "config" for its hits, and reads the
   //   address bar when it was given none.
   // - When it starts it looks in the address bar, whatever it was given, for
