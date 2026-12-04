@@ -1,5 +1,6 @@
-// What the consent bar tells a visitor is collected. The same test is in
-// wyrmsearch and finsearch, like the sentence; expeditions has its own.
+// What the consent bar tells a visitor is collected. The sentence is the
+// same in all three React repos (test/consent.test.mjs pins the file), and
+// so is this test.
 //
 // The sentence has to hold for what Google's tag sends by itself, not for
 // what the site's code hands to it. It describes the tag with "Enhanced
@@ -8,15 +9,14 @@
 // switched on again, the sentence must be measured and written again.
 // On a local build, with every outside request stopped, that tag asked to
 // send:
-//   page_view        on each page load, with the address as it stands then
-//   user_engagement  when the page is left, with the time spent on it and
-//                    the address as it stands then, which holds a search
-//                    typed and the filters switched since the load
-// and nothing for scrolling, for a click on a link, or at the moment a
-// search is typed or a filter switched. Until that morning the modules were
-// on, and the tag also sent scroll, click (on a link to another host) and
-// view_search_results, and a page_view on every change of the address; the
-// sentence then named scrolling and clicks.
+//   page_view        on each page load
+//   user_engagement  when the page is left, with the time spent on it
+// each with the address this site gives the tag, which is the address
+// without the search and the filters (setPageAddress in
+// src/consent/consent.js), and nothing for scrolling, for a click on a link,
+// or for a search typed or a filter switched. Until that morning the modules
+// were on, and the tag also sent scroll and click (on a link to another
+// host); the sentence then named scrolling and clicks.
 //
 // An earlier sentence ended "Nothing else is collected". Do not bring that
 // back: with the modules off, too, every hit carries more than the sentence
@@ -40,8 +40,8 @@ const paragraphs = [...source.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1].r
 
 // The sentence that was read against the tag, whole.
 const CHECKED =
-  "If you accept, Google Analytics counts visits and page views, with each page's address (which can include your search) " +
-  "and the time you spend on it. After you decline, nothing you do is sent to Google Analytics. " +
+  "If you accept, Google Analytics counts visits and page views, with each page's address and the time you spend on it. " +
+  "After you decline, nothing you do is sent to Google Analytics. " +
   "The site works the same either way.";
 
 test("the consent bar has one sentence about what is collected", () => {
@@ -56,14 +56,13 @@ test("the consent bar does not promise that nothing else is collected", () => {
 test("the consent bar names what Google's tag sends after Accept", () => {
   const said = paragraphs[0];
   assert.match(said, /^If you accept, Google Analytics counts visits and page views\b/);
-  assert.match(said, /each page's address \(which can include your search\)/);
-  assert.match(said, /the time you spend on it\b/);
+  assert.match(said, /each page's address and the time you spend on it\b/);
 });
 
 test("the consent bar names nothing the tag was not seen to send", () => {
   // With Enhanced measurement off the tag sent nothing for scrolling or for
-  // a click.
-  assert.doesNotMatch(paragraphs[0], /scroll|click/i);
+  // a click, and on this site it is given the address without the search.
+  assert.doesNotMatch(paragraphs[0], /scroll|click|search/i);
 });
 
 test("the consent bar promises for Decline what holds after a later Decline too", () => {

@@ -1,16 +1,14 @@
 // Asks once whether Google Analytics may count the visit. It sits in the
 // page between the search panel and the cards, never over them, and the
 // footer's "Analytics choice" link brings it back. The question follows
-// wingsearch's banner. Same file in wyrmsearch and finsearch; expeditions
-// has a sentence of its own, because there the tag is given the address
-// without the search. See consent.js.
+// wingsearch's banner. Same file in all three repos; see consent.js.
 //
 // The sentence names what Google's tag was measured to send after Accept,
 // which is not what this site's code hands to it. Measured with the tag as
 // Google served it on 4 Dec 2026 at 09:34 UTC, with "Enhanced measurement"
 // switched off in the Analytics property: a page view on each page load and,
-// when the page is left, the time spent on it, each with the address as it
-// stands at that moment, which holds the search and the filters. If a module
+// when the page is left, the time spent on it, each with the address without
+// the search and the filters (see setPageAddress in consent.js). If a module
 // of Enhanced measurement is switched on again the tag sends more, and the
 // sentence has to be measured and written again. Do not promise "nothing
 // else" here; test/consent-words.test.mjs holds the sentence.
@@ -45,9 +43,9 @@ export default function ConsentBanner({ site, measurementId }) {
           <h2 id="consent-heading">May we count your visit?</h2>
           <p>
             If you accept, Google Analytics counts visits and page views,
-            with each page's address (which can include your search) and the
-            time you spend on it. After you decline, nothing you do is sent
-            to Google Analytics. The site works the same either way.
+            with each page's address and the time you spend on it. After you
+            decline, nothing you do is sent to Google Analytics. The site
+            works the same either way.
           </p>
         </div>
         {/* Two identical buttons on purpose: declining has to be exactly as
