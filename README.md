@@ -76,6 +76,13 @@ banner covers neither the search box nor the first row of cards.
 `src/consent/` and that spec are the same in the three React repos;
 `test/consent.test.mjs` pins them, like the footer's list of sites.
 
+`test/consent-words.test.mjs` holds the sentence in that banner to what
+Google's tag sends by itself. With "Enhanced measurement" on in the Analytics
+property, as it was on 4 Dec 2026, the tag reports more than visits and page
+views: changes of the address, a search it finds in the address, scrolling
+and clicks on links to other hosts. The test fails if the sentence promises
+that nothing else is collected.
+
 `test/typo-search.test.mjs` checks the name suggestions (`src/suggest/`):
 when a search finds nothing, the closest names are shown under a note that
 says they are a guess. It runs the site's own text search over the typo set
