@@ -7,6 +7,7 @@
 //
 // The chips sit in the header of the search panel, which opens the panel
 // when it is clicked, so every click here stops at its button.
+import { useState } from "react";
 import { Tooltip } from "@mui/material";
 import {
   afterClick,
@@ -22,13 +23,23 @@ import {
 } from "./kinds.mjs";
 import "./Kinds.css";
 
+// The chips that keep their tooltip shut: a chip that was just pressed, and
+// one the keyboard was just moved to, until the pointer and the keyboard
+// have left it. A press brings the line with "Show all" up right under the
+// chips, and where there is no room above a chip (a narrow window, a page
+// scrolled a little) its tooltip opens below it, over that line.
+const quiet = new WeakSet();
+
 // A button that goes away when it is used takes the keyboard's place on the
 // page with it. After a key press (a click without a pointer has detail 0)
 // the place moves to a chip, which says the new state.
 const focusChip = (event, kind) => {
   if (event.detail !== 0) return;
   const chips = [...document.querySelectorAll(".kind-chip")];
-  (chips.find((chip) => chip.dataset.kind === kind) || chips[0])?.focus();
+  const chip = chips.find((one) => one.dataset.kind === kind) || chips[0];
+  if (!chip) return;
+  quiet.add(chip);
+  chip.focus();
 };
 
 /**
@@ -38,19 +49,26 @@ const focusChip = (event, kind) => {
  * `onChange` gets the new selection.
  */
 export function KindChips({ kinds, selection, counts, onChange }) {
+  // The kind whose tooltip is open.
+  const [told, setTold] = useState(null);
   return (
     <div className="search-count-container">
       {kinds.map((kind) => {
         const count = counts[kind.key] || 0;
         const state = !selection[kind.key] ? "out" : isPicked(selection, kind.key) ? "picked" : "";
         return (
-          // Above the chip and not in the way of a click: the line with
-          // "Show all" comes up right under the chips.
+          // Above the chip where there is room, never in the way of a
+          // click, and shut by a press on its chip (see `quiet`).
           <Tooltip
             key={kind.key}
             title={clickSays(clickDoes(selection, kind.key), kind)}
             placement="top"
             disableInteractive
+            open={told === kind.key}
+            onOpen={(event) => {
+              if (!quiet.has(event.target.closest(".kind-chip"))) setTold(kind.key);
+            }}
+            onClose={() => setTold((now) => (now === kind.key ? null : now))}
           >
             <button
               type="button"
@@ -60,7 +78,15 @@ export function KindChips({ kinds, selection, counts, onChange }) {
               aria-label={chipName(kind, count, selection)}
               onClick={(event) => {
                 event.stopPropagation();
+                quiet.add(event.currentTarget);
+                setTold(null);
                 onChange(afterClick(selection, kind.key));
+              }}
+              onMouseLeave={(event) => quiet.delete(event.currentTarget)}
+              onBlur={(event) => {
+                // Typing a search takes the keyboard away while the pointer
+                // may still rest on the chip that was clicked.
+                if (!event.currentTarget.matches(":hover")) quiet.delete(event.currentTarget);
               }}
             >
               {count}

@@ -34,6 +34,16 @@
   box-shadow: 0 0 0 3px #d9ddce, 0 0 0 4px #767a6a;
 }
 
+/* In narrow windows two of the sites draw the chips 6px apart (expeditions
+   under 700px, wyrmsearch up to 480px). The fill and the line keep closer to
+   the chip there, so that two picked chips side by side stay two and do not
+   run into one band. */
+@media (max-width: 699px) {
+  .kind-chip.picked {
+    box-shadow: 0 0 0 1px #d9ddce, 0 0 0 2px #767a6a;
+  }
+}
+
 /* A kind that is not in the list: its number is grey and its icon faded.
    The grey is a colour, not an opacity: #595959 is 6.4:1 on the panel's
    #f5f6f1, 5.7:1 on the fill under a pointer and 4.9:1 on the grey the panel

@@ -66,7 +66,7 @@ export const listWords = (words) =>
 export const clickSays = (does, kind) => {
   const name = kind.tip || kind.many;
   if (does === "only") return `Show only ${name}`;
-  if (does === "add") return `Show ${name} too`;
+  if (does === "add") return `Also show ${name}`;
   if (does === "hide") return `Hide ${name}`;
   return "Show all again";
 };

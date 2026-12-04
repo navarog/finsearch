@@ -2,15 +2,17 @@
 // shows its kind, in the number the chip showed; the way back; hiding one
 // kind; a search whose matches are of a kind that is not in the list; the
 // keyboard; what a screen reader hears; the address; the contrast of the
-// chips' text; and every one of these controls on a first visit, with the
-// analytics question still on the page. Runs at 1280x800 and 390x844, and the
-// first visit at 1000x800 as well.
+// chips' text and of the line round a picked chip (read with contrast.mjs);
+// the tooltip, which a press shuts; and every one of these controls on a
+// first visit, with the analytics question still on the page. Runs at
+// 1280x800 and 390x844, and some of it at other sizes as well.
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/count-chips.test.mjs pins it). What differs between the sites is in
 // count-chips.site.mjs: the kinds, their words and the searches to try.
 import site from "./count-chips.site.mjs";
 import { test, expect, expectHealthyPage } from "./fixtures.mjs";
+import { steadyTexts } from "./contrast.mjs";
 
 const KINDS = site.kinds;
 const [FIRST, SECOND] = KINDS;
@@ -27,6 +29,7 @@ const shownLine = (page) => page.locator(".kinds-shown [role=status]");
 const showAll = (page) => page.getByRole("button", { name: "Show all", exact: true });
 const hiddenNote = (page) => page.locator(".hidden-matches");
 const suggestionNote = (page) => page.locator(".suggestion-note");
+const tooltip = (page, text) => page.getByRole("tooltip").filter({ hasText: text });
 const question = (page) => page.getByRole("region", { name: "May we count your visit?" });
 
 // "a", "a and b", "a, b and c": the test's own copy of the page's rule.
@@ -259,7 +262,7 @@ test("a screen reader hears what each chip counts, whether it is picked or hidde
   await expect(chip(page, FIRST)).toHaveAttribute("aria-pressed", "true");
   for (const kind of others(FIRST)) {
     await expect(chip(page, kind)).toHaveAccessibleName(
-      `${counted(kind.total, kind)}, hidden: show ${named(kind)} too`
+      `${counted(kind.total, kind)}, hidden: also show ${named(kind)}`
     );
     await expect(chip(page, kind)).toHaveAttribute("aria-pressed", "false");
   }
@@ -359,6 +362,54 @@ test("the chips work from the keyboard, and the search panel stays shut", async 
   await expect(entries(page)).toHaveCount(1);
   await expect(chip(page, kind)).toBeFocused();
   await expect(panelHeader(page)).toHaveAttribute("aria-expanded", "false");
+  // The chip was given the keyboard by the page and opens no tooltip over
+  // the line under the chips; it has one again when the keyboard comes back.
+  await expect(shownLine(page)).toHaveText(`Showing only ${listed(KINDS.filter((each) => each === kind || each === other).map((each) => each.many))}.`);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await page.keyboard.press(KINDS.indexOf(kind) ? "Shift+Tab" : "Tab");
+  await page.keyboard.press(KINDS.indexOf(kind) ? "Tab" : "Shift+Tab");
+  await expect(chip(page, kind)).toBeFocused();
+  await expect(tooltip(page, `Hide ${named(kind)}`)).toBeVisible();
+  expectHealthyPage(page);
+});
+
+test("a press on a chip shuts its tooltip, which could lie over the line the press brings", async ({ page }, testInfo) => {
+  await open(page);
+  // With the keyboard: the tooltip says what a press will do, and goes when
+  // the chip is pressed.
+  await searchBox(page).focus();
+  await page.keyboard.press("Tab");
+  await expect(chip(page, FIRST)).toBeFocused();
+  await expect(tooltip(page, `Show only ${named(FIRST)}`)).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(shownLine(page)).toHaveText(`Showing only ${FIRST.many}.`);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  // The other chips have theirs, and this one again once the keyboard is back.
+  await page.keyboard.press("Tab");
+  await expect(tooltip(page, `Also show ${named(SECOND)}`)).toBeVisible();
+  await page.keyboard.press("Shift+Tab");
+  await expect(tooltip(page, "Show all again")).toBeVisible();
+
+  // With a pointer, in a window with no room for a tooltip above the chips:
+  // it opens below its chip, where the line and Show all come up.
+  if (testInfo.project.use.hasTouch) return;
+  await page.setViewportSize({ width: 600, height: 800 });
+  await open(page);
+  await chip(page, FIRST).hover();
+  await expect(tooltip(page, `Show only ${named(FIRST)}`)).toBeVisible();
+  await chip(page, FIRST).click();
+  await expect(showAll(page)).toBeVisible();
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  // The pointer has not moved, and typing a search with it left there
+  // changes the chip under it: still no tooltip.
+  await searchBox(page).fill(site.one.text);
+  await expect(entries(page)).toHaveCount(site.one.kind === FIRST.key ? 1 : 0);
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  // When the pointer has left the chip and come back, the chip says what
+  // the next click will do.
+  await page.mouse.move(0, 0);
+  await chip(page, FIRST).hover();
+  await expect(tooltip(page, "Show all again")).toBeVisible();
   expectHealthyPage(page);
 });
 
@@ -422,70 +473,73 @@ test("a link with no kind in the list says that nothing is shown, and offers all
 });
 
 /**
- * The contrast of the text of `locator`'s elements against what is behind
- * it, as WCAG counts it: the text's colour with every opacity on the way up,
- * over the first solid background behind it.
+ * What is drawn round a chip beyond its own box (its box-shadow): for each
+ * layer its colour as [r, g, b] and how far it reaches, the outermost first.
  */
-const contrasts = (locator) =>
-  locator.evaluateAll((elements) => {
-    const parse = (color) => {
-      const [r, g, b, a = 1] = color.match(/[\d.]+/g).map(Number);
-      return { r, g, b, a };
-    };
-    const over = (top, under) => ({
-      r: top.r * top.a + under.r * (1 - top.a),
-      g: top.g * top.a + under.g * (1 - top.a),
-      b: top.b * top.a + under.b * (1 - top.a),
-      a: 1,
-    });
-    const luminance = ({ r, g, b }) => {
-      const [R, G, B] = [r, g, b].map((v) => {
-        const c = v / 255;
-        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * R + 0.7152 * G + 0.0722 * B;
-    };
-    // Every element that holds text of its own: the chip and its label. The
-    // <title> of a drawn icon is the icon's name, not text on the screen.
-    const withText = (element) =>
-      [element, ...element.querySelectorAll("*")].filter(
-        (node) =>
-          !node.closest("svg") &&
-          [...node.childNodes].some((child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim())
-      );
-    return elements.flatMap(withText).map((element) => {
-      const text = parse(getComputedStyle(element).color);
-      const backgrounds = [];
-      for (let node = element; node; node = node.parentElement) {
-        const style = getComputedStyle(node);
-        text.a *= Number(style.opacity);
-        const background = parse(style.backgroundColor);
-        if (background.a > 0) backgrounds.push(background);
-        if (background.a === 1) break;
-      }
-      const ground = backgrounds.reduceRight((under, top) => over(top, under), { r: 255, g: 255, b: 255, a: 1 });
-      const [light, dark] = [luminance(ground), luminance(over(text, ground))].sort((a, b) => b - a);
-      return { text: element.textContent.trim(), ratio: Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100 };
-    });
-  });
+const drawnRound = (locator) =>
+  locator.evaluate((element) =>
+    [...getComputedStyle(element).boxShadow.matchAll(/rgba?\(([^)]+)\)((?:\s+-?[\d.]+px)+)/g)]
+      .map(([, colour, lengths]) => {
+        const [x, y, blur = 0, spread = 0] = lengths.trim().split(/\s+/).map(parseFloat);
+        return {
+          colour: colour.split(/[,/\s]+/).filter(Boolean).slice(0, 3).map(Number),
+          reach: spread + blur + Math.max(Math.abs(x), Math.abs(y)),
+        };
+      })
+      .sort((a, b) => b.reach - a.reach)
+  );
+
+// The contrast ratio of WCAG 2 between two colours, each as [r, g, b].
+const ratio = (one, other) => {
+  const luminance = (colour) => {
+    const [r, g, b] = colour.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [light, dark] = [luminance(one), luminance(other)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+};
+const rgb = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
 
 const ground = (locator) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
 
-test("the text of the chips reaches 4.5:1 in every state", async ({ page }, testInfo) => {
-  const check = async (state, locator = page.locator(".search-count")) => {
-    await settled(page);
-    for (const { text, ratio } of await contrasts(locator))
-      expect(ratio, `"${text}", ${state}`).toBeGreaterThanOrEqual(4.5);
+test("the text of the chips reaches 4.5:1 in every state, and the line round a picked chip 3:1", async ({ page }, testInfo) => {
+  // Every text under `locator`, in the colours that come out on screen once
+  // the page has stopped changing them (contrast.mjs). 4.5:1 whatever the
+  // size of the type.
+  const check = async (state, locator = page.locator(".search-count-container")) => {
+    const rows = await steadyTexts(locator);
+    expect(rows.length, `texts read, ${state}`).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.unread, `"${row.text}", ${state}: a colour the reading does not know`).toBeNull();
+      expect(row.ratio, `"${row.text}", ${row.colour} on ${row.ground}, ${state}`).toBeGreaterThanOrEqual(4.5);
+    }
+    return rows;
+  };
+  // The line round a picked chip is what shows the chip when its fill does
+  // not, on the grey header: 3:1 against the header beside the chip, which
+  // is what WCAG asks of the parts of a control. The header's colour is read
+  // behind a chip that is out and has no fill.
+  const checkLine = async (state) => {
+    const [line] = await drawnRound(chip(page, FIRST));
+    expect(line, `something drawn round the picked chip, ${state}`).toBeTruthy();
+    const [{ ground: header }] = await steadyTexts(chip(page, LAST));
+    expect(
+      ratio(line.colour, rgb(header)),
+      `the line round a picked chip, rgb(${line.colour}) on the header's ${header}, ${state}`
+    ).toBeGreaterThanOrEqual(3);
   };
   await open(page);
-  await check("as the page opens");
+  const opened = await check("as the page opens");
+  expect(opened.length, "a text for every chip").toBeGreaterThanOrEqual(KINDS.length);
 
   // After a click: some kinds are in the list and some are not.
   await chip(page, FIRST).click();
   await expect(page).toHaveURL(new RegExp(`[?&]${site.param}=`));
+  await expect(chip(page, FIRST)).toHaveClass(/\bpicked\b/);
   await check("after a click on the first chip");
+  await checkLine("on the plain header");
   await expect(shownLine(page)).not.toHaveText("");
-  await check("the line under the chips", page.locator(".kinds-shown [role=status], .kinds-shown button"));
+  await check("the line under the chips", page.locator(".kinds-shown"));
 
   if (!testInfo.project.use.hasTouch) {
     await chip(page, FIRST).hover();
@@ -505,6 +559,7 @@ test("the text of the chips reaches 4.5:1 in every state", async ({ page }, test
   await settled(page);
   expect(await ground(panelHeader(page)), "the header with the keyboard on a chip").not.toBe(plain);
   await check("with the keyboard on a chip");
+  await checkLine("on the grey header, the keyboard on a chip");
 
   // A chip that counts nothing, in and out of the list.
   await searchBox(page).fill(site.one.text);
@@ -512,9 +567,23 @@ test("the text of the chips reaches 4.5:1 in every state", async ({ page }, test
   await settled(page);
   expect(await ground(panelHeader(page)), "the header with the keyboard in the search field").not.toBe(plain);
   await check("after a search, the keyboard still in the search field");
+  await checkLine("on the grey header, the keyboard in the search field");
   await open(page, `?find=${encodeURIComponent(site.one.text)}&${site.param}=${others(byKey(site.one.kind))[0].address}`);
   await expect(hiddenNote(page)).toBeVisible();
-  await check("the note for an empty list", page.locator(".hidden-matches, .hidden-matches button"));
+  await check("the note for an empty list", hiddenNote(page));
+});
+
+test("two picked chips side by side stay two: their fills and lines do not meet", async ({ page }) => {
+  await open(page);
+  await chip(page, FIRST).click();
+  await chip(page, SECOND).click();
+  for (const kind of [FIRST, SECOND]) await expect(chip(page, kind)).toHaveClass(/\bpicked\b/);
+  await settled(page);
+  const [first, second] = [await chip(page, FIRST).boundingBox(), await chip(page, SECOND).boundingBox()];
+  const reach = async (kind) => (await drawnRound(chip(page, kind)))[0].reach;
+  const between = second.x - (first.x + first.width);
+  const free = between - (await reach(FIRST)) - (await reach(SECOND));
+  expect(free, `what is left of the ${between}px between the first two chips`).toBeGreaterThanOrEqual(1);
 });
 
 test("a look is enough to tell which kinds are in the list: no tooltip is needed", async ({ page }) => {
@@ -581,7 +650,7 @@ for (const size of [
       await hit(chip(page, kind));
       await expect(chip(page, kind)).toHaveAttribute("aria-pressed", "true");
       await expect(entries(page)).toHaveCount(Math.min(30, kind.total));
-      // The pointer still rests on the chip, with its tooltip open.
+      // The pointer still rests on the chip.
       await hit(showAll(page));
       await expectAllShown(page);
     }

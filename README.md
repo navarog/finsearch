@@ -115,9 +115,11 @@ every selection (`src/kinds/kinds.mjs`), the words the page says, and that
 every click leaves a view the address writes and reads back as before. The
 browser test clicks every chip at both sizes and with the keyboard, reads
 the names and states a screen reader is given, measures the contrast of the
-chips' text in every state, clicks each chip at its middle on a first visit,
-checks that the chips do not move when the line under them comes, and opens
-links that leave kinds out. `src/kinds/` and that spec are the same in the
+chips' text in every state and of the line round a picked chip (with
+`e2e/contrast.mjs`, see below), clicks each chip at its middle on a first
+visit, checks that the chips do not move when the line under them comes and
+that a press on a chip shuts its tooltip, and opens links that leave kinds
+out. `src/kinds/` and that spec are the same in the
 three React repos and pinned by the data test; `e2e/count-chips.site.mjs`
 holds what differs between them.
 

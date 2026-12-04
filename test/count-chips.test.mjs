@@ -31,10 +31,10 @@ const url = (path) => new URL(`../${path}`, import.meta.url);
 const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).digest("hex");
 
 const SHARED = {
-  "src/kinds/kinds.mjs": "bd09a1a03f0d064e5c7260ad3308b1b2be0112f4b5458ad3c48d004f426d13ad",
-  "src/kinds/Kinds.jsx": "da2277a3d2514ab3079dd7bd7a464e7120ab8d20b4fd31587ff447b9d58de8eb",
-  "src/kinds/Kinds.css": "7bacf7f557a4d4bfebea56cdba6917fa6dcaf3a79d0a2ec57ee95cc68ec2881b",
-  "e2e/count-chips.spec.mjs": "dc99a42c046f0efc08d6fb98b019753ec279aea29e147500ac8a95d06c739bc5",
+  "src/kinds/kinds.mjs": "842fbcb1189f211217661c19da117a18f67b02ffa72c07c6525a6e184d3edb15",
+  "src/kinds/Kinds.jsx": "bf110a8d4add4f5fc9635b4e15cc8b09e7f635713e5538887e45ad7000b5fc4e",
+  "src/kinds/Kinds.css": "dd8debce1455b20882dfd6858ccdc30ec32dbebd40441278f858b684035d7faa",
+  "e2e/count-chips.spec.mjs": "28b1ab6478e9ee416428711b7643d5a31be732716daf90bdbdc2a5ff4f996dd4",
 };
 
 test("the shared count chip files are the same in all three repos", () => {
@@ -157,7 +157,7 @@ test("lists of words read as a person writes them", () => {
 
 test("a chip's tooltip says what a click will do, with the kind's longer name", () => {
   assert.equal(clickSays("only", DRAGON), "Show only dragon cards");
-  assert.equal(clickSays("add", DRAGON), "Show dragon cards too");
+  assert.equal(clickSays("add", DRAGON), "Also show dragon cards");
   assert.equal(clickSays("hide", DRAGON), "Hide dragon cards");
   assert.equal(clickSays("all", DRAGON), "Show all again");
   assert.equal(clickSays("only", MECH), "Show only mechs (mech mats, not cards)");
@@ -169,8 +169,8 @@ test("a chip's name says what it counts, whether that is hidden, and what a clic
   assert.equal(chipName(DRAGON, 0, all3), "0 dragon cards: show only dragon cards");
   const onlyMechs = { Dragon: false, Guild: false, mech: true };
   assert.equal(chipName(MECH, 7, onlyMechs), "7 mechs: show all again");
-  assert.equal(chipName(GUILD, 8, onlyMechs), "8 guild tiles, hidden: show guild tiles too");
-  assert.equal(chipName(GUILD, 1, onlyMechs), "1 guild tile, hidden: show guild tiles too");
+  assert.equal(chipName(GUILD, 8, onlyMechs), "8 guild tiles, hidden: also show guild tiles");
+  assert.equal(chipName(GUILD, 1, onlyMechs), "1 guild tile, hidden: also show guild tiles");
   const noDragons = { Dragon: false, Guild: true, mech: true };
   assert.equal(chipName(GUILD, 8, noDragons), "8 guild tiles: hide guild tiles");
 });
