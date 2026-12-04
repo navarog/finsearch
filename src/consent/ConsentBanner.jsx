@@ -11,10 +11,11 @@
 // else" here without reading what the tag sends; test/consent-words.test.mjs
 // holds the sentence to it.
 //
-// The Decline half says "after that" because the bar is also shown from the
-// footer, after an earlier yes. The tag holds a scroll or a click for up to
-// about five seconds before it sends it, and a Decline does not stop a hit
-// the tag already holds. Nothing done after the Decline is sent.
+// The Decline half speaks of what is done after the Decline, because the bar
+// is also shown from the footer, after an earlier yes. The tag holds a scroll
+// or a click for up to about five seconds before it sends it, and a Decline
+// does not stop a hit the tag already holds. Nothing done after the Decline
+// is sent.
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import "./Consent.css";
 import { choose, getState, init, startIfGranted, subscribe } from "./consent";
@@ -41,9 +42,9 @@ export default function ConsentBanner({ site, measurementId }) {
           <p>
             If you accept, Google Analytics counts visits and page views
             (with each page's address, which can include your search),
-            scrolling, and clicks on links that leave the site. If you
-            decline, nothing you do after that is sent to Google Analytics.
-            The site works the same either way.
+            scrolling, and clicks on links that leave the site. After you
+            decline, nothing you do is sent to Google Analytics. The site
+            works the same either way.
           </p>
         </div>
         {/* Two identical buttons on purpose: declining has to be exactly as

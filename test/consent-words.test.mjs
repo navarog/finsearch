@@ -28,7 +28,8 @@
 // they hold a scroll or a click for up to about five seconds before sending
 // it, and a hit already held still left after the Decline, or when the page
 // was left. Nothing done after the Decline was in any request. So the sentence
-// says "nothing you do after that", and not "nothing is sent".
+// says "After you decline, nothing you do is sent", and not "If you decline,
+// nothing is sent".
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -39,7 +40,7 @@ const paragraphs = [...source.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1].r
 // The sentence that was read against the tag, whole.
 const CHECKED =
   "If you accept, Google Analytics counts visits and page views (with each page's address, which can include your search), " +
-  "scrolling, and clicks on links that leave the site. If you decline, nothing you do after that is sent to Google Analytics. " +
+  "scrolling, and clicks on links that leave the site. After you decline, nothing you do is sent to Google Analytics. " +
   "The site works the same either way.";
 
 test("the consent bar has one sentence about what is collected", () => {
@@ -61,7 +62,7 @@ test("the consent bar names what Google's tag sends after Accept", () => {
 
 test("the consent bar promises for Decline what holds after a later Decline too", () => {
   const said = paragraphs[0];
-  assert.match(said, /If you decline, nothing you do after that is sent to Google Analytics\./);
+  assert.match(said, /After you decline, nothing you do is sent to Google Analytics\./);
   // Not true from the footer: a hit the tag already holds still leaves.
   assert.doesNotMatch(said, /nothing (is|will be|gets) sent/i);
 });
