@@ -41,6 +41,7 @@ App.js           — root state, holds allCards + filteredCards and the view (us
     textSearch.mjs      — the FlexSearch index (no React)
     filters.mjs         — filter, count, sort and query-string rules (no React)
     useViewInAddress.js — keeps the view in the address bar (see "View in the address")
+    catalogue.js        — the cards in the language shown (see "Languages")
     EmojiTextField.jsx  — text input with inline SVG icons
     EmojiButton.jsx     — icon buttons that append an `[Icon]` token to the search text
   InfiniteScroll
@@ -105,8 +106,8 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 
 ## Ability Text Format
 
-- **Wave points**: a GAME END bonus must start with the number: `"5 [Wave] if [AnyCoral][AnyCoral][AnyCoral] in ALL your dive sites"`. If text comes before `N [Wave]`, the text regex in `processAbilityText()` swallows the number.
-- **`also, if`** (IfActivated only): `"[Cost] also, if [Coral][Coral][Coral] in this dive site: [Reward]"`. `getAbility()` splits at `also, if` into two ability boxes.
+- **Wave points**: a GAME END bonus must start with the number: `"5 [Wave] if [AnyCoral][AnyCoral][AnyCoral] in ALL your dive sites"`. If text comes before `N [Wave]`, the text pattern in `abilityPieces()` (`src/card/abilityText.mjs`, which `processAbilityText()` draws) swallows the number.
+- **`also, if`** (IfActivated only): `"[Cost] also, if [Coral][Coral][Coral] in this dive site: [Reward]"`. `getAbility()` splits at `also, if` into two ability boxes (at the words the language shown has for it; see "Languages").
 - **Condition before `only`**: `"[FreePlayFishFromHand][Bioluminescent] only"`.
 - **`if no`**: `"[FreePlayFishFromHand] if no [AnyCoral] in this fish's dive site"`.
 - **All players**: `"(all players) [Icon]...[AllPlayers]"`, e.g. `"(all players) [GreenCoral][GreenCoral][AllPlayers]"`. Base-game egg abilities end in `on each`: `"[FishEgg][ArrowDown][Predator] on each"`.
@@ -140,3 +141,11 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 - The answer is kept in `localStorage` under `<site>.analytics-choice` (`granted` or `denied`, with the date) and asked again after 180 days, like wingsearch's banner; the card searches share the `navarog.github.io` origin, hence the site in the key. No cookie is written for it
 - `src/consent/ConsentBanner.jsx` sits in the page between the search panel and the cards, so it never covers them; the footer's "Analytics choice" button brings it back
 - `src/consent/` and `e2e/consent.spec.mjs` are the same in wyrmsearch, finsearch and expeditions; `test/consent.test.mjs` pins their checksums and this site's measurement id
+
+## Languages
+- The site ships English only; `src/i18n/` is the plumbing for more (README, "Languages"). Every text of the interface goes through the lookup: `const t = useT()` in a component, then `t("Close")`, `t("Team {number}", { number })`, `t.plural(count, one, other)`, `t.rich(text, { tag: (text, key) => … })`, `t.symbol(name)` for the `alt` of a card symbol, `t.upper(text)`
+- English is what the code says: a text is looked up by its English wording. Call the lookup `t` and write the text out in double quotes where it is looked up; `node scripts/i18n-texts.mjs` lists the texts from that, and `test/i18n.test.mjs` fails on a call that names no text. A table of labels is a function of `t` (`sections(t)` in `src/search/Search.jsx`)
+- A language is `public/i18n/<code>.js`, named in `public/i18n/languages.js` (empty today), fetched by the browser's `import()` only when an address asks for it (`src/i18n/files.js`, a part of its own because a browser too old for `import()` cannot read a script that holds one). `src/search/catalogue.js` lays its card texts over the English cards by id and builds the text index and the name suggestions from them; App hands that catalogue to `handleSearch` as its state
+- `lang` is a parameter of the view (`src/search/filters.mjs`): an address that names a language is shown in it, one with a search text and no language is English, and `lang` is written only where the address would be read as another language without it
+- Google's tag must learn nothing of the language. The five guards of the address cover `lang`. Two more ways: the tag reports the address of a clicked link to another site, so no link may hold the language (use a button that builds the address when pressed); and it reads the page's title, so the title is the same in every language: never set `document.title`, and keep the title, the description and the preview texts in `public/index.html` out of the lookup
+- `src/i18n/`, `scripts/i18n-texts.mjs`, `e2e/made-up-language.mjs` and `test/i18n.test.mjs` are the same in wyrmsearch, finsearch and expeditions (the test pins the checksums). `e2e/i18n.spec.mjs` runs the site in a made-up language that lives in the tests only; a new text that does not go through the lookup fails it

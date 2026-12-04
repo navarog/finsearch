@@ -144,6 +144,121 @@ npm run visual:diff -- --base ../finsearch-base/build --head build
 git worktree remove ../finsearch-base
 ```
 
+## Languages
+
+The site is in English and ships no other language. What is here is the
+plumbing for more: a visitor sees no difference, and there is no control to
+pick a language yet.
+
+**The lookup.** Every text of the interface goes through
+`src/i18n/i18n.mjs`, which has no dependency. English is what the code
+says: a text is looked up by its English wording, and a language that has no
+translation for it shows the English. A component gets the lookup with
+`useT()` (`src/i18n/language.js`) and is drawn again when the language
+changes:
+
+- `t("Close")` is the text in the language shown;
+- `t("Team {number}", { number })` puts values in by name;
+- `t.plural(count, "{count} ruling", "{count} rulings")` takes the form the
+  language has for that count;
+- `t.rich("see the <page>{game} page</page>.", { game, page: (text, key) => … })`
+  keeps a link inside its sentence, wherever the language puts it;
+- `t.symbol("Egg")` names a card symbol for those who cannot see it;
+- `t.upper(name)` writes in capitals by the language's rules, and
+  `t.sentenceEnd` is where it ends a sentence.
+
+Call the lookup `t` and write a text out in double quotes where it is
+looked up. `node scripts/i18n-texts.mjs` reads the texts off the code that
+way and lists them; a table of labels is therefore a function of `t`
+(`sections(t)` in `src/search/Search.jsx`).
+
+Not through the lookup, on purpose: the page's title, its description and
+the preview texts in `public/index.html` (see "Analytics" below); the
+site's name for a home screen (`manifest.json` and the tag beside it in
+`index.html`); the `<noscript>` line, which is shown only where no script
+runs; the names of the games; the latin names, the ranges of points (`1–2`), the names of those who gave a ruling; and numbers.
+
+**A language is a file**, `public/i18n/<code>.js`, named in the list
+`public/i18n/languages.js`. The browser fetches them with its own
+`import()`, and only when an address asks for a language other than
+English, so the English site loads nothing more. A file looks like this:
+
+```js
+// public/i18n/languages.js
+export default [{ code: "de", rulings: true }];
+
+// public/i18n/de.js
+export default {
+  language: "de", // for <html lang>
+  // dir: "rtl",        for a language written from right to left
+  // sentenceEnd: "。", where a sentence does not end with "."
+  texts: { Close: "Schließen", "{count} rulings": { one: "…", other: "…" } },
+  symbols: { Egg: "Ei" },
+  cards: { 17: { name: "…", ability: "…", description: "…" } },
+};
+```
+
+The rulings are a file of their own, `public/i18n/<code>.rulings.js`
+(`export default { "<ruling id>": "…" }`), fetched when rulings are first
+shown, if the list says `rulings: true`. A ruling the language has no text
+for is shown in English.
+
+**Card texts** are laid over the English cards by the card's id
+(`src/search/catalogue.js`): `name`, `ability` and `description`, and for the three fish of the ocean mat `keywords`, the extra words the search finds them by (in English "forage fish forager ocean mat"). Nothing else of a card can be
+changed by a language. The text search and the name suggestions are built
+from the texts shown, so a search finds what is on screen. Names are sorted by the language's rules.
+
+**Where English was read as a pattern**, the pattern is now the language's:
+
+- The text of an ability is whatever stands between its icons, in any script (`src/card/abilityText.mjs`). The pattern used to name the letters of English.
+- The second box of an "if activated" ability starts at the language's own words for `also, if`, which is a text of the lookup: a language's cards must say it in the same words (`getAbility()` in `src/card/Card.jsx`).
+- A search that finds nothing offers the closest names also for a text in a
+  script without capitals (`src/suggest/suggest.mjs`).
+
+**The address.** `lang` is a parameter of the view (`src/search/filters.mjs`), read
+and written by one rule, the same on every card search:
+
+- an address that names a language is shown in it;
+- an address with a search text and no language is English: such links were
+  shared from an English site and look for English words;
+- an address with neither is in the visitor's own language, which is English
+  until a visitor can choose one;
+- `lang` is written only where the address would be read as another
+  language without it, so a search in German is `?find=…&lang=de` and the
+  English site's addresses stay as they are.
+
+A language the site does not have is shown in English and taken out of the
+address.
+
+**Analytics.** Google's tag must learn nothing of the language. It can learn
+of a page in seven ways. Five are the ways of the address (`CLAUDE.md`,
+"View in the address"), and their guards cover `lang` because it is a
+parameter of the view. The other two:
+
+- the address of a clicked link, which the tag reports for a link to another
+  site when "Outbound clicks" is on: no link on the page holds the language.
+  A control that needs the language in an address has to be a button that
+  builds the address when it is pressed;
+- the page's title, which goes with every page view: it is the same in every
+  language. Nothing sets `document.title`, and the title, the description
+  and the preview texts are not texts of the lookup.
+
+**Tests.** `test/i18n.test.mjs` checks the lookup, the rules of the
+address, that every text handed to the lookup is written out, and the
+places above; it is the same file in wyrmsearch, finsearch and expeditions
+and pins the shared files (`src/i18n/`, `scripts/i18n-texts.mjs`,
+`e2e/made-up-language.mjs`) by checksum. `e2e/i18n.spec.mjs` runs the
+site in a made-up language that lives in the tests only (English in wide
+letters, with its own full stop): every text on the page has to be in it,
+the title has to stay, the address has to follow the rules, and a stand-in
+for Google's tag that reports all it can see must hear nothing of the
+language.
+
+**Not here yet:** a control to pick a language, a remembered choice, the
+browser's language on a first visit, a mark on a text that is still English,
+and the layout for a language written from right to left (`dir` is set on
+`<html>`, nothing more).
+
 ## Learn More
 
 You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
