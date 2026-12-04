@@ -5,13 +5,15 @@
 // what the site's code hands to it. On 4 Dec 2026 the tags Google served for
 // the three sites had every "Enhanced measurement" module switched on, and on
 // a local build, with every outside request stopped, they asked to send:
-//   page_view            on a load and on every change of the address, with
-//                        the address (on wyrmsearch and finsearch it holds
-//                        the search and the filters) and the address before
-//   view_search_results  with the search text found in the address
-//   scroll               once per page view, near the end of the page
+//   page_view            on a load and on every change of the address the
+//                        tag sees, with the address (on wyrmsearch and
+//                        finsearch it holds the search and the filters) and
+//                        the address before
+//   view_search_results  on a load, with the search text found in the address
+//   scroll               at most once per page load, when 90% of the page has
+//                        been scrolled
 //   click                on a link to another host, with the link's address
-//   user_engagement      the time spent on the page
+//   user_engagement      when the page is left, with the time spent on it
 // An earlier sentence ended "Nothing else is collected", which those settings
 // do not keep. If Enhanced measurement is switched off in the Analytics
 // properties the sentence can be shorter again; look at what the tag sends
