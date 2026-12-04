@@ -33,13 +33,13 @@ input::placeholder {
 }
 
 
-/* The note about the site and the footer line up with the card grid. */
+/* The links to the sister sites and the footer line up with the card grid. */
 .App {
   --page-width: 2200px;
 }
 
-/* The short note about the site and the "Has rulings" switch share a row;
-   on a narrow screen the switch wraps below the note. */
+/* The links to the sister sites and the "Has rulings" switch share a row;
+   on a narrow screen the switch wraps below the links. */
 .page-bar {
   display: flex;
   flex-wrap: wrap;
