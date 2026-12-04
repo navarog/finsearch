@@ -4,6 +4,7 @@ import "./EmojiTextField.scss";
 import InputAdornment from "@mui/material/InputAdornment";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
+import { useT } from "../i18n/language";
 
 
 export const ALLOWED_EMOJIS = [
@@ -39,6 +40,7 @@ export const ALLOWED_EMOJIS = [
 
 const EmojiTextField = ({ query, setQuery, ...props }) => {
     const textFieldRef = useRef(null);
+    const t = useT();
 
     const renderText = (text) => {
         const emojiRegex = /\[([^\]]+)\]/g;
@@ -57,7 +59,7 @@ const EmojiTextField = ({ query, setQuery, ...props }) => {
                 >
                     <img
                         src={require(`../assets/icons/${part}.svg`)}
-                        alt={part}
+                        alt={t.symbol(part)}
                     />
                     <span>{part}</span>
                 </span>
@@ -123,7 +125,7 @@ const EmojiTextField = ({ query, setQuery, ...props }) => {
                     endAdornment: query.text && (
                         <InputAdornment position="end">
                             <IconButton
-                                aria-label="Clear the search"
+                                aria-label={t("Clear the search")}
                                 onClick={() => setQuery({ ...query, text: "" })}
                                 edge="end"
                                 size="small"

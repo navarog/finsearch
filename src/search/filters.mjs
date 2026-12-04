@@ -14,6 +14,12 @@
 // An entry with no value for a filter (the forage fish have no cost, points,
 // ability, tags or coral) is shown only while that filter is at its default,
 // so it never slips through a filter it has nothing to do with.
+//
+// The language is a parameter of the view too (`lang`), read and written by
+// the rules in src/i18n/i18n.mjs: it is named only where the address would
+// be read as another language without it.
+
+import { ENGLISH, LANG_PARAM, languageOf, languageToWrite } from "../i18n/i18n.mjs";
 
 const FORAGE = "forage";
 const isForage = (card) => card.group === FORAGE;
@@ -130,6 +136,8 @@ export const defaultQuery = () => ({
   ...Object.fromEntries(FILTERS.map((filter) => [filter.key, defaultSelection(filter)])),
   sortBy: "number",
   sortOrder: "asc",
+  // The language the page is shown in; see src/i18n/i18n.mjs.
+  language: ENGLISH,
 });
 
 export const isDefault = (filter, selection) =>
@@ -172,7 +180,8 @@ const SORT_KEYS = {
 // Sorts ids by the chosen order. Only the main comparison is reversed for
 // "desc": entries without a value (forage fish have no points or cost) stay
 // at the end, and ties stay in card number order, whichever way it goes.
-export const sortIds = (ids, cardsById, sortBy = "number", sortOrder = "asc") => {
+// Names are compared by the rules of `locale`, the language they are in.
+export const sortIds = (ids, cardsById, sortBy = "number", sortOrder = "asc", locale = "en") => {
   const key = SORT_KEYS[sortBy] || SORT_KEYS.number;
   const sign = sortOrder === "desc" ? -1 : 1;
   return [...ids].sort((a, b) => {
@@ -185,7 +194,7 @@ export const sortIds = (ids, cardsById, sortBy = "number", sortOrder = "asc") =>
       if (keyB != null) return 1;
     } else {
       const comparison =
-        typeof keyA === "string" ? keyA.localeCompare(keyB, "en") : keyA - keyB;
+        typeof keyA === "string" ? keyA.localeCompare(keyB, locale) : keyA - keyB;
       if (comparison) return sign * comparison;
     }
     return cardA.id - cardB.id;
@@ -222,6 +231,10 @@ export const toSearchParams = (query) => {
   }
   if (query.sortBy && query.sortBy !== "number") params.set("sort", query.sortBy);
   if (query.sortOrder === "desc") params.set("order", "desc");
+  // The language is named only where the address would be read as another
+  // one without it (src/i18n/i18n.mjs).
+  const language = languageToWrite(query.language || ENGLISH, !!query.text);
+  if (language) params.set(LANG_PARAM, language);
   return params.toString();
 };
 
@@ -239,6 +252,9 @@ export const fromSearchParams = (search) => {
   const sortBy = params.get("sort");
   if (SORTS.includes(sortBy)) query.sortBy = sortBy;
   if (params.get("order") === "desc") query.sortOrder = "desc";
+  // An address with a search text and no language is English: such links
+  // were shared from an English site and look for English words.
+  query.language = languageOf(params.get(LANG_PARAM), !!query.text);
   return query;
 };
 
@@ -250,7 +266,7 @@ export const sameButText = (a, b) =>
 // The parameters the view owns, in the order they are written. Any other
 // parameter of the address (a campaign tag, say) is not the site's to
 // change: it stays as it came, in front of the view.
-export const VIEW_PARAMS = [TEXT_PARAM, ...FILTERS.map((filter) => filter.param), "sort", "order"];
+export const VIEW_PARAMS = [TEXT_PARAM, ...FILTERS.map((filter) => filter.param), "sort", "order", LANG_PARAM];
 
 // Read the way fromSearchParams reads it, so `f%69nd=…` counts as `find`
 // here too. The old name of the search text goes with the view.

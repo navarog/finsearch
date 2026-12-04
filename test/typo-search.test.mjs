@@ -30,7 +30,7 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).di
 
 const SHARED = {
   "src/suggest/suggest.mjs": "19f751168afa2002414d2931997566fc3f2307d96696c4f3076421a70babd3fc",
-  "src/suggest/SuggestionNote.jsx": "afddcb93199a8773ab00cd5a622670361338a00bafb6bcc687aac4c71508aaf3",
+  "src/suggest/SuggestionNote.jsx": "9bb6cfeced3213cf000871564c4f7cc455c2124b717046333c2bc2ee01d4bff8",
   "src/suggest/Suggest.css": "058e7c2ce890d52a95fcaa74208da2a83e6d9f54dd038f2ed7c5738d864a3499",
   "scripts/typo-fixture.mjs": "4569852aacf79c32dbc6174c22ff606d7bcfbd0c4d3bfd99055343c48842ce12",
 };

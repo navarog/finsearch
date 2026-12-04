@@ -1,10 +1,11 @@
-import React, { useReducer, useState, useMemo } from "react";
+import React, { useCallback, useReducer, useState, useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import "./App.scss";
-import cards from "./assets/cards.json";
 import Card from "./card/Card";
 import Search, { handleSearch } from "./search/Search";
 import useViewInAddress from "./search/useViewInAddress";
+import { catalogueIn } from "./search/catalogue";
+import { useLanguage } from "./i18n/language";
 import { addressWithoutView, toSearchParams } from "./search/filters.mjs";
 import { RulingsBadge, RulingsFilter } from "./rulings/Rulings";
 import { hasRulings } from "./rulings/rulings";
@@ -19,23 +20,25 @@ const DISPLAYED_CARDS_INCREMENT = 30;
 // it was told before the view was kept there.
 setPageAddress(() => addressWithoutView(window.location));
 
+// A search of the cards in one language (`catalogue`) for a view.
+const search = (state, { catalogue, query }) => handleSearch(catalogue, query);
+
 function App() {
-  // The search text, the filters and the sorting, all kept in the address
-  // bar.
+  // The search text, the filters, the sorting and the language, all kept in
+  // the address bar.
   const [query, setQuery, viewInAddress, oldNameInAddress] = useViewInAddress();
+
+  // The cards in the language shown: the English ones until another
+  // language's file has arrived (src/i18n/language.js).
+  const { file } = useLanguage();
+  const catalogue = useMemo(() => catalogueIn(file), [file]);
 
   // Starts with the list of the view the address opens with, so a link to a
   // filtered view never shows the full list first.
-  const [cardState, triggerSearch] = useReducer(handleSearch, query, (view) =>
-    handleSearch(
-      {
-        allCards: cards.reduce(
-          (acc, card) => ({ ...acc, [card.id]: card }),
-          {}),
-      },
-      view
-    )
-  );
+  const [cardState, runSearch] = useReducer(search, null, () => handleSearch(catalogue, query));
+  // Search runs this for every change of the view, and again when the
+  // language changes.
+  const triggerSearch = useCallback((view) => runSearch({ catalogue, query: view }), [catalogue]);
 
   const [displayedCardsCount, setDisplayedCardsCount] = useState(
     DISPLAYED_CARDS_INCREMENT

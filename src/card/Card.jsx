@@ -2,8 +2,14 @@ import React, { useRef, useEffect, useState } from "react";
 import "./Card.scss";
 import WaveIcon from "../assets/icons/Wave.svg";
 import FishEggIcon from "../assets/icons/FishEgg.svg";
+import { abilityPieces, isRow } from "./abilityText.mjs";
+import { useT } from "../i18n/language";
 
-const getNameIcons = (data) => {
+// `t` in the functions below is the lookup of the language shown
+// (src/i18n/i18n.mjs): every text goes through it, and `t.symbol` names an
+// icon for those who cannot see it.
+
+const getNameIcons = (data, t) => {
   const iconFields = ["Predator", "Bioluminescent", "Camouflage", "Electric", "Venomous"];
 
   const icons = iconFields.reduce((acc, key) => {
@@ -13,10 +19,10 @@ const getNameIcons = (data) => {
     return acc;
   }, []);
 
-  return icons.map((icon, index) => <img className="text-icon" key={index} src={require(`../assets/icons/${icon}.svg`)} alt={icon}></img>)
+  return icons.map((icon, index) => <img className="text-icon" key={index} src={require(`../assets/icons/${icon}.svg`)} alt={t.symbol(icon)}></img>)
 }
 
-const getCostIcons = (data) => {
+const getCostIcons = (data, t) => {
   const fields = {
     "cardCost": "DrawCard",
     "eggCost": "FishEgg",
@@ -35,10 +41,10 @@ const getCostIcons = (data) => {
   if (icons.length === 0)
     icons.push('NoCost');
 
-  return icons.map((icon, index) => <img key={index} src={require(`../assets/icons/${icon}.svg`)} alt={icon}></img>)
+  return icons.map((icon, index) => <img key={index} src={require(`../assets/icons/${icon}.svg`)} alt={t.symbol(icon)}></img>)
 }
 
-const getZoneIcons = (data) => {
+const getZoneIcons = (data, t) => {
   const fields = {
     "sunlight": "Sun",
     "twilight": "Dusk",
@@ -60,17 +66,17 @@ const getZoneIcons = (data) => {
     const count = parseInt(countStr);
     const iconName = coralType.charAt(0).toUpperCase() + coralType.slice(1) + 'Coral';
     const coralImgs = Array(count).fill(null).map((_, i) =>
-      <img className={iconName} key={`c${i}`} src={require(`../assets/icons/${iconName}.svg`)} alt={iconName}/>
+      <img className={iconName} key={`c${i}`} src={require(`../assets/icons/${iconName}.svg`)} alt={t.symbol(iconName)}/>
     );
     return icons.map((icon, index) =>
       <div key={index} style={{display:'flex',flexDirection:'row',alignItems:'center',gap:'1cqw'}}>
-        <img src={require(`../assets/icons/${icon}.svg`)} alt={icon}/>
+        <img src={require(`../assets/icons/${icon}.svg`)} alt={t.symbol(icon)}/>
         {coralImgs}
       </div>
     );
   }
 
-  return icons.map((icon, index) => <img key={index} src={require(`../assets/icons/${icon}.svg`)} alt={icon}></img>)
+  return icons.map((icon, index) => <img key={index} src={require(`../assets/icons/${icon}.svg`)} alt={t.symbol(icon)}></img>)
 }
 
 const getZoneClass = (data) => {
@@ -83,7 +89,13 @@ const getZoneClass = (data) => {
   }, "");
 }
 
-const getLengthIcon = (length) => {
+const lengthNames = (t) => ({
+  Small: t("Small"),
+  Medium: t("Medium"),
+  Large: t("Large"),
+});
+
+const getLengthIcon = (length, t) => {
   let icon = "Small"
 
   if (length < 50)
@@ -93,7 +105,7 @@ const getLengthIcon = (length) => {
   else
     icon = "Large";
 
-  return <img src={require(`../assets/icons/FishLength${icon}.svg`)} alt={icon}></img>
+  return <img src={require(`../assets/icons/FishLength${icon}.svg`)} alt={lengthNames(t)[icon]}></img>
 }
 
 const getCardBackground = (data) => {
@@ -101,23 +113,18 @@ const getCardBackground = (data) => {
   return require(`../assets/backgrounds/${background}.webp`);
 }
 
-const processAbilityText = (text, matchRows = true) => {
-  // Define the regex components
-  const rowRegex = "\\[(?:[^\\[\\]]+)](?:\\s*\\+\\s*\\[[^\\[\\]]+])+";
-  const iconRegex = "\\d+ ?\\[Wave\\]|[a-zA-Z0-9 ()\\+,:']+|\\[[\\w-]+\\]";
-  const fullRegex = matchRows
-    ? new RegExp(`(${rowRegex}|${iconRegex})`, "gi")
-    : new RegExp(`(${iconRegex})`, "gi");
-
-  const parts = text.split(fullRegex).filter(p => p && p.trim());
+const processAbilityText = (text, t, matchRows = true) => {
+  // The text in pieces: rows of icons, points, icons and the text between
+  // them (abilityText.mjs)
+  const parts = abilityPieces(text, matchRows);
   const mapped = parts.map((part, index) => {
-    if (part.match(rowRegex))
-      return <div key={index} className="ability-row">{processAbilityText(part, false)}</div>;
+    if (isRow(part))
+      return <div key={index} className="ability-row">{processAbilityText(part, t, false)}</div>;
     if (part.includes("[Wave]"))
-      return <div key={index} className="ability-points">{part.split("[Wave]")[0].trim()}<img src={WaveIcon} alt="Wave"></img></div>;
+      return <div key={index} className="ability-points">{part.split("[Wave]")[0].trim()}<img src={WaveIcon} alt={t("Wave")}></img></div>;
     if (part.startsWith("[") && part.endsWith("]")) {
       const name = part.slice(1, -1);
-      return <img className={name} key={index} src={require(`../assets/icons/${name}.svg`)} alt={name}></img>;
+      return <img className={name} key={index} src={require(`../assets/icons/${name}.svg`)} alt={t.symbol(name)}></img>;
     }
     return <div key={index} className="ability-text">{part.trim()}</div>;
   });
@@ -150,34 +157,37 @@ const processAbilityText = (text, matchRows = true) => {
   return result;
 }
 
-const getAbility = (data) => {
+const getAbility = (data, t) => {
   const abilitiesWithBackground = ["IfActivated", "GameEnd"]
   const style = {}
   const abilityTexts = {
-    "IfActivated": "IF ACTIVATED:",
-    "GameEnd": "GAME END:",
-    "WhenPlayed": "WHEN PLAYED:"
+    "IfActivated": t("IF ACTIVATED:"),
+    "GameEnd": t("GAME END:"),
+    "WhenPlayed": t("WHEN PLAYED:")
   }
+  // The words that start the second box of an "if activated" ability. A
+  // language's cards say them in the language's own words.
+  const alsoIf = t("also, if")
 
   if (abilitiesWithBackground.includes(data.abilityType))
     style.backgroundImage = `url(${require(`../assets/backgrounds/${data.abilityType}.png`)})`
 
-  if (data.abilityType === 'IfActivated' && data.ability?.includes('also, if')) {
-    const alsoIfIdx = data.ability.indexOf('also, if');
+  if (data.abilityType === 'IfActivated' && data.ability?.includes(alsoIf)) {
+    const alsoIfIdx = data.ability.indexOf(alsoIf);
     const costPart = data.ability.substring(0, alsoIfIdx).trim();
     const effectPart = data.ability.substring(alsoIfIdx);
     return <>
       <div className={`ability ${effectPart && "squished"}`} style={style}>
         <div className="ability-text bold">{abilityTexts[data.abilityType]}</div>
-        {costPart && processAbilityText(costPart)}
+        {costPart && processAbilityText(costPart, t)}
       </div>
       <div className="ability also-if" style={style}>
-        {processAbilityText(effectPart)}
+        {processAbilityText(effectPart, t)}
       </div>
     </>
   }
 
-  return <div className="ability" style={style}><div className="ability-text bold">{abilityTexts[data.abilityType]}</div> {data.ability && processAbilityText(data.ability)}</div>
+  return <div className="ability" style={style}><div className="ability-text bold">{abilityTexts[data.abilityType]}</div> {data.ability && processAbilityText(data.ability, t)}</div>
 }
 
 const addGroupMarker = (data) => {
@@ -229,27 +239,28 @@ const measureFirstLineWidth = (element) => {
   return rects.length > 0 ? rects[0].width : 0;
 };
 
-const DIVE_SITE_NAMES = {
-  left: "left (blue)",
-  middle: "middle (purple)",
-  right: "right (green)",
-};
+const diveSiteNames = (t) => ({
+  left: t("left (blue)"),
+  middle: t("middle (purple)"),
+  right: t("right (green)"),
+});
 
 // Forage fish are printed on the ocean mat: they have no cost, points or
 // ability, so this panel replaces the ability column and says where they are.
-const getForagePanel = (data) => (
+const getForagePanel = (data, t) => (
   <div className="ability forage-panel">
-    <div className="ability-text bold">FORAGE FISH</div>
-    <div className="ability-text">Printed on the ocean mat</div>
-    {data.diveSite && <div className="ability-text">Dive site:<br />{DIVE_SITE_NAMES[data.diveSite]}</div>}
+    <div className="ability-text bold">{t("FORAGE FISH")}</div>
+    <div className="ability-text">{t("Printed on the ocean mat")}</div>
+    {data.diveSite && <div className="ability-text">{t("Dive site:")}<br />{diveSiteNames(t)[data.diveSite]}</div>}
     {data.startingToken === "egg" && <div className="ability-text starting-egg">
-      <img src={FishEggIcon} alt="Egg"></img>
-      Starting egg
+      <img src={FishEggIcon} alt={t("Egg")}></img>
+      {t("Starting egg")}
     </div>}
   </div>
 )
 
 const Card = ({ data }) => {
+  const t = useT();
   const isForage = data.group === "forage";
   const containerRef = useRef(null);
   const [firstLineWidth, setFirstLineWidth] = useState(0);
@@ -280,25 +291,25 @@ const Card = ({ data }) => {
         <div className="title" ref={containerRef}>
           {data.name}
           <div className="text-icon-container" style={{left: `calc(50cqw + 0.5 * ${firstLineWidth}px)`}}>
-            {getNameIcons(data)}
+            {getNameIcons(data, t)}
           </div>
         </div>
         <div className="latin">{data.latin}</div>
       </div>
-      {!isForage && <div className="cost">{getCostIcons(data)}</div>}
-      <div className={`zones ${getZoneClass(data)}`}>{getZoneIcons(data)}</div>
+      {!isForage && <div className="cost">{getCostIcons(data, t)}</div>}
+      <div className={`zones ${getZoneClass(data)}`}>{getZoneIcons(data, t)}</div>
       {!isForage && <div className="points">
         {data.points}
-        <img src={WaveIcon} alt="points"></img>
+        <img src={WaveIcon} alt={t("points")}></img>
       </div>}
-      <div className="length">{data.length} cm
-        {getLengthIcon(data.length)}
+      <div className="length">{t("{length} cm", { length: data.length })}
+        {getLengthIcon(data.length, t)}
       </div>
       <div className="ability-container">
-        {isForage ? getForagePanel(data) : getAbility(data)}
+        {isForage ? getForagePanel(data, t) : getAbility(data, t)}
       </div>
-      {!isForage && <img className="silhouette" src={require(`../assets/silhouettes/${data.id}.webp`)} alt="Fish silhouette"></img>}
-      {data.expansion === 'sr' && <img className="expansion-logo" src={require('../assets/icons/SRLogo.svg').default} alt="S&R"></img>}
+      {!isForage && <img className="silhouette" src={require(`../assets/silhouettes/${data.id}.webp`)} alt={t("Fish silhouette")}></img>}
+      {data.expansion === 'sr' && <img className="expansion-logo" src={require('../assets/icons/SRLogo.svg').default} alt={t("S&R")}></img>}
       <div className="description">
         {data.description}
       </div>

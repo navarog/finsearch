@@ -36,7 +36,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../src/consent/ConsentBanner.jsx", import.meta.url), "utf8");
-const paragraphs = [...source.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1].replace(/\s+/g, " ").trim());
+const paragraphs = [...source.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1].trim());
+
+// The sentence is one text of the lookup (src/i18n/i18n.mjs): the <p> holds
+// `{t("…")}` and nothing else, and what is read here is the text inside,
+// which is what the English site shows.
+const textOf = (paragraph) => {
+  const text = /^\{t\(("(?:[^"\\]|\\.)*")\)\}$/.exec(paragraph ?? "");
+  return text ? JSON.parse(text[1]) : null;
+};
+const SAID = textOf(paragraphs[0]);
 
 // The sentence that was read against the tag, whole.
 const CHECKED =
@@ -46,15 +55,16 @@ const CHECKED =
 
 test("the consent bar has one sentence about what is collected", () => {
   assert.equal(paragraphs.length, 1, "expected one <p> in ConsentBanner.jsx");
-  assert.doesNotMatch(paragraphs[0], /[{}<>]/, "the paragraph should be plain text, so this test reads all of it");
+  assert.notEqual(SAID, null, "the paragraph should be one text of the lookup and nothing else, so this test reads all of it");
+  assert.doesNotMatch(SAID, /[{}<>]/, "the sentence should be plain text, with nothing put into it");
 });
 
 test("the consent bar does not promise that nothing else is collected", () => {
-  assert.doesNotMatch(paragraphs[0], /nothing (else|more)\b|\bonly\b|no other/i);
+  assert.doesNotMatch(SAID, /nothing (else|more)\b|\bonly\b|no other/i);
 });
 
 test("the consent bar names what Google's tag sends after Accept", () => {
-  const said = paragraphs[0];
+  const said = SAID;
   assert.match(said, /^If you accept, Google Analytics counts visits and page views\b/);
   assert.match(said, /each page's address and the time you spend on it\b/);
 });
@@ -62,11 +72,11 @@ test("the consent bar names what Google's tag sends after Accept", () => {
 test("the consent bar names nothing the tag was not seen to send", () => {
   // With Enhanced measurement off the tag sent nothing for scrolling or for
   // a click, and on this site it is given the address without the search.
-  assert.doesNotMatch(paragraphs[0], /scroll|click|search/i);
+  assert.doesNotMatch(SAID, /scroll|click|search/i);
 });
 
 test("the consent bar promises for Decline what holds after a later Decline too", () => {
-  const said = paragraphs[0];
+  const said = SAID;
   assert.match(said, /After you decline, nothing you do is sent to Google Analytics\./);
   // Not true from the footer: a hit the tag already holds still leaves.
   assert.doesNotMatch(said, /nothing (is|will be|gets) sent/i);
@@ -76,5 +86,5 @@ test("the consent bar says the sentence that was checked, and no other", () => {
   // The tests above know some wordings of a promise; a new one in other words
   // would pass them. Any change of the sentence stops here, so that it is read
   // against what the tag sends before this constant follows it.
-  assert.equal(paragraphs[0], CHECKED);
+  assert.equal(SAID, CHECKED);
 });
