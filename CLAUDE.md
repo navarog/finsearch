@@ -68,7 +68,7 @@ App.js           — root state, holds allCards + filteredCards and the view (us
 
 ## Readable text
 
-- The search panel's own text is held to the contrast line of WCAG 2 (4.5:1, or 3:1 for large text) by `e2e/readable-text.spec.mjs`, which reads the computed colours in the browser (`e2e/contrast.mjs`, the same file in wyrmsearch, finsearch and expeditions). A new label, chip or button in the panel has to reach the line in each of its states; a button that cannot be pressed has none. The count chips beside the field and the card faces are not checked
+- The search panel's own text is held to the contrast line of WCAG 2 (4.5:1, or 3:1 for large text) by `e2e/readable-text.spec.mjs`, which reads the computed colours in the browser (`e2e/contrast.mjs`). `e2e/contrast.spec.mjs` holds that reading against colours whose contrast is known; both files are the same in wyrmsearch, finsearch and expeditions, and `test/readable-text.test.mjs` pins them. A new label, chip or button in the panel has to reach the line in each of its states; a button that cannot be pressed has none. The count chips beside the field and the card faces are not checked
 
 ## Card Data
 
