@@ -279,7 +279,10 @@ and the layout for a language written from right to left (`dir` is set on
 together in `src/rulings/Rulings.jsx` as it was (`Source`, a colon, the
 name, the date), with only the label looked up, so that the line under the
 link is drawn to the pixel as before; a language that writes another colon
-needs it as one text, `Source: {author}`.
+needs it as one text, `Source: {author}`. The count on a chip of the panel
+is put in brackets by the code as well (`Sunlight (12)` in
+`src/search/Search.jsx`); a language that writes other brackets, or the
+count first, needs the label and the count as one text.
 
 ## Learn More
 
