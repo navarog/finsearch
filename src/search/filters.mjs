@@ -195,9 +195,26 @@ export const sortIds = (ids, cardsById, sortBy = "number", sortOrder = "asc") =>
 // Query <-> URL query string. Only what differs from the default is written:
 // a filter is listed by its switched-on values (an empty value means none),
 // so `?zone=twilight&sort=points&order=desc` is a full, shareable view.
+
+// The search text. Not `q`: with "Site search" on in the Analytics property
+// (it was on for this site until December 2026 and can be switched on
+// again), Google's tag looks in the address bar by itself for `q`, `s`,
+// `search`, `query` and `keyword` when it starts, and sends what it finds
+// there to Google Analytics as a search term. No parameter the site writes
+// may have one of those names; test/address-guards.test.mjs checks it. See
+// "View in the address" in CLAUDE.md.
+const TEXT_PARAM = "find";
+
+// The name the search text had at first, in early December 2026. Links with
+// it have been shared, so an address that holds it and no `find` opens the
+// same search. It is never written, and it is taken out of the address like
+// a parameter of the view, so the address bar says `find` before Google's
+// tag can read it.
+const OLD_TEXT_PARAM = "q";
+
 export const toSearchParams = (query) => {
   const params = new URLSearchParams();
-  if (query.text) params.set("q", query.text);
+  if (query.text) params.set(TEXT_PARAM, query.text);
   for (const filter of FILTERS) {
     const selection = query[filter.key];
     if (isDefault(filter, selection)) continue;
@@ -211,7 +228,7 @@ export const toSearchParams = (query) => {
 export const fromSearchParams = (search) => {
   const params = new URLSearchParams(search);
   const query = defaultQuery();
-  query.text = params.get("q") || "";
+  query.text = (params.has(TEXT_PARAM) ? params.get(TEXT_PARAM) : params.get(OLD_TEXT_PARAM)) || "";
   for (const filter of FILTERS) {
     if (!params.has(filter.param)) continue;
     const listed = params.get(filter.param).split(",");
@@ -223,4 +240,47 @@ export const fromSearchParams = (search) => {
   if (SORTS.includes(sortBy)) query.sortBy = sortBy;
   if (params.get("order") === "desc") query.sortOrder = "desc";
   return query;
+};
+
+// Two views that differ only in the search text. Typing in the search box
+// changes the address without adding a Back step.
+export const sameButText = (a, b) =>
+  toSearchParams({ ...a, text: "" }) === toSearchParams({ ...b, text: "" });
+
+// The parameters the view owns, in the order they are written. Any other
+// parameter of the address (a campaign tag, say) is not the site's to
+// change: it stays as it came, in front of the view.
+export const VIEW_PARAMS = [TEXT_PARAM, ...FILTERS.map((filter) => filter.param), "sort", "order"];
+
+// Read the way fromSearchParams reads it, so `f%69nd=…` counts as `find`
+// here too. The old name of the search text goes with the view.
+// (The "&" in front keeps URLSearchParams from dropping a leading "?".)
+const isViewParam = (part) =>
+  [...VIEW_PARAMS, OLD_TEXT_PARAM].includes([...new URLSearchParams(`&${part}`).keys()][0]);
+
+/** `search` without the view's parameters; the rest letter for letter. */
+export const withoutView = (search) =>
+  search
+    .replace(/^\?/, "")
+    .split("&")
+    .filter((part) => !isViewParam(part))
+    .join("&");
+
+/** The query string for `query`: what else `search` holds, then the view. */
+export const withView = (search, query) =>
+  [withoutView(search), toSearchParams(query)].filter(Boolean).join("&");
+
+/** Whether `search` names the search text the old way (see OLD_TEXT_PARAM). */
+export const holdsOldName = (search) => new URLSearchParams(search).has(OLD_TEXT_PARAM);
+
+/**
+ * The page's address as Google Analytics is told it (App.js): `location`
+ * without the view's parameters, put together the way Google's tag does it
+ * when it is told nothing (scheme, host name, path and query; no port and
+ * no fragment). So the tag is told what it read by itself before the view
+ * was kept in the address.
+ */
+export const addressWithoutView = ({ protocol, hostname, pathname, search }) => {
+  const rest = withoutView(search);
+  return `${protocol}//${hostname}${pathname}${rest ? `?${rest}` : ""}`;
 };

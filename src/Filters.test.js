@@ -65,7 +65,7 @@ test("a chip adds a Back step, typing does not, and Back restores the view", asy
 
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "shark" } });
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "sharks" } });
-  expect(window.location.search).toBe("?q=sharks&expansion=sr");
+  expect(window.location.search).toBe("?find=sharks&expansion=sr");
   expect(window.history.length).toBe(start + 1);
 
   // What the browser does on Back: the address changes, then popstate fires.

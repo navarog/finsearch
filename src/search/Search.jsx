@@ -8,18 +8,16 @@ import {
   Tooltip,
   createTheme,
 } from "@mui/material";
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useMemo } from "react";
 import EmojiTextField, { ALLOWED_EMOJIS } from "./EmojiTextField";
 import EmojiButton from "./EmojiButton";
 import {
   FILTERS,
   countValues,
   defaultQuery,
-  fromSearchParams,
   isDefault,
   matches,
   sortIds,
-  toSearchParams,
 } from "./filters.mjs";
 import { textSearch } from "./textSearch.mjs";
 import "./Search.scss";
@@ -184,18 +182,6 @@ const SORT_LABELS = {
   length: "Length",
 };
 
-// Reads the view from the address bar. Icon tokens that have no icon are
-// dropped, as the search box does when typing, since it draws each token.
-const readQuery = () => {
-  const query = fromSearchParams(window.location.search);
-  query.text = query.text.replace(/\[([^\]]+)\]/g, (match, icon) =>
-    ALLOWED_EMOJIS.includes(icon) ? match : ""
-  );
-  return query;
-};
-
-const withoutText = (query) => toSearchParams({ ...query, text: "" });
-
 function FilterSection({ filter, query, setQuery, counts }) {
   const section = SECTIONS[filter.key];
   const selection = query[filter.key];
@@ -250,33 +236,12 @@ function FilterSection({ filter, query, setQuery, counts }) {
   );
 }
 
-function Search({ cardState, triggerSearch, shownCardIds }) {
-  const [query, setQuery] = useState(readQuery);
-  const previousQuery = useRef(null);
-
+// The view itself (`query`) is kept by App, which keeps it in the address
+// bar; see useViewInAddress.js and filters.mjs.
+function Search({ cardState, triggerSearch, shownCardIds, query, setQuery }) {
   useEffect(() => {
     triggerSearch(query);
   }, [query, triggerSearch]);
-
-  // Keep the address bar in step with the view, so that it can be shared and
-  // Back undoes a filter. Typing replaces the entry instead of adding one per
-  // letter; the first run only tidies the address that was opened.
-  useEffect(() => {
-    const previous = previousQuery.current;
-    previousQuery.current = query;
-    const search = toSearchParams(query);
-    if (search === window.location.search.replace(/^\?/, "")) return;
-    const url = `${window.location.pathname}${search ? `?${search}` : ""}${window.location.hash}`;
-    if (previous === null || withoutText(previous) === withoutText(query))
-      window.history.replaceState(null, "", url);
-    else window.history.pushState(null, "", url);
-  }, [query]);
-
-  useEffect(() => {
-    const onPopState = () => setQuery(readQuery());
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
 
   // Count what is on screen: App may hide more cards after the search (the
   // "Has rulings" switch), and the counts must agree with the list.

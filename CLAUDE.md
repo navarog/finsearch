@@ -36,17 +36,35 @@ Deployment is automatic: every push to `main` triggers GitHub Actions to build a
 
 **Component tree:**
 ```
-App.js           — root state, holds allCards + filteredCards, passes dispatch to Search
+App.js           — root state, holds allCards + filteredCards and the view (useViewInAddress), passes dispatch and the view to Search
   Search.jsx     — all filter UI; owns the FlexSearch index; emits filtered card arrays upward
     textSearch.mjs      — the FlexSearch index (no React)
     filters.mjs         — filter, count, sort and query-string rules (no React)
+    useViewInAddress.js — keeps the view in the address bar (see "View in the address")
     EmojiTextField.jsx  — text input with inline SVG icons
     EmojiButton.jsx     — icon buttons that append an `[Icon]` token to the search text
   InfiniteScroll
     Card.jsx     — renders a single card with background image + ability icons
 ```
 
-**Filters and sorting:** the rules live in `src/search/filters.mjs` (pure functions, tested by `test/filters.test.mjs` under `npm run test:data`); `Search.jsx` only draws them. Text search (name, latin name, ability text) runs first, then the filters: deck (main/starter/forage, the header counts), expansion, zone (lives in any selected zone), length (small < 50 cm, medium < 150 cm, large), ability type, cost (shows fish paid only with the selected resources; "consume" and "free" are chips too), points (1–2, 3–4, 5–6, 7+), coral needed (none/any/green/purple/blue), and tags (has all selected). Sort by number, name, points, total cost or length, either way; ties stay in number order and entries without a value stay last. A filter on something the forage fish do not have (ability, cost, points, coral, tags) hides them. Chip counts count the cards on screen, without the forage fish. The view is kept in the query string (`?zone=twilight&sort=points&order=desc`), so links can be shared and Back works.
+**Filters and sorting:** the rules live in `src/search/filters.mjs` (pure functions, tested by `test/filters.test.mjs` under `npm run test:data`); `Search.jsx` only draws them. Text search (name, latin name, ability text) runs first, then the filters: deck (main/starter/forage, the header counts), expansion, zone (lives in any selected zone), length (small < 50 cm, medium < 150 cm, large), ability type, cost (shows fish paid only with the selected resources; "consume" and "free" are chips too), points (1–2, 3–4, 5–6, 7+), coral needed (none/any/green/purple/blue), and tags (has all selected). Sort by number, name, points, total cost or length, either way; ties stay in number order and entries without a value stay last. A filter on something the forage fish do not have (ability, cost, points, coral, tags) hides them. Chip counts count the cards on screen, without the forage fish. The view is kept in the query string (`?zone=twilight&sort=points&order=desc`), so links can be shared and Back works; see "View in the address".
+
+## View in the address
+
+- The search text, every filter of the panel, the decks the header counts switch and the sorting are kept in the query string, so a link shows the same list and a reload keeps it; e.g. `?find=shark&zone=twilight&sort=points&order=desc`. The "Has rulings" switch is not part of it
+- The query-string functions at the end of `src/search/filters.mjs` write and read it (pure functions, tested by `test/filters.test.mjs` and `test/address-guards.test.mjs`); default values are left out. A new filter needs an entry in `FILTERS`
+- `src/search/useViewInAddress.js` keeps the view in App and syncs the address: each filter or sorting change is a Back step; typing replaces the entry and adds none. App passes `query` and `setQuery` to Search, and works out the first list from the view in the address, so a link never shows the full list first
+- Parameters that are not the view's (`utm_source`, say) stay in the address as they came, in front of the view. A browser refuses a change of the address when there have been too many in a short time (Safari throws, Chrome drops the change without an error); the hook looks whether the address took the change and tries again a second later
+- The search text is `find`. It was `q` at first, and links with `q` have been shared: an address with `q` and no `find` opens the same search, `q` is never written, and it is taken out of the address like a parameter of the view (with both, `find` is the search). The address that was opened is put right when the page loads, before anything is drawn
+- Google Analytics must learn nothing of the view; before the view was kept in the address its tag was told the one page's address once per visit. Google's tag learns of an address in five ways, and each has its guard:
+  - the address of its hits: App gives `setPageAddress` (`src/consent/consent.js`) a function, so the tag is told the address without the view's parameters, put together the way the tag does it by itself (`addressWithoutView` in `filters.mjs`). The tag uses the address given with `config` for every hit that names none of its own
+  - a search in the address bar: with "Site search" on in the Analytics property, the tag looks in the address bar itself when it starts, for `q`, `s`, `search`, `query` and `keyword`, and sends the value as a search term. So no parameter the site writes has one of those names, and a test in `test/address-guards.test.mjs` holds the list. An old link says `find` before the tag can start; should the browser refuse that change, App does not draw `ConsentBanner`, which is what asks for the tag, until the address is right
+  - a change of the address: the hook changes it with the History methods it took when the page loaded, before a tag could wrap them, and stops `popstate` at its own listener. With "Page changes based on browser history events" on, the tag counts changes of the address as page views; it is shown none. Do not call `window.history.pushState` or `replaceState` anywhere else, and do not listen for `popstate` elsewhere: it does not arrive
+  - a return from the browser's back/forward cache (`pageshow` with `persisted`): the tag can report a page view of the address bar as it is at that moment. The hook's listener runs first and takes the view out of the address while the event is passed round; the view is put back right after. The event is not stopped, because the tag needs it to go on counting the time on the page; only when the browser refuses the change is it stopped
+  - the referrer: links to the sister sites, which are on this site's origin, get `referrerPolicy="origin"` while the address holds a view
+  - the second, third and fourth way are the tag's only while "Enhanced measurement" is on in the Analytics property. It was on for this site until 4 December 2026 and can be switched on again in a minute, so the guards stay whatever the setting says
+- A new parameter of the view must be in `FILTERS` (or `VIEW_PARAMS`), or it is sent to Google, and must not have one of the five names above
+- The same approach as expeditions' and wyrmsearch's `src/search/address.mjs`; `e2e/address.spec.mjs` covers reload, a copied link, Back and Forward, old links, a refused change, and the analytics points with a stand-in for Google's tag. The stand-in plays what the tag served for this site did on 4 Dec 2026; it does not follow a change of Google's tag or of the Analytics settings by itself
 
 ## Card Data
 

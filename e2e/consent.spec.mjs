@@ -93,8 +93,15 @@ test("Accept loads this site's tag once, and again after a reload", async ({ pag
   expect(await tagOnPage(page)).toEqual({ scripts: [TAG], gtag: true });
   await tagRequests(context, [TAG]);
   // The same snippet that was in index.html: js, then config with this id.
+  // A site that keeps its view in the address also tells the tag the page's
+  // address, without the view (setPageAddress in consent.js). On this plain
+  // visit that is the address the tag reads by itself: no port, no fragment.
   const queued = await page.evaluate(() => window.dataLayer.map((args) => [...args][0] === "config" ? [...args] : [...args][0]));
-  expect(queued).toEqual(["js", ["config", ID]]);
+  const { protocol, hostname, pathname } = new URL(page.url());
+  expect([
+    ["js", ["config", ID]],
+    ["js", ["config", ID, { page_location: `${protocol}//${hostname}${pathname}` }]],
+  ]).toContainEqual(queued);
 
   await pageAtRest(page);
   await page.reload();

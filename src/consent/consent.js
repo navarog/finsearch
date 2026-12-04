@@ -19,6 +19,8 @@ let loaded = false;
 let state = { choice: null, open: false };
 let returnFocusTo = null;
 const listeners = new Set();
+// Returns the address Google's tag is told the page has; see setPageAddress.
+let pageAddress = null;
 
 const storageKey = () => `${site}.analytics-choice`;
 
@@ -58,7 +60,8 @@ function loadTag() {
     window.dataLayer.push(arguments); // eslint-disable-line prefer-rest-params
   };
   window.gtag("js", new Date());
-  window.gtag("config", measurementId);
+  if (pageAddress) window.gtag("config", measurementId, { page_location: pageAddress() });
+  else window.gtag("config", measurementId);
   const script = document.createElement("script");
   script.async = true;
   script.src = GTAG_URL + measurementId;
@@ -76,6 +79,16 @@ function deleteCookies() {
   for (const name of names.filter((n) => n === own || (n === "_ga" && !others)))
     for (const domain of ["", `; domain=${host}`, `; domain=.${host}`])
       document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+}
+
+/** For a site that keeps its view (the search, the filters) in the address.
+ * Left alone, Google's tag reads the address bar for every hit it sends, so
+ * it would be sent the view too. With a function set here before the tag
+ * starts, the tag is given the address that function returns, once, with
+ * `config`, and uses it for every hit that names no address of its own. A
+ * site that sets none is unchanged. */
+export function setPageAddress(fn) {
+  pageAddress = fn;
 }
 
 /** Called by <ConsentBanner> before its first render: reads the stored
