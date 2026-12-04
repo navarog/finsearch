@@ -75,6 +75,17 @@ after a reload, the footer link that asks again, the keyboard, and that the
 banner covers neither the search box nor the first row of cards.
 `src/consent/` and that spec are the same in the three React repos;
 `test/consent.test.mjs` pins them, like the footer's list of sites.
+`test/consent-words.test.mjs` holds the sentence in that banner to what
+Google's tag sends by itself. The sentence describes the tag as Google served
+it on 4 Dec 2026 at 09:34 UTC, with "Enhanced measurement" switched off in
+the Analytics property: a page view on each page load and the time spent on
+the page when it is left, each with the address without the search and the
+filters (the next paragraph says why). If a module of Enhanced measurement
+is switched on again the tag sends more (scrolling and clicks on links to
+other hosts, when the modules were on that morning), and the sentence has to
+be measured and written again. The test fails if the sentence promises that
+nothing else is collected, or that nothing is sent after "Decline": a later
+"Decline" from the footer does not stop a hit the tag already holds.
 
 `test/address-guards.test.mjs` and `e2e/address.spec.mjs` check the view in
 the address (`test/filters.test.mjs` has the filters themselves). The search
