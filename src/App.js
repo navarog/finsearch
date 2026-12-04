@@ -116,7 +116,7 @@ function App() {
       </InfiniteScroll>
       {/* The footer waits until the whole list is shown; while more cards
           load on scroll it would keep jumping away. SiteNote above the
-          cards carries the disclaimer and the sister links meanwhile. */}
+          cards carries the sister links meanwhile. */}
       {!hasMore && (
         <div className="page-edge">
           <Footer site="finsearch" rulings referrerPolicy={linkReferrer} />

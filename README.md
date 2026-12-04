@@ -165,8 +165,10 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/t
 
 ## Footer and sister sites
 
-A short line above the cards and the footer after the last card say that
-this is not an official Stonemaier product and link the other card searches.
+A short row of links above the cards and the footer after the last card link
+the other card searches. The footer also says that this is not an official
+Stonemaier Games app, in the words of Wingsearch's footer; nothing above the
+cards says it (`e2e/footer.spec.mjs` checks both).
 `src/footer/sites.json` lists the four card searches (Wingspan, Wyrmspan,
 Finspan, Expeditions) with their addresses. The same file is in the
 wyrmsearch, finsearch and expeditions repos, and `test/footer.test.mjs`, also

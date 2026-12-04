@@ -1,7 +1,8 @@
-// The footer and the short note under the search panel. Both say that this
-// is a fan site, not an official Stonemaier product, and link the sister
-// card searches. The list of sites is sites.json, the same file in every
-// repo (test/footer.test.mjs checks it), so only `site` differs per repo.
+// The footer and the short row of links under the search panel. The footer
+// says that this is a fan site, not an official Stonemaier Games app, in the
+// words of Wingsearch's footer; both link the sister card searches. The list
+// of sites is sites.json, the same file in every repo (test/footer.test.mjs
+// checks it), so only `site` differs per repo.
 import "./Footer.css";
 import sites from "./sites.json";
 import { openAnalyticsChoice } from "../consent/consent";
@@ -30,15 +31,13 @@ function SisterLinks({ current, referrerPolicy }) {
 }
 
 // Shown at once, above the cards, so nobody has to scroll to the end of the
-// list to find the disclaimer or the other sites.
+// list to find the other sites. It holds no notice: that stands in the footer.
 export function SiteNote({ site, referrerPolicy }) {
   return (
-    <aside className="site-note" aria-label="About this site">
-      <span>This is not an official Stonemaier product.</span>{" "}
-      <span className="site-note-more">
-        More: <SisterLinks current={site} referrerPolicy={referrerPolicy} />
-      </span>
-    </aside>
+    <nav className="site-note" aria-label="Other card searches">
+      <span>Other games:</span>{" "}
+      <SisterLinks current={site} referrerPolicy={referrerPolicy} />
+    </nav>
   );
 }
 
@@ -48,9 +47,8 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
   return (
     <footer className="site-footer">
       <p>
-        <strong>This is not an official Stonemaier product.</strong> This site
-        is a fan-made card search for {site.game}. {site.game} and its card
-        names, text and art belong to Stonemaier Games; see the{" "}
+        This site is a fan-made card search for {site.game}. {site.game} and
+        its card names, text and art belong to Stonemaier Games; see the{" "}
         <a href={site.gamePage}>{site.game} page on stonemaiergames.com</a>.
       </p>
       {rulings && (
@@ -63,6 +61,12 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
       <nav aria-label="Card searches for other Stonemaier games">
         Card searches for other games: <SisterLinks current={id} referrerPolicy={referrerPolicy} />
       </nav>
+      {/* Wingsearch's line with this site's game, and where Wingsearch has
+          it: a plain line of its own, the last one before the settings. */}
+      <p className="site-notice">
+        This is not an official Stonemaier Games app and has no official
+        connection to {site.game}
+      </p>
       <p>
         <a href={site.source}>Source code on GitHub</a>
         {" · "}
