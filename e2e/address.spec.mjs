@@ -284,6 +284,24 @@ test.describe("an old link, with q for the search text", () => {
     await expect(page).toHaveURL("about:blank");
   });
 
+  test("shows the analytics question with the first list, like any other link", async ({ page }) => {
+    // The address is put right before anything is drawn, so the question
+    // does not have to wait for it and push the cards down a moment later.
+    await page.addInitScript((entries) => {
+      window.drawn = [];
+      new MutationObserver(() => {
+        if (!document.querySelector(entries)) return;
+        const now = document.querySelector(".consent-banner") ? "the list and the question" : "the list alone";
+        if (window.drawn.at(-1) !== now) window.drawn.push(now);
+      }).observe(document, { childList: true, subtree: true });
+    }, ".cards-container .card");
+    await page.goto("./?q=shark&zone=twilight");
+    await expect(page.getByRole("region", { name: "May we count your visit?" })).toBeVisible();
+    await pageAtRest(page);
+    expect(await page.evaluate(() => window.drawn)).toEqual(["the list and the question"]);
+    expectHealthyPage(page);
+  });
+
   test("a new search is written with find, and q does not come back", async ({ page }) => {
     await page.goto("./?q=shark");
     await expect(searchBox(page)).toHaveValue("shark");
