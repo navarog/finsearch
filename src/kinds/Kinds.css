@@ -1,0 +1,119 @@
+/* The count chips beside the search field, the line under them and the note
+   for an empty list (Kinds.jsx). The same file in wyrmsearch, finsearch and
+   expeditions. Each site's own Search.css sets the chips' font, size and
+   gaps under .search-count. */
+
+/* A chip is a button that looks like the count it was. :where() weighs
+   nothing, so the site's .search-count rules stand. */
+:where(.kind-chip) {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Under a pointer a chip shows that it is a button. */
+@media (hover: hover) {
+  .kind-chip:hover {
+    background-color: #e6e9de;
+    box-shadow: 0 0 0 3px #e6e9de;
+  }
+}
+
+/* A kind that was picked: a quiet fill, drawn round the chip without moving
+   anything. */
+.kind-chip.picked {
+  background-color: #d9ddce;
+  box-shadow: 0 0 0 3px #d9ddce;
+}
+
+/* A kind that is not in the list: its number is grey and its icon faded.
+   The grey is a colour, not an opacity: #5f5f5f is 5.8:1 on the panel's
+   #f5f6f1 and 5.1:1 on the fill under a pointer, where the half-transparent
+   text before was under 4.5:1. No line through the number: in the sites'
+   narrow fonts a struck 20 reads as 28. */
+.kind-chip.out {
+  color: #5f5f5f;
+}
+
+.kind-chip.out img,
+.kind-chip.out svg {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+.kind-chip:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 4px;
+}
+
+/* The line under the chips is a second row of the panel's header. */
+.search-container .MuiAccordionSummary-content {
+  flex-wrap: wrap;
+}
+
+.kinds-shown {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  box-sizing: border-box;
+  padding-right: 10px;
+  color: #2b2b2b;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.kinds-shown.on {
+  margin-top: 8px;
+}
+
+/* "Show all" and the button of the note: the look of the answers to the
+   analytics question (src/consent/Consent.css), a little smaller. */
+.kinds-button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid #2b2b2b;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #2b2b2b;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .kinds-button:hover {
+    background-color: #e8e9e3;
+  }
+}
+
+.kinds-button:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+}
+
+/* The note above the cards: the light panel of the name suggestions
+   (src/suggest/Suggest.css), so it reads on any part of the background. */
+.hidden-matches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background-color: rgba(245, 246, 241, 0.95);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  color: #2b2b2b;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}

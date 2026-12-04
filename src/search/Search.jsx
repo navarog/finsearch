@@ -24,6 +24,7 @@ import "./Search.scss";
 import cards from "../assets/cards.json";
 import { hasRulings } from "../rulings/rulings";
 import { nameSuggester, suggestIds } from "../suggest/suggest.mjs";
+import { KindChips, ShownKinds } from "../kinds/Kinds";
 
 import FishFromHand from "../assets/icons/FishFromHand.svg";
 import StarterIcon from "../assets/icons/StarterIcon.svg";
@@ -61,40 +62,79 @@ const searchText = textSearch(cards);
 // Built on the first search that finds nothing; see src/suggest/suggest.mjs.
 const names = nameSuggester(cards);
 
+// The count chips of the header, in the order they are drawn: one per value
+// of the "group" filter in filters.mjs. See src/kinds/.
+export const KINDS = [
+  { key: "main", one: "main card", many: "main cards", face: <img src={FishFromHand} alt="Cards" /> },
+  {
+    key: "starter",
+    one: "starter card",
+    many: "starter cards",
+    face: <img src={StarterIcon} alt="Starters" />,
+  },
+  {
+    key: "forage",
+    one: "forage fish",
+    many: "forage fish",
+    tip: "forage fish printed on the ocean mat",
+    className: "forage-count",
+    face: <span className="forage-label">mat</span>,
+  },
+];
+
 export function handleSearch(state, query) {
   const searchedIds = query.text
     ? searchText(query.text)
     : Object.values(state.allCards).map((card) => card.id);
-  const passesFilters = (id) => matches(query, state.allCards[id]);
-
   // A text that matched nothing at all, before any filter, is most often a
   // misspelt name: show the closest names that pass the same filters, in
   // order of closeness. A text that matched anything keeps its own result,
   // even when the filters leave nothing of it.
-  //
-  // The six closest with rulings are chosen apart from the six closest, so
-  // that "Has rulings" counts and shows the closest ones it has, not the few of
-  // the six that happen to have rulings. App uses `guessIdsWithRulings` instead
-  // of filtering `filteredCardIds`.
-  if (query.text && !searchedIds.length) {
-    const all = suggestIds(names, query.text, passesFilters);
-    const withRulings = suggestIds(names, query.text, (id) => passesFilters(id) && hasRulings(id));
+  const nothingMatches = !!query.text && !searchedIds.length;
+
+  // The list with the decks of `group` in it.
+  const listFor = (group) => {
+    const view = { ...query, group };
+    const passesFilters = (id) => matches(view, state.allCards[id]);
+
+    // The six closest with rulings are chosen apart from the six closest, so
+    // that "Has rulings" counts and shows the closest ones it has, not the few of
+    // the six that happen to have rulings. App uses `guessIdsWithRulings` instead
+    // of filtering `filteredCardIds`.
+    if (nothingMatches) {
+      const all = suggestIds(names, query.text, passesFilters);
+      const withRulings = suggestIds(names, query.text, (id) => passesFilters(id) && hasRulings(id));
+      return {
+        filteredCardIds: all.ids,
+        guessIdsWithRulings: withRulings.ids,
+        guessFor: all.guess || withRulings.guess ? query.text : null,
+      };
+    }
+
+    const filteredIds = searchedIds.filter(passesFilters);
+
     return {
-      ...state,
-      filteredCardIds: all.ids,
-      guessIdsWithRulings: withRulings.ids,
-      guessFor: all.guess || withRulings.guess ? query.text : null,
+      filteredCardIds: sortIds(filteredIds, state.allCards, query.sortBy, query.sortOrder),
+      guessIdsWithRulings: null,
+      guessFor: null,
     };
+  };
+
+  // What each deck that is not in the list would add to it, and what it
+  // would add with "Has rulings" on. Its count chip shows that number, and
+  // the page offers these when the list is empty (src/kinds/).
+  const hiddenIds = {};
+  const hiddenIdsWithRulings = {};
+  for (const kind of Object.keys(query.group).filter((kind) => !query.group[kind])) {
+    const withKind = listFor({ ...query.group, [kind]: true });
+    const ofKind = (id) => state.allCards[id].group === kind;
+    hiddenIds[kind] = withKind.filteredCardIds.filter(ofKind);
+    hiddenIdsWithRulings[kind] = (
+      withKind.guessIdsWithRulings || withKind.filteredCardIds.filter(hasRulings)
+    ).filter(ofKind);
   }
 
-  const filteredIds = searchedIds.filter(passesFilters);
-
-  return {
-    ...state,
-    filteredCardIds: sortIds(filteredIds, state.allCards, query.sortBy, query.sortOrder),
-    guessIdsWithRulings: null,
-    guessFor: null,
-  };
+  return { ...state, ...listFor(query.group), hiddenIds, hiddenIdsWithRulings, nothingMatches };
 }
 
 // The labels and icons of the panel sections. The values and how they match
@@ -238,7 +278,7 @@ function FilterSection({ filter, query, setQuery, counts }) {
 
 // The view itself (`query`) is kept by App, which keeps it in the address
 // bar; see useViewInAddress.js and filters.mjs.
-function Search({ cardState, triggerSearch, shownCardIds, query, setQuery }) {
+function Search({ cardState, triggerSearch, shownCardIds, hiddenIds, query, setQuery }) {
   useEffect(() => {
     triggerSearch(query);
   }, [query, triggerSearch]);
@@ -256,10 +296,13 @@ function Search({ cardState, triggerSearch, shownCardIds, query, setQuery }) {
     query.sortBy !== "number" ||
     query.sortOrder !== "asc";
 
-  const toggleGroup = (group) => (e) => {
-    setQuery({ ...query, group: { ...query.group, [group]: !query.group[group] } });
-    e.stopPropagation();
-  };
+  // A chip counts what the list holds of its deck, or would hold if the
+  // deck were in it. App passes what the decks that are out would add,
+  // after the "Has rulings" switch like the list itself.
+  const kindCounts = { ...counts.group };
+  for (const [kind, ids] of Object.entries(hiddenIds || cardState.hiddenIds || {}))
+    kindCounts[kind] = ids.length;
+  const setKinds = (group) => setQuery({ ...query, group });
 
   const theme = createTheme({
     typography: {
@@ -285,36 +328,9 @@ function Search({ cardState, triggerSearch, shownCardIds, query, setQuery }) {
                   placeholder="Search the cards by their names"
                   onClick={(e) => e.stopPropagation()}
                 />
-              <div className="search-count-container">
-                <Tooltip title="Main cards">
-                  <div
-                    className={`search-count ${query.group.main ? "" : "disabled"}`}
-                    onClick={toggleGroup("main")}
-                  >
-                    {counts.group.main}
-                    <img src={FishFromHand} alt="Cards" />
-                  </div>
-                </Tooltip>
-                <Tooltip title="Starter cards">
-                  <div
-                    className={`search-count ${query.group.starter ? "" : "disabled"}`}
-                    onClick={toggleGroup("starter")}
-                  >
-                    {counts.group.starter}
-                    <img src={StarterIcon} alt="Starters" />
-                  </div>
-                </Tooltip>
-                <Tooltip title="Forage fish printed on the ocean mat">
-                  <div
-                    className={`search-count forage-count ${query.group.forage ? "" : "disabled"}`}
-                    onClick={toggleGroup("forage")}
-                  >
-                    {counts.group.forage}
-                    <span className="forage-label">mat</span>
-                  </div>
-                </Tooltip>
-              </div>
+              <KindChips kinds={KINDS} selection={query.group} counts={kindCounts} onChange={setKinds} />
             </div>
+            <ShownKinds kinds={KINDS} selection={query.group} onChange={setKinds} />
           </AccordionSummary>
           <AccordionDetails>
             Filter by the abilities

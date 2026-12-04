@@ -1,0 +1,133 @@
+// The count chips beside the search field, the line under them that says
+// what is shown, and the note for an empty list. The rule and the words are
+// in kinds.mjs. The same file in wyrmsearch, finsearch and expeditions
+// (test/count-chips.test.mjs pins it); each site hands in its own `kinds`:
+// `{ key, one, many, tip, face, className }`, where `face` is what the chip
+// draws after its number (the kind's icon, or a word).
+//
+// The chips sit in the header of the search panel, which opens the panel
+// when it is clicked, so every click here stops at its button.
+import { Tooltip } from "@mui/material";
+import {
+  afterClick,
+  allShown,
+  chipName,
+  clickDoes,
+  clickSays,
+  hiddenMatches,
+  isPicked,
+  showAll,
+  showAlso,
+  shownSentence,
+} from "./kinds.mjs";
+import "./Kinds.css";
+
+// A button that goes away when it is used takes the keyboard's place on the
+// page with it. After a key press (a click without a pointer has detail 0)
+// the place moves to a chip, which says the new state.
+const focusChip = (event, kind) => {
+  if (event.detail !== 0) return;
+  const chips = [...document.querySelectorAll(".kind-chip")];
+  (chips.find((chip) => chip.dataset.kind === kind) || chips[0])?.focus();
+};
+
+/**
+ * One button per kind: its count and its face. `counts[kind]` is what the
+ * list holds of the kind, or would hold if the kind were in it. A kind that
+ * is not in the list is drawn grey; `aria-pressed` says a kind was picked.
+ * `onChange` gets the new selection.
+ */
+export function KindChips({ kinds, selection, counts, onChange }) {
+  return (
+    <div className="search-count-container">
+      {kinds.map((kind) => {
+        const count = counts[kind.key] || 0;
+        const state = !selection[kind.key] ? "out" : isPicked(selection, kind.key) ? "picked" : "";
+        return (
+          // Above the chip and not in the way of a click: the line with
+          // "Show all" comes up right under the chips.
+          <Tooltip
+            key={kind.key}
+            title={clickSays(clickDoes(selection, kind.key), kind)}
+            placement="top"
+            disableInteractive
+          >
+            <button
+              type="button"
+              className={["search-count", "kind-chip", kind.className, state].filter(Boolean).join(" ")}
+              data-kind={kind.key}
+              aria-pressed={state === "picked"}
+              aria-label={chipName(kind, count, selection)}
+              onClick={(event) => {
+                event.stopPropagation();
+                onChange(afterClick(selection, kind.key));
+              }}
+            >
+              {count}
+              {typeof kind.face === "function" ? kind.face(count) : kind.face}
+            </button>
+          </Tooltip>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Under the chips, while some kind is not in the list: which kinds are
+ * shown, and the one click back to all of them. The line itself is always
+ * on the page, empty, so that a screen reader hears it fill.
+ */
+export function ShownKinds({ kinds, selection, onChange }) {
+  const all = allShown(selection);
+  return (
+    <div className={`kinds-shown${all ? "" : " on"}`}>
+      <span role="status" id="kinds-shown-text">
+        {shownSentence(kinds, selection)}
+      </span>
+      {!all && (
+        <button
+          type="button"
+          className="kinds-button"
+          aria-describedby="kinds-shown-text"
+          onClick={(event) => {
+            event.stopPropagation();
+            onChange(showAll(selection));
+            focusChip(event);
+          }}
+        >
+          Show all
+        </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Above the cards, when the list is empty and kinds that are not in it hold
+ * what was searched for: says so and offers them in one click. `hiddenIds`
+ * and `guess` are as kinds.mjs's hiddenMatches takes them; pass `hiddenIds`
+ * only while the list is empty.
+ */
+export function HiddenMatches({ kinds, selection, hiddenIds, guess, onChange }) {
+  const hidden = hiddenMatches(kinds, hiddenIds, guess);
+  return (
+    <div role="status">
+      {hidden && (
+        <p className="hidden-matches">
+          {hidden.sentence}{" "}
+          <button
+            type="button"
+            className="kinds-button"
+            onClick={(event) => {
+              onChange(showAlso(selection, hidden.kinds));
+              focusChip(event, hidden.kinds[0]);
+            }}
+          >
+            {hidden.button}
+          </button>
+        </p>
+      )}
+    </div>
+  );
+}
