@@ -12,14 +12,17 @@ function siteById(id) {
   return site;
 }
 
-function SisterLinks({ current }) {
+// `referrerPolicy`: the sister sites are on this site's origin, so a link to
+// one hands it this page's whole address as the referrer. A site that keeps
+// its view in the address passes "origin" while the address holds a view.
+function SisterLinks({ current, referrerPolicy }) {
   return (
     <ul className="site-links">
       {sites
         .filter((s) => s.id !== current)
         .map((s) => (
           <li key={s.id}>
-            <a href={s.url}>{s.game} cards</a>
+            <a href={s.url} referrerPolicy={referrerPolicy}>{s.game} cards</a>
           </li>
         ))}
     </ul>
@@ -28,19 +31,19 @@ function SisterLinks({ current }) {
 
 // Shown at once, above the cards, so nobody has to scroll to the end of the
 // list to find the disclaimer or the other sites.
-export function SiteNote({ site }) {
+export function SiteNote({ site, referrerPolicy }) {
   return (
     <aside className="site-note" aria-label="About this site">
       <span>This is not an official Stonemaier product.</span>{" "}
       <span className="site-note-more">
-        More: <SisterLinks current={site} />
+        More: <SisterLinks current={site} referrerPolicy={referrerPolicy} />
       </span>
     </aside>
   );
 }
 
 // Shown after the last card, once the whole list is on screen.
-export default function Footer({ site: id, rulings = false }) {
+export default function Footer({ site: id, rulings = false, referrerPolicy }) {
   const site = siteById(id);
   return (
     <footer className="site-footer">
@@ -58,7 +61,7 @@ export default function Footer({ site: id, rulings = false }) {
         </p>
       )}
       <nav aria-label="Card searches for other Stonemaier games">
-        Card searches for other games: <SisterLinks current={id} />
+        Card searches for other games: <SisterLinks current={id} referrerPolicy={referrerPolicy} />
       </nav>
       <p>
         <a href={site.source}>Source code on GitHub</a>
