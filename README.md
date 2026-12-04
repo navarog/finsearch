@@ -75,7 +75,6 @@ after a reload, the footer link that asks again, the keyboard, and that the
 banner covers neither the search box nor the first row of cards.
 `src/consent/` and that spec are the same in the three React repos;
 `test/consent.test.mjs` pins them, like the footer's list of sites.
-
 `test/consent-words.test.mjs` holds the sentence in that banner to what
 Google's tag sends by itself. With "Enhanced measurement" on in the Analytics
 property, as it was on 4 Dec 2026, the tag reports more than visits and page
