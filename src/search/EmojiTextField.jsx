@@ -123,6 +123,7 @@ const EmojiTextField = ({ query, setQuery, ...props }) => {
                     endAdornment: query.text && (
                         <InputAdornment position="end">
                             <IconButton
+                                aria-label="Clear the search"
                                 onClick={() => setQuery({ ...query, text: "" })}
                                 edge="end"
                                 size="small"
