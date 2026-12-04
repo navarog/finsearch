@@ -2,10 +2,12 @@
 // contrast is known. e2e/contrast.mjs must give 21:1 for black on white, tell
 // #767676 on white (4.54:1, just over the line) from #777777 (4.48:1, just
 // under), and follow a see-through colour, a tinted ground, a faded layer and
-// a field's placeholder to what is on screen. No page of the site is opened.
+// a field's placeholder to what is on screen. It must say so when it meets a
+// colour it does not read, and must not wait for an animation that has no
+// end. No page of the site is opened.
 // The same file in wyrmsearch, finsearch and expeditions.
 import { test, expect } from "./fixtures.mjs";
-import { textsIn, expectReadable } from "./contrast.mjs";
+import { textsIn, steadyTexts, expectReadable } from "./contrast.mjs";
 
 const PAGE = `<!doctype html>
 <html style="background: #ffffff">
@@ -19,6 +21,8 @@ const PAGE = `<!doctype html>
   <p id="passes" style="color: #767676">the faintest grey that passes</p>
   <p id="fails" style="color: #777777">one step fainter</p>
   <p id="see-through" style="color: rgba(0, 0, 0, 0.6)">black at 60%</p>
+  <p id="mixed" style="color: color-mix(in srgb, #000000 60%, #ffffff)">black mixed with white</p>
+  <p id="filled" style="color: #000000; -webkit-text-fill-color: #777777">black, filled with a grey</p>
   <div style="background: #f5f6f1"><div style="background: rgba(0, 0, 0, 0.12)">
     <p id="tinted" style="color: #1976d2">blue on a ground darkened by 12%</p>
   </div></div>
@@ -32,8 +36,28 @@ const PAGE = `<!doctype html>
   <input id="typed" value="typed text" style="color: #767676; background: #ffffff">
   <button id="off" disabled style="color: #cccccc; background: #dddddd">cannot be pressed</button>
   <div style="background-image: linear-gradient(#ffffff, #000000)"><p id="on-a-gradient">on a gradient</p></div>
+  <p id="oklch" style="color: oklch(0.95 0.01 100)">a colour the reading does not know</p>
+  <div style="background: oklch(0.2 0.01 100)"><p id="on-oklch" style="color: #333333">on a ground the reading does not know</p></div>
   <p id="hidden" style="visibility: hidden">not shown</p>
   <p id="no-colour" style="color: transparent">no colour</p>
+</body></html>`;
+
+// A page that does not stand still: a spinner that turns for ever, one that is
+// paused, and a text that grows by a pixel a second for ten minutes.
+const MOVING = `<!doctype html>
+<html style="background: #ffffff">
+<head><style>
+  body { margin: 0; font: 16px sans-serif; color: #000000; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes grow { to { font-size: 616px; } }
+  #spinner, #paused { display: inline-block; width: 16px; height: 16px; }
+  #spinner { animation: turn 1s linear infinite; }
+  #paused { animation: turn 1s linear infinite paused; }
+  #growing { position: absolute; top: 100px; white-space: nowrap; animation: grow 600s linear; }
+</style></head>
+<body>
+  <p id="beside-a-spinner"><span id="spinner"></span><span id="paused"></span> a text beside a spinner</p>
+  <p id="growing">a text that does not come to rest</p>
 </body></html>`;
 
 test.beforeEach(async ({ page }) => {
@@ -52,6 +76,10 @@ test("known pairs of colours give the known ratios", async ({ page }) => {
   expect(await one("passes")).toMatchObject({ ratio: 4.54, line: 4.5 });
   expect(await one("fails")).toMatchObject({ ratio: 4.48, line: 4.5 });
   expect(await one("see-through")).toMatchObject({ colour: "#666666", ground: "#ffffff", ratio: 5.74 });
+  // color-mix() in sRGB comes out of the browser as color(srgb 0.4 0.4 0.4).
+  expect(await one("mixed")).toMatchObject({ colour: "#666666", ground: "#ffffff", ratio: 5.74 });
+  // The letters are painted in the fill colour, not in the colour.
+  expect(await one("filled")).toMatchObject({ colour: "#777777", ratio: 4.48 });
   expect(await one("tinted")).toMatchObject({ colour: "#1976d2", ground: "#d8d8d4", ratio: 3.23 });
   expect(await one("faded")).toMatchObject({ colour: "#ffffff", ground: "#808080", ratio: 3.98 });
   expect(await one("hint")).toMatchObject({ kind: "placeholder", colour: "#666666", ratio: 5.74 });
@@ -73,7 +101,11 @@ test("what is not on screen is not read, and what cannot be judged is said", asy
   expect(await read(page, "no-colour")).toEqual([]);
   expect((await read(page, "off"))[0]).toMatchObject({ disabled: true });
   expect((await read(page, "on-a-gradient"))[0]).toMatchObject({ picture: true });
-  expect((await read(page, "black"))[0]).toMatchObject({ disabled: false, picture: false });
+  // A colour in oklch() is on screen, but not one this reading works out: the
+  // row is there, without a ratio, and names the colour.
+  expect(await read(page, "oklch")).toEqual([expect.objectContaining({ unread: expect.stringMatching(/^oklch\(/), colour: null, ratio: null })]);
+  expect(await read(page, "on-oklch")).toEqual([expect.objectContaining({ unread: expect.stringMatching(/^oklch\(/), ground: null, ratio: null })]);
+  expect((await read(page, "black"))[0]).toMatchObject({ disabled: false, picture: false, unread: null });
 });
 
 test("the check fails for a text under its line and passes for one over it", async ({ page }) => {
@@ -83,7 +115,21 @@ test("the check fails for a text under its line and passes for one over it", asy
   await expect(expectReadable(page.locator("#fails"), "the grey that fails")).rejects.toThrow(/texts under their line/);
   await expect(expectReadable(page.locator("#small-bold"), "bold type that is not large")).rejects.toThrow(/texts under their line/);
   await expect(expectReadable(page.locator("#faint-hint"), "a faint hint")).rejects.toThrow(/texts under their line/);
+  await expect(expectReadable(page.locator("#filled"), "black, filled with a grey that fails")).rejects.toThrow(/texts under their line/);
   await expect(expectReadable(page.locator("#on-a-gradient"), "a text on a gradient")).rejects.toThrow(/picture or gradient/);
+  // Near-white on white and dark on dark, both written in oklch(): the check
+  // does not pass what it cannot read.
+  await expect(expectReadable(page.locator("#oklch"), "a colour in oklch")).rejects.toThrow(/cannot read/);
+  await expect(expectReadable(page.locator("#on-oklch"), "a ground in oklch")).rejects.toThrow(/cannot read/);
   // The whole page holds texts under their line, so it fails as a whole too.
   await expect(expectReadable(page.locator("body"), "the whole page")).rejects.toThrow();
+});
+
+test("an animation without an end does not hold the reading up, and a text that never rests is named", async ({ page }) => {
+  await page.setContent(MOVING);
+  // Waiting for every animation to end would wait here until the test runs
+  // out of time.
+  const rows = await steadyTexts(page.locator("#beside-a-spinner"));
+  expect(rows).toEqual([expect.objectContaining({ text: "a text beside a spinner", ratio: 21 })]);
+  await expect(steadyTexts(page.locator("#growing"))).rejects.toThrow(/did not come to rest; still running: .*grow/);
 });

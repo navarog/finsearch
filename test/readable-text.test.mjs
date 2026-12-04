@@ -14,8 +14,8 @@ import { readFileSync } from "node:fs";
 const sha256 = (path) => createHash("sha256").update(readFileSync(new URL(`../${path}`, import.meta.url))).digest("hex");
 
 const SHARED = {
-  "e2e/contrast.mjs": "e1d36985e404ba8e8f99a95720e662bfb2e58ef575be3fde6baf77d1a1bfe878",
-  "e2e/contrast.spec.mjs": "b153386b3a44ee5fe99cfd4e1ea4118043c5bded288e2f41cfb5ff4d43ed2813",
+  "e2e/contrast.mjs": "4d2576df02960125f39946cab78c5d3a1043999c5f7bcd8962fd57a0bc849eb1",
+  "e2e/contrast.spec.mjs": "71d592ebc6cb54c9b9bce47d74d79e3235f9ded47079cd1db475721cfb57ba9e",
 };
 
 test("the contrast reading and its control are the same in all three repos", () => {

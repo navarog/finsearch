@@ -134,7 +134,9 @@ of the filter panel as it opens and with every group cleared. It reads the
 colours the browser computed for each text and for the ground under it and
 requires the contrast line of WCAG 2: 4.5:1, or 3:1 for large text. A button
 that cannot be pressed has no line there and is left out; the count chips
-beside the field and the faces of the cards are not looked at.
+beside the field and the faces of the cards are not looked at. A text the
+reading cannot judge fails the check too: one over a picture or a gradient,
+or one whose colour is written in a way it does not read (`oklch()`, for one).
 `e2e/contrast.mjs` does the reading, and `e2e/contrast.spec.mjs` holds it
 against colours whose contrast is known; both are the same in the three React
 repos and pinned by `test/readable-text.test.mjs`.
