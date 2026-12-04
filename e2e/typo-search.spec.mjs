@@ -87,10 +87,10 @@ test("a shared link with a typo shows the same guesses, and Back and Forward wor
   // A filter is one Back step; the guesses follow it both ways.
   await openFilters(page);
   await chip(page, "Expansion", "Base game").click();
-  await expect(page).toHaveURL(/\?q=anglerfsh&expansion=sr$/);
+  await expect(page).toHaveURL(/\?find=anglerfsh&expansion=sr$/);
   await expect(titles(page)).toHaveText(["Prickly Anglerfish", "Fanfin Anglerfish"]);
   await page.goBack();
-  await expect(page).toHaveURL(/\?q=anglerfsh$/);
+  await expect(page).toHaveURL(/\?find=anglerfsh$/);
   await expect(titles(page)).toHaveText(ANGLERFISH);
   await page.goForward();
   await expect(titles(page)).toHaveText(["Prickly Anglerfish", "Fanfin Anglerfish"]);
