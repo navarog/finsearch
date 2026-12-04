@@ -1,35 +1,36 @@
 // What the consent bar tells a visitor is collected. The same test is in
-// wyrmsearch, finsearch and expeditions, like the bar itself.
+// wyrmsearch and finsearch, like the sentence; expeditions has its own.
 //
-// The sentence has to hold for what Google's tag sends by itself, not only for
-// what the site's code hands to it. On 4 Dec 2026 the tags Google served for
-// the three sites had every "Enhanced measurement" module switched on, and on
-// a local build, with every outside request stopped, they asked to send:
-//   page_view            on a load and on every change of the address the
-//                        tag sees, with the address (on wyrmsearch and
-//                        finsearch it holds the search and the filters) and
-//                        the address before
-//   view_search_results  on a load, with the search text found in the address
-//   scroll               at most once per page load, when the bottom of the
-//                        window is 90% of the way down the page as the page
-//                        stands at that moment: on load when the list fits
-//                        the window; on a long list, which grows as one
-//                        scrolls, it depends on how fast one scrolls
-//   click                on a link to another host, with the link's address
-//   user_engagement      when the page is left, with the time spent on it
-// An earlier sentence ended "Nothing else is collected", which those settings
-// do not keep. If Enhanced measurement is switched off in the Analytics
-// properties the sentence can be shorter again; look at what the tag sends
-// before changing it, and change this test with it.
+// The sentence has to hold for what Google's tag sends by itself, not for
+// what the site's code hands to it. It describes the tag with "Enhanced
+// measurement" switched off in the Analytics property, as Google served it
+// on 4 Dec 2026 (the copy read was fetched at 09:34 UTC). If a module is
+// switched on again, the sentence must be measured and written again.
+// On a local build, with every outside request stopped, that tag asked to
+// send:
+//   page_view        on each page load, with the address as it stands then
+//   user_engagement  when the page is left, with the time spent on it and
+//                    the address as it stands then, which holds a search
+//                    typed and the filters switched since the load
+// and nothing for scrolling, for a click on a link, or at the moment a
+// search is typed or a filter switched. Until that morning the modules were
+// on, and the tag also sent scroll, click (on a link to another host) and
+// view_search_results, and a page_view on every change of the address; the
+// sentence then named scrolling and clicks.
+//
+// An earlier sentence ended "Nothing else is collected". Do not bring that
+// back: with the modules off, too, every hit carries more than the sentence
+// lists (a visitor id from a cookie, the language, the screen size, the
+// browser and the system, where the visitor came from).
 //
 // Decline. On a first visit nothing is asked of Google at all
 // (e2e/consent.spec.mjs). The bar is also shown from the footer's "Analytics
-// choice", after an earlier yes, and there the same tags did one thing more:
-// they hold a scroll or a click for up to about five seconds before sending
-// it, and a hit already held still left after the Decline, or when the page
-// was left. Nothing done after the Decline was in any request. So the sentence
-// says "After you decline, nothing you do is sent", and not "If you decline,
-// nothing is sent".
+// choice", after an earlier yes, and there the same tag did one thing more:
+// it holds the page view of a page loaded later in a visit for about five
+// seconds before sending it, and a page view already held still left after
+// the Decline, or when the page was left. Nothing done after the Decline was
+// in any request. So the sentence says "After you decline, nothing you do is
+// sent", and not "If you decline, nothing is sent".
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -39,8 +40,8 @@ const paragraphs = [...source.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1].r
 
 // The sentence that was read against the tag, whole.
 const CHECKED =
-  "If you accept, Google Analytics counts visits and page views (with each page's address, which can include your search), " +
-  "scrolling, and clicks on links that leave the site. After you decline, nothing you do is sent to Google Analytics. " +
+  "If you accept, Google Analytics counts visits and page views, with each page's address (which can include your search) " +
+  "and the time you spend on it. After you decline, nothing you do is sent to Google Analytics. " +
   "The site works the same either way.";
 
 test("the consent bar has one sentence about what is collected", () => {
@@ -55,9 +56,14 @@ test("the consent bar does not promise that nothing else is collected", () => {
 test("the consent bar names what Google's tag sends after Accept", () => {
   const said = paragraphs[0];
   assert.match(said, /^If you accept, Google Analytics counts visits and page views\b/);
-  assert.match(said, /each page's address, which can include your search/);
-  assert.match(said, /\bscrolling\b/);
-  assert.match(said, /clicks on links that leave the site/);
+  assert.match(said, /each page's address \(which can include your search\)/);
+  assert.match(said, /the time you spend on it\b/);
+});
+
+test("the consent bar names nothing the tag was not seen to send", () => {
+  // With Enhanced measurement off the tag sent nothing for scrolling or for
+  // a click.
+  assert.doesNotMatch(paragraphs[0], /scroll|click/i);
 });
 
 test("the consent bar promises for Decline what holds after a later Decline too", () => {
