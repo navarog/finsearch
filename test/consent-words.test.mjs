@@ -10,8 +10,11 @@
 //                        finsearch it holds the search and the filters) and
 //                        the address before
 //   view_search_results  on a load, with the search text found in the address
-//   scroll               at most once per page load, when 90% of the page has
-//                        been scrolled
+//   scroll               at most once per page load, when the bottom of the
+//                        window is 90% of the way down the page as the page
+//                        stands at that moment: on load when the list fits
+//                        the window; on a long list, which grows as one
+//                        scrolls, it depends on how fast one scrolls
 //   click                on a link to another host, with the link's address
 //   user_engagement      when the page is left, with the time spent on it
 // An earlier sentence ended "Nothing else is collected", which those settings
@@ -32,6 +35,12 @@ import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../src/consent/ConsentBanner.jsx", import.meta.url), "utf8");
 const paragraphs = [...source.matchAll(/<p>([\s\S]*?)<\/p>/g)].map((m) => m[1].replace(/\s+/g, " ").trim());
+
+// The sentence that was read against the tag, whole.
+const CHECKED =
+  "If you accept, Google Analytics counts visits and page views (with each page's address, which can include your search), " +
+  "scrolling, and clicks on links that leave the site. If you decline, nothing you do after that is sent to Google Analytics. " +
+  "The site works the same either way.";
 
 test("the consent bar has one sentence about what is collected", () => {
   assert.equal(paragraphs.length, 1, "expected one <p> in ConsentBanner.jsx");
@@ -55,4 +64,11 @@ test("the consent bar promises for Decline what holds after a later Decline too"
   assert.match(said, /If you decline, nothing you do after that is sent to Google Analytics\./);
   // Not true from the footer: a hit the tag already holds still leaves.
   assert.doesNotMatch(said, /nothing (is|will be|gets) sent/i);
+});
+
+test("the consent bar says the sentence that was checked, and no other", () => {
+  // The tests above know some wordings of a promise; a new one in other words
+  // would pass them. Any change of the sentence stops here, so that it is read
+  // against what the tag sends before this constant follows it.
+  assert.equal(paragraphs[0], CHECKED);
 });
