@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-FinSearch is a React SPA for searching and filtering Finspan trading card game cards. It's a purely static client-side app — all card data lives in `src/assets/cards.json`, indexed at runtime with FlexSearch for instant search results. There is no backend.
+FinSearch is a React SPA for searching and filtering the cards of Finspan, a board game with cards. It's a purely static client-side app — all card data lives in `src/assets/cards.json`, indexed at runtime with FlexSearch for instant search results. There is no backend.
 
 ## Commands
 
