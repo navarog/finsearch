@@ -28,7 +28,7 @@ function SisterLinks({ current, referrerPolicy }) {
         .filter((s) => s.id !== current)
         .map((s) => (
           <li key={s.id}>
-            <a href={s.url} referrerPolicy={referrerPolicy}>{t("{game} cards", { game: s.game })}</a>
+            <a href={s.url} referrerPolicy={referrerPolicy}>{t.rich("{game} cards", { game: s.game })}</a>
           </li>
         ))}
     </ul>
@@ -52,7 +52,7 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
   const site = siteById(id);
   const t = useT();
   const game = site.game;
-  const link = (href) => (text, key) => <a key={key} href={href}>{text}</a>;
+  const link = (href) => (parts, key) => <a key={key} href={href}>{parts}</a>;
   return (
     <footer className="site-footer">
       <p>

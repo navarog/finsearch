@@ -58,6 +58,17 @@ const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const fill = (text, values) =>
   values ? text.replace(/\{(\w+)\}/g, (whole, name) => (has(values, name) ? String(values[name]) : whole)) : text;
 
+// The same as a list, each value a piece of its own: "{game} cards" with
+// { game: "Wyrmspan" } is ["Wyrmspan", " cards"].
+const fillInPieces = (text, values) =>
+  text
+    .split(/(\{\w+\})/)
+    .map((part) => {
+      const name = /^\{(\w+)\}$/.exec(part)?.[1];
+      return name !== undefined && has(values, name) ? String(values[name]) : part;
+    })
+    .filter((part) => part !== "");
+
 // "see the <link>rules page</link>." in pieces: text, and text inside a tag.
 // Tags do not nest.
 const pieces = (text) => {
@@ -110,15 +121,20 @@ function make(file) {
     return fill(text, { count, ...values });
   };
 
-  /** A text with parts inside tags: `values[tag]` is called with the part's
-   * text and a key, and what it returns stands in the part's place. Returns
-   * the list of pieces. */
+  /** A text as the list of its pieces, for a page that is put together
+   * from them. Each value is a piece of its own. A part inside a tag is
+   * handed to `values[tag]`, as the list of its own pieces and a key, and
+   * what that returns stands in the part's place.
+   *
+   * The values are pieces because the page was put together that way while
+   * the code said `{game} cards` between two tags, and a browser draws the
+   * line under a link piece by piece: only from the same pieces is the
+   * English site drawn to the pixel as it was. */
   t.rich = (text, values = {}) =>
-    pieces(find(text)).map((piece, key) =>
-      piece.tag && typeof values[piece.tag] === "function"
-        ? values[piece.tag](fill(piece.text, values), key)
-        : fill(piece.text, values)
-    );
+    pieces(find(text)).flatMap((piece, key) => {
+      const parts = fillInPieces(piece.text, values);
+      return piece.tag && typeof values[piece.tag] === "function" ? [values[piece.tag](parts, key)] : parts;
+    });
 
   /** The name in words of a card symbol, for those who cannot see it. */
   t.symbol = (name) => (typeof symbols[name] === "string" ? symbols[name] : name);

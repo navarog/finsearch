@@ -33,7 +33,7 @@ const readJson = (path) => JSON.parse(read(path));
 const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).digest("hex");
 
 const SHARED = {
-  "src/i18n/i18n.mjs": "9c54ebd717f92dadd371b8a83e3b1413de8e023ef158742da11ee3f59096980c",
+  "src/i18n/i18n.mjs": "2fdd5c148f1293fc598ec1c8bde8263e14e665a4d0bf865f215bbd31ec58817e",
   "src/i18n/files.js": "1e7db630236ee0b05aac5651c1c167d751d454ceb3901b3c76619d34a1e8ac41",
   "src/i18n/language.js": "628e9f4e13c23da34ec61ebc912d33ceac64bc41a9579cd9004377667ab0a16c",
   "scripts/i18n-texts.mjs": "08f39bfa7eed2edd92bb2020568a58d59c85a0d253798e5325f8aa3ffaf6b217",
@@ -63,9 +63,9 @@ test("English is what the code says: without a language every text comes back as
   assert.equal(t.plural(1, "{count} ruling", "{count} rulings"), "1 ruling");
   assert.equal(t.plural(0, "{count} ruling", "{count} rulings"), "0 rulings");
   assert.equal(t.plural(2, "{count} ruling for {title}", "{count} rulings for {title}", { title: "Moth" }), "2 rulings for Moth");
-  assert.deepEqual(t.rich("see the <page>{game} page</page>.", { game: "Wyrmspan", page: (text) => `[${text}]` }), [
+  assert.deepEqual(t.rich("see the <page>{game} page</page>.", { game: "Wyrmspan", page: (parts) => `[${parts.join("|")}]` }), [
     "see the ",
-    "[Wyrmspan page]",
+    "[Wyrmspan| page]",
     ".",
   ]);
   assert.equal(t.symbol("Egg"), "Egg");
@@ -124,7 +124,7 @@ test("a text with a count takes the form the language has for that count", () =>
 });
 
 test("a text with parts in tags keeps its parts, wherever the language puts them", () => {
-  const link = (text, key) => ({ link: text, key });
+  const link = (parts, key) => ({ link: parts, key });
   const t = translator({
     language: "de",
     texts: {
@@ -134,13 +134,28 @@ test("a text with parts in tags keeps its parts, wherever the language puts them
     },
   });
   assert.deepEqual(t.rich("see the <page>{game} page</page>.", { game: "Wyrmspan", page: link }), [
-    { link: "Seite zu Wyrmspan", key: 0 },
+    { link: ["Seite zu ", "Wyrmspan"], key: 0 },
     " ansehen.",
   ]);
-  assert.deepEqual(t.rich("<a>one</a> and <b>two</b>", { a: (text) => `a:${text}`, b: (text) => `b:${text}` }), ["b:zwei", ", ", "a:eins"]);
+  assert.deepEqual(t.rich("<a>one</a> and <b>two</b>", { a: ([text]) => `a:${text}`, b: ([text]) => `b:${text}` }), ["b:zwei", ", ", "a:eins"]);
   assert.deepEqual(t.rich("no <page>tag</page> left", { page: link }), ["ohne Verweis"]);
   // A tag nothing is given for is shown as its text.
-  assert.deepEqual(translator(null).rich("<a>one</a> and <b>two</b>", { a: (text) => `a:${text}` }), ["a:one", " and ", "two"]);
+  assert.deepEqual(translator(null).rich("<a>one</a> and <b>two</b>", { a: ([text]) => `a:${text}` }), ["a:one", " and ", "two"]);
+});
+
+// The page was put together from these pieces while the code said
+// `{game} cards` between two tags; see t.rich in src/i18n/i18n.mjs.
+test("a text in pieces keeps each value as a piece of its own", () => {
+  const t = translator(null);
+  assert.deepEqual(t.rich("{game} cards", { game: "Wingspan" }), ["Wingspan", " cards"]);
+  assert.deepEqual(t.rich("Team {number} of {game}", { number: 2, game: "Expeditions" }), ["Team ", "2", " of ", "Expeditions"]);
+  assert.deepEqual(t.rich("for {game}. {game} and", { game: "Finspan" }), ["for ", "Finspan", ". ", "Finspan", " and"]);
+  // A name that is not given stays as it is written; no piece is empty.
+  assert.deepEqual(t.rich("{game} cards"), ["{game}", " cards"]);
+  assert.deepEqual(t.rich("{a}{b}", { a: "", b: "b" }), ["b"]);
+  assert.deepEqual(t.rich("Close"), ["Close"]);
+  const de = translator({ language: "de", texts: { "{game} cards": "Karten von {game}" } });
+  assert.deepEqual(de.rich("{game} cards", { game: "Wingspan" }), ["Karten von ", "Wingspan"]);
 });
 
 test("capitals follow the language's own rules", () => {

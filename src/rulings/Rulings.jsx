@@ -44,22 +44,26 @@ export function RulingsDialog({ card, open, onClose }) {
               <li key={ruling.id}>
                 <p>{rulingText(ruling)}</p>
                 <p className="rulings-sources">
-                  {ruling.sources.map((source, index) => {
-                    // Who answered, and when: as the source has them.
-                    const author = `${source.author}${source.date ? `, ${source.date}` : ""}`;
-                    return (
-                      <a
-                        key={source.url}
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {index === 0
-                          ? t("Source: {author}", { author })
-                          : t("Source {number}: {author}", { number: index + 1, author })}
-                      </a>
-                    );
-                  })}
+                  {/* The label, then who answered and when, as the source
+                      has them. The colon stays here: the label, the colon,
+                      the space, the name and the date are the pieces the
+                      page was put together from before, and only from the
+                      same pieces is the line under the link drawn to the
+                      pixel as it was (see t.rich in src/i18n/i18n.mjs). A
+                      language that writes another colon needs the line as
+                      one text; see README, "Languages". */}
+                  {ruling.sources.map((source, index) => (
+                    <a
+                      key={source.url}
+                      href={source.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {index === 0 ? t("Source") : t("Source {number}", { number: index + 1 })}:{" "}
+                      {source.author}
+                      {source.date ? `, ${source.date}` : ""}
+                    </a>
+                  ))}
                 </p>
               </li>
             ))}

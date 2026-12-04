@@ -161,8 +161,13 @@ changes:
 - `t("Team {number}", { number })` puts values in by name;
 - `t.plural(count, "{count} ruling", "{count} rulings")` takes the form the
   language has for that count;
-- `t.rich("see the <page>{game} page</page>.", { game, page: (text, key) => … })`
-  keeps a link inside its sentence, wherever the language puts it;
+- `t.rich("see the <page>{game} page</page>.", { game, page: (parts, key) => … })`
+  keeps a link inside its sentence, wherever the language puts it. It gives
+  the text as a list of pieces, each value a piece of its own, which is how
+  the page was put together before. The links above the cards and in the
+  footer go through it: a browser draws the line under a link piece by
+  piece, and only from the same pieces are they drawn to the pixel as they
+  were;
 - `t.symbol("Egg")` names a card symbol for those who cannot see it;
 - `t.upper(name)` writes in capitals by the language's rules, and
   `t.sentenceEnd` is where it ends a sentence.
@@ -176,7 +181,7 @@ Not through the lookup, on purpose: the page's title, its description and
 the preview texts in `public/index.html` (see "Analytics" below); the
 site's name for a home screen (`manifest.json` and the tag beside it in
 `index.html`); the `<noscript>` line, which is shown only where no script
-runs; the names of the games; the latin names, the ranges of points (`1–2`), the names of those who gave a ruling; and numbers.
+runs; the names of the games; the latin names, the ranges of points (`1–2`), the names of those who gave a ruling, with the colon before and the date after them; and numbers.
 
 **A language is a file**, `public/i18n/<code>.js`, named in the list
 `public/i18n/languages.js`. The browser fetches them with its own
@@ -257,7 +262,11 @@ language.
 **Not here yet:** a control to pick a language, a remembered choice, the
 browser's language on a first visit, a mark on a text that is still English,
 and the layout for a language written from right to left (`dir` is set on
-`<html>`, nothing more).
+`<html>`, nothing more). The line that names a ruling's source is put
+together in `src/rulings/Rulings.jsx` as it was (`Source`, a colon, the
+name, the date), with only the label looked up, so that the line under the
+link is drawn to the pixel as before; a language that writes another colon
+needs it as one text, `Source: {author}`.
 
 ## Learn More
 
