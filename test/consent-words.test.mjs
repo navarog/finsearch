@@ -18,6 +18,14 @@
 // do not keep. If Enhanced measurement is switched off in the Analytics
 // properties the sentence can be shorter again; look at what the tag sends
 // before changing it, and change this test with it.
+//
+// Decline. On a first visit nothing is asked of Google at all
+// (e2e/consent.spec.mjs). The bar is also shown from the footer's "Analytics
+// choice", after an earlier yes, and there the same tags did one thing more:
+// they hold a scroll or a click for up to about five seconds before sending
+// it, and a hit already held still left after the Decline, or when the page
+// was left. Nothing done after the Decline was in any request. So the sentence
+// says "nothing you do after that", and not "nothing is sent".
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -42,7 +50,9 @@ test("the consent bar names what Google's tag sends after Accept", () => {
   assert.match(said, /clicks on links that leave the site/);
 });
 
-test("the consent bar says what Decline does, and no more than the browser tests show", () => {
-  // e2e/consent.spec.mjs: no request to Google before an answer or after Decline.
-  assert.match(paragraphs[0], /If you decline, nothing is sent to Google Analytics\./);
+test("the consent bar promises for Decline what holds after a later Decline too", () => {
+  const said = paragraphs[0];
+  assert.match(said, /If you decline, nothing you do after that is sent to Google Analytics\./);
+  // Not true from the footer: a hit the tag already holds still leaves.
+  assert.doesNotMatch(said, /nothing (is|will be|gets) sent/i);
 });

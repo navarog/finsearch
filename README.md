@@ -80,7 +80,8 @@ Google's tag sends by itself. With "Enhanced measurement" on in the Analytics
 property, as it was on 4 Dec 2026, the tag reports more than visits and page
 views: changes of the address, a search it finds in the address, scrolling
 and clicks on links to other hosts. The test fails if the sentence promises
-that nothing else is collected.
+that nothing else is collected, or that nothing is sent after "Decline": a
+later "Decline" from the footer does not stop a hit the tag already holds.
 
 `test/typo-search.test.mjs` checks the name suggestions (`src/suggest/`):
 when a search finds nothing, the closest names are shown under a note that
