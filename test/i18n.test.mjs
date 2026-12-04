@@ -33,7 +33,7 @@ const readJson = (path) => JSON.parse(read(path));
 const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).digest("hex");
 
 const SHARED = {
-  "src/i18n/i18n.mjs": "2fdd5c148f1293fc598ec1c8bde8263e14e665a4d0bf865f215bbd31ec58817e",
+  "src/i18n/i18n.mjs": "a56453b332e6ad97366c877ba0ca77fefa6943af15e6f0f1b7bf578a0a95d443",
   "src/i18n/files.js": "1e7db630236ee0b05aac5651c1c167d751d454ceb3901b3c76619d34a1e8ac41",
   "src/i18n/language.js": "628e9f4e13c23da34ec61ebc912d33ceac64bc41a9579cd9004377667ab0a16c",
   "scripts/i18n-texts.mjs": "08f39bfa7eed2edd92bb2020568a58d59c85a0d253798e5325f8aa3ffaf6b217",
@@ -141,6 +141,11 @@ test("a text with parts in tags keeps its parts, wherever the language puts them
   assert.deepEqual(t.rich("no <page>tag</page> left", { page: link }), ["ohne Verweis"]);
   // A tag nothing is given for is shown as its text.
   assert.deepEqual(translator(null).rich("<a>one</a> and <b>two</b>", { a: ([text]) => `a:${text}` }), ["a:one", " and ", "two"]);
+  // Also a tag with the name of something every object has: only what the
+  // values hold themselves is called.
+  assert.deepEqual(translator(null).rich("<toString>one</toString> and <constructor>two</constructor>", {}), ["one", " and ", "two"]);
+  const odd = translator({ language: "de", texts: { "see the <page>rules</page>": "<valueOf>Regeln</valueOf> <hasOwnProperty>ansehen</hasOwnProperty>" } });
+  assert.deepEqual(odd.rich("see the <page>rules</page>", { page: link }), ["Regeln", " ", "ansehen"]);
 });
 
 // The page was put together from these pieces while the code said
@@ -384,6 +389,13 @@ if (site === "finsearch") {
   const asBefore = (text, matchRows = true) =>
     text.split(new RegExp(matchRows ? `(${ROW}|${ENGLISH_PIECE})` : `(${ENGLISH_PIECE})`, "gi")).filter((piece) => piece && piece.trim());
 
+  // This holds the new cut against the old one, to show that the change of
+  // pattern changed no card. The old pattern knew the letters of English and
+  // ( ) + , : ' only. A later card whose ability holds another sign (a full
+  // stop, a hyphen, a slash) is cut whole by the new pattern and into bits
+  // by the old one: when this test fails on such a card and the page shows
+  // the ability right, the test has done its work and can go, with ROW,
+  // ENGLISH_PIECE and asBefore.
   test("every English ability is cut into the pieces it was cut into before", () => {
     const abilities = cards.map((card) => card.ability).filter(Boolean);
     assert.ok(abilities.length > 200);

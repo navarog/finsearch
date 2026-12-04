@@ -133,7 +133,8 @@ function make(file) {
   t.rich = (text, values = {}) =>
     pieces(find(text)).flatMap((piece, key) => {
       const parts = fillInPieces(piece.text, values);
-      return piece.tag && typeof values[piece.tag] === "function" ? [values[piece.tag](parts, key)] : parts;
+      const handler = piece.tag && has(values, piece.tag) ? values[piece.tag] : null;
+      return typeof handler === "function" ? [handler(parts, key)] : parts;
     });
 
   /** The name in words of a card symbol, for those who cannot see it. */
