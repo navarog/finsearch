@@ -4,27 +4,50 @@ import "./App.scss";
 import cards from "./assets/cards.json";
 import Card from "./card/Card";
 import Search, { handleSearch } from "./search/Search";
+import useViewInAddress from "./search/useViewInAddress";
+import { addressWithoutView, toSearchParams } from "./search/filters.mjs";
 import { RulingsBadge, RulingsFilter } from "./rulings/Rulings";
 import { hasRulings } from "./rulings/rulings";
 import Footer, { SiteNote } from "./footer/Footer";
 import ConsentBanner from "./consent/ConsentBanner";
+import { setPageAddress } from "./consent/consent";
 import SuggestionNote from "./suggest/SuggestionNote";
 
 const DISPLAYED_CARDS_INCREMENT = 30;
 
+// Google Analytics is told the page's address without the view: the address
+// it was told before the view was kept there.
+setPageAddress(() => addressWithoutView(window.location));
+
 function App() {
-  const [cardState, triggerSearch] = useReducer(handleSearch, {
-    allCards: cards.reduce(
-      (acc, card) => ({ ...acc, [card.id]: card }),
-      {}),
-    filteredCardIds: cards.map((card) => card.id),
-  });
+  // The search text, the filters and the sorting, all kept in the address
+  // bar.
+  const [query, setQuery, viewInAddress, oldNameInAddress] = useViewInAddress();
+
+  // Starts with the list of the view the address opens with, so a link to a
+  // filtered view never shows the full list first.
+  const [cardState, triggerSearch] = useReducer(handleSearch, query, (view) =>
+    handleSearch(
+      {
+        allCards: cards.reduce(
+          (acc, card) => ({ ...acc, [card.id]: card }),
+          {}),
+      },
+      view
+    )
+  );
 
   const [displayedCardsCount, setDisplayedCardsCount] = useState(
     DISPLAYED_CARDS_INCREMENT
   );
 
   const [onlyWithRulings, setOnlyWithRulings] = useState(false);
+
+  // The sister sites share this site's origin, so a link to one would hand
+  // it the view in the referrer. While the address holds a view, or is
+  // about to, it is told the origin only.
+  const linkReferrer =
+    viewInAddress || toSearchParams(query) ? "origin" : undefined;
 
   const idsWithRulings = useMemo(
     // While the closest names are shown, the closest ones with rulings,
@@ -56,10 +79,16 @@ function App() {
         cardState={cardState}
         triggerSearch={triggerSearch}
         shownCardIds={shownCardIds}
+        query={query}
+        setQuery={setQuery}
       />
-      <ConsentBanner site="finsearch" measurementId="G-5ZQCX6650Q" />
+      {/* An old link names the search text `q`, which Google's tag reads
+          from the address bar as a search when it starts. The address is
+          put right as the page loads; should the browser refuse that, the
+          tag is not asked for (and the question not shown) until it is. */}
+      {!oldNameInAddress && <ConsentBanner site="finsearch" measurementId="G-5ZQCX6650Q" />}
       <div className="page-bar page-edge">
-        <SiteNote site="finsearch" />
+        <SiteNote site="finsearch" referrerPolicy={linkReferrer} />
         <RulingsFilter
           checked={onlyWithRulings}
           onChange={setOnlyWithRulings}
@@ -90,7 +119,7 @@ function App() {
           cards carries the disclaimer and the sister links meanwhile. */}
       {!hasMore && (
         <div className="page-edge">
-          <Footer site="finsearch" rulings />
+          <Footer site="finsearch" rulings referrerPolicy={linkReferrer} />
         </div>
       )}
     </div>
