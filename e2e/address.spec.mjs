@@ -260,6 +260,20 @@ test("a broken address keeps the parameters of others, letter for letter", async
   expectHealthyPage(page);
 });
 
+test("a fragment in the address stays through every change of the view", async ({ page }) => {
+  const end = () => new URL(page.url()).search + new URL(page.url()).hash;
+  // An old link: the name of the search text is put right, the fragment stays.
+  await page.goto("./?q=shark#top");
+  await expect(searchBox(page)).toHaveValue("shark");
+  await expect.poll(end).toBe("?find=shark#top");
+  await groupCounter(page, "Starters").click();
+  await expect.poll(end).toBe("?find=shark&deck=main%2Cforage#top");
+  await page.goBack();
+  await expect.poll(end).toBe("?find=shark#top");
+  await expect(groupCounter(page, "Starters")).not.toHaveClass(/disabled/);
+  expectHealthyPage(page);
+});
+
 // Until this site named the search text `find`, it was `q`, and links with
 // it have been shared.
 test.describe("an old link, with q for the search text", () => {
