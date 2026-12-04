@@ -67,6 +67,10 @@ App.js           — root state, holds allCards + filteredCards and the view (us
 - A new parameter of the view must be in `FILTERS` (or `VIEW_PARAMS`), or it is sent to Google, and must not have one of the five names above
 - The same approach as expeditions' and wyrmsearch's `src/search/address.mjs`; `e2e/address.spec.mjs` covers reload, a copied link, Back and Forward, old links, a refused change, and the analytics points with a stand-in for Google's tag. The stand-in plays what the tag served for this site did on 4 Dec 2026; it does not follow a change of Google's tag or of the Analytics settings by itself
 
+## Readable text
+
+- The search panel's own text is held to the contrast line of WCAG 2 (4.5:1, or 3:1 for large text) by `e2e/readable-text.spec.mjs`, which reads the computed colours in the browser (`e2e/contrast.mjs`). `e2e/contrast.spec.mjs` holds that reading against colours whose contrast is known; both files are the same in wyrmsearch, finsearch and expeditions, and `test/readable-text.test.mjs` pins them. A new label, chip or button in the panel has to reach the line in each of its states; a button that cannot be pressed has none. The check also fails on a text it cannot judge: one over a picture or gradient, or a colour it does not read (it reads hex, `rgb()` and `color-mix(in srgb, …)`; not `oklch()` and the like). The count chips beside the field and the card faces are not checked
+
 ## Card Data
 
 Master data is `scripts/cards.xlsx`. The `scripts/cards_to_json.py` Python script (requires pandas) converts it to `src/assets/cards.json`. After changing card data, re-run the script and commit the updated JSON.
