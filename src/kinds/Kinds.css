@@ -25,20 +25,23 @@
   }
 }
 
-/* A kind that was picked: a quiet fill, drawn round the chip without moving
-   anything. */
+/* A kind that was picked: a quiet fill with a thin line round it, drawn
+   round the chip without moving anything. The line is for the moments the
+   panel itself turns grey (while the search field or a chip has the
+   keyboard), when the fill alone would not show. */
 .kind-chip.picked {
   background-color: #d9ddce;
-  box-shadow: 0 0 0 3px #d9ddce;
+  box-shadow: 0 0 0 3px #d9ddce, 0 0 0 4px #767a6a;
 }
 
 /* A kind that is not in the list: its number is grey and its icon faded.
-   The grey is a colour, not an opacity: #5f5f5f is 5.8:1 on the panel's
-   #f5f6f1 and 5.1:1 on the fill under a pointer, where the half-transparent
-   text before was under 4.5:1. No line through the number: in the sites'
-   narrow fonts a struck 20 reads as 28. */
+   The grey is a colour, not an opacity: #595959 is 6.4:1 on the panel's
+   #f5f6f1, 5.7:1 on the fill under a pointer and 4.9:1 on the grey the panel
+   turns while the search field or a chip has the keyboard, where the
+   half-transparent text before was 3.15:1 on the plain panel. No line through
+   the number: in the sites' narrow fonts a struck 20 reads as 28. */
 .kind-chip.out {
-  color: #5f5f5f;
+  color: #595959;
 }
 
 .kind-chip.out img,

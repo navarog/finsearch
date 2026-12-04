@@ -116,9 +116,10 @@ every click leaves a view the address writes and reads back as before. The
 browser test clicks every chip at both sizes and with the keyboard, reads
 the names and states a screen reader is given, measures the contrast of the
 chips' text in every state, clicks each chip at its middle on a first visit,
-and opens links that leave kinds out. `src/kinds/` and that spec are the
-same in the three React repos and pinned by the data test;
-`e2e/count-chips.site.mjs` holds what differs between them.
+checks that the chips do not move when the line under them comes, and opens
+links that leave kinds out. `src/kinds/` and that spec are the same in the
+three React repos and pinned by the data test; `e2e/count-chips.site.mjs`
+holds what differs between them.
 
 `test/typo-search.test.mjs` checks the name suggestions (`src/suggest/`):
 when a search finds nothing, the closest names are shown under a note that

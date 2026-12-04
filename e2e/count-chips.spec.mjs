@@ -42,6 +42,19 @@ const expectAddress = (page, kinds) =>
     .toMatch(new RegExp(`[?&]${site.param}=${kinds.map((kind) => kind.address).join(",")}$`));
 const sum = (kinds) => kinds.reduce((total, kind) => total + kind.total, 0);
 
+// Every change on its way has arrived: the panel and the chips change their
+// colours and the panel its height over a moment, and a look meets them at
+// the end of it.
+const settled = (page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished.catch(() => {}))
+    )
+  );
+
 /** The number a chip shows. */
 const shown = async (page, kind) => parseInt(await chip(page, kind).textContent(), 10);
 
@@ -267,6 +280,50 @@ test("a screen reader hears what each chip counts, whether it is picked or hidde
   expectHealthyPage(page);
 });
 
+// The line under the chips comes with a click on a chip and makes the panel
+// higher. The chips and the search field must not move with it: a second
+// click, or a finger still on the screen, would meet something else.
+for (const size of [null, { width: 1000, height: 800 }, { width: 844, height: 390 }])
+  test(`the chips stay where they are when the line under them comes and goes${size ? `, at ${size.width}x${size.height}` : ""}`, async ({ page }) => {
+    if (size) await page.setViewportSize(size);
+    await open(page);
+    const tops = async () => {
+      const top = async (locator) => (await locator.boundingBox()).y;
+      return { chip: await top(chip(page, LAST)), field: await top(searchBox(page)) };
+    };
+    const expectTops = async (expected, when) => {
+      const now = await tops();
+      for (const part of ["chip", "field"])
+        expect(Math.abs(now[part] - expected[part]), `the ${part} ${when}: ${expected[part]} to ${now[part]}`).toBeLessThanOrEqual(1);
+    };
+    const closed = await tops();
+    await chip(page, LAST).click();
+    await expect(showAll(page)).toBeVisible();
+    await expectTops(closed, "with the line under the chips");
+    await showAll(page).click();
+    await expectAllShown(page);
+    await expectTops(closed, "with the line gone again");
+    expectHealthyPage(page);
+  });
+
+for (const size of [null, { width: 1280, height: 600 }])
+  test(`the chips stay where they are in the open search panel too${size ? `, at ${size.width}x${size.height}` : ""}`, async ({ page }) => {
+    if (size) await page.setViewportSize(size);
+    await open(page);
+    await panelHeader(page).getByTestId("ExpandMoreIcon").click();
+    await expect(panelHeader(page)).toHaveAttribute("aria-expanded", "true");
+    // The panel has opened all the way: nothing in it is still on its way.
+    await settled(page);
+    const top = async () => (await chip(page, LAST).boundingBox()).y;
+    const before = await top();
+    await chip(page, LAST).click();
+    await expect(showAll(page)).toBeVisible();
+    await settled(page);
+    expect(Math.abs((await top()) - before), "the chip, with the line under the chips").toBeLessThanOrEqual(1);
+    await expect(panelHeader(page)).toHaveAttribute("aria-expanded", "true");
+    expectHealthyPage(page);
+  });
+
 test("the chips work from the keyboard, and the search panel stays shut", async ({ page }) => {
   await open(page);
   await searchBox(page).focus();
@@ -412,8 +469,11 @@ const contrasts = (locator) =>
     });
   });
 
+const ground = (locator) => locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+
 test("the text of the chips reaches 4.5:1 in every state", async ({ page }, testInfo) => {
   const check = async (state, locator = page.locator(".search-count")) => {
+    await settled(page);
     for (const { text, ratio } of await contrasts(locator))
       expect(ratio, `"${text}", ${state}`).toBeGreaterThanOrEqual(4.5);
   };
@@ -435,13 +495,23 @@ test("the text of the chips reaches 4.5:1 in every state", async ({ page }, test
     await showAll(page).hover();
     await check("Show all under the pointer", showAll(page));
   }
-  await chip(page, SECOND).focus();
-  await check("a chip with the keyboard on it", chip(page, SECOND));
+  // With the keyboard on a chip, and with it in the search field, the whole
+  // header of the panel turns grey behind the chips.
+  const plain = await ground(panelHeader(page));
+  await searchBox(page).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(chip(page, SECOND)).toBeFocused();
+  await settled(page);
+  expect(await ground(panelHeader(page)), "the header with the keyboard on a chip").not.toBe(plain);
+  await check("with the keyboard on a chip");
 
   // A chip that counts nothing, in and out of the list.
   await searchBox(page).fill(site.one.text);
   await expect(entries(page)).toHaveCount(site.one.kind === FIRST.key ? 1 : 0);
-  await check("after a search");
+  await settled(page);
+  expect(await ground(panelHeader(page)), "the header with the keyboard in the search field").not.toBe(plain);
+  await check("after a search, the keyboard still in the search field");
   await open(page, `?find=${encodeURIComponent(site.one.text)}&${site.param}=${others(byKey(site.one.kind))[0].address}`);
   await expect(hiddenNote(page)).toBeVisible();
   await check("the note for an empty list", page.locator(".hidden-matches, .hidden-matches button"));
@@ -458,6 +528,7 @@ test("a look is enough to tell which kinds are in the list: no tooltip is needed
       return {
         color: style.color,
         fill: style.backgroundColor,
+        line: style.boxShadow,
         picture: picture ? getComputedStyle(picture).opacity : null,
       };
     });
@@ -467,6 +538,7 @@ test("a look is enough to tell which kinds are in the list: no tooltip is needed
     const out = await look(chip(page, kind));
     expect(out.color, `${kind.many}: the number's colour`).not.toBe(picked.color);
     expect(out.fill, `${kind.many}: the chip's fill`).not.toBe(picked.fill);
+    expect(out.line, `${kind.many}: the line round the chip`).not.toBe(picked.line);
     if (out.picture !== null) expect(Number(out.picture), `${kind.many}: the icon`).toBeLessThan(1);
   }
   // The words are on the page, inside the window, with the way back beside them.
