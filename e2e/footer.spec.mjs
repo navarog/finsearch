@@ -1,6 +1,8 @@
-// The footer and the short note above the cards: the disclaimer, the links
-// to the other card searches (checked as text, never loaded) and the
-// accessibility basics. Runs at 1280x800 and 390x844; see playwright.config.mjs.
+// The footer and the short row of links above the cards: the notice that this
+// is not an official app (in the footer only, in the words of Wingsearch's
+// footer), the links to the other card searches (checked as text, never
+// loaded) and the accessibility basics. Runs at 1280x800 and 390x844; see
+// playwright.config.mjs.
 import { existsSync, readFileSync } from "node:fs";
 import { test, expect, expectHealthyPage } from "./fixtures.mjs";
 
@@ -10,10 +12,11 @@ const OWN = SITES.find((s) => s.id === SITE);
 const SISTERS = SITES.filter((s) => s.id !== SITE);
 // Sites that show rulings link the publisher's FAQ in the footer.
 const HAS_RULINGS = existsSync(new URL("../src/rulings", import.meta.url));
-const DISCLAIMER = "This is not an official Stonemaier product.";
+// Wingsearch's line, with this site's game. No full stop, as there.
+const NOTICE = `This is not an official Stonemaier Games app and has no official connection to ${OWN.game}`;
 
 const cards = (page) => page.locator(".cards-container > *");
-const note = (page) => page.getByRole("complementary", { name: "About this site" });
+const note = (page) => page.getByRole("navigation", { name: "Other card searches", exact: true });
 const footer = (page) => page.getByRole("contentinfo");
 const searchBox = (page) => page.locator(".search-container input").first();
 
@@ -28,8 +31,16 @@ test.beforeEach(async ({ page }) => {
   await expect(cards(page).first()).toBeVisible();
 });
 
-test("the disclaimer and the sister links are on screen at once", async ({ page }) => {
-  await expect(note(page)).toContainText(DISCLAIMER);
+/** Scrolls until every card is shown, which is when the footer is drawn. */
+async function toEndOfList(page) {
+  for (let i = 0; i < 60 && (await footer(page).count()) === 0; i++) {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(100);
+  }
+  await expect(footer(page)).toBeVisible();
+}
+
+test("the sister links are on screen at once", async ({ page }) => {
   const box = await note(page).boundingBox();
   expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
   const links = await hrefs(note(page).getByRole("link"));
@@ -39,14 +50,45 @@ test("the disclaimer and the sister links are on screen at once", async ({ page 
   expectHealthyPage(page);
 });
 
+test("the notice stands in the footer and nowhere above the cards", async ({ page }) => {
+  // The first screen: the footer is not drawn yet, and nothing on the page
+  // says it, the row of links above the cards included.
+  const anyNotice = page.getByText(/not an official/i);
+  await expect(footer(page)).toHaveCount(0);
+  await expect(note(page)).toBeVisible();
+  await expect(note(page)).not.toContainText(/official/i);
+  await expect(anyNotice).toHaveCount(0);
+  // After the last card: said once, in the footer.
+  await toEndOfList(page);
+  const notice = footer(page).getByText(NOTICE, { exact: true });
+  await expect(notice).toBeVisible();
+  await expect(anyNotice).toHaveCount(1);
+  const last = await cards(page).last().boundingBox();
+  const line = await notice.boundingBox();
+  expect(line.y).toBeGreaterThan(last.y + last.height);
+  // As on Wingsearch: a plain line of its own in the footer's own type, the
+  // last one before the link to the settings.
+  const style = await notice.evaluate((el) => {
+    const own = getComputedStyle(el);
+    const foot = getComputedStyle(el.closest("footer"));
+    return {
+      display: own.display,
+      weight: own.fontWeight,
+      decoration: own.textDecorationLine,
+      likeTheFooter: own.fontSize === foot.fontSize && own.color === foot.color && own.fontFamily === foot.fontFamily,
+      emphasis: el.querySelectorAll("strong, b, em, a").length,
+    };
+  });
+  expect(style).toEqual({ display: "block", weight: "400", decoration: "none", likeTheFooter: true, emphasis: 0 });
+  const next = notice.locator("xpath=following-sibling::*[1]");
+  await expect(next.getByRole("button", { name: "Analytics choice" })).toBeVisible();
+  await expect(notice.locator("xpath=following-sibling::*")).toHaveCount(1);
+  expectHealthyPage(page);
+});
+
 test("the footer waits for the end of the list, then follows the last card", async ({ page }) => {
   await expect(footer(page)).toHaveCount(0);
-  // Scroll until every card is shown.
-  for (let i = 0; i < 60 && (await footer(page).count()) === 0; i++) {
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(100);
-  }
-  await expect(footer(page)).toBeVisible();
+  await toEndOfList(page);
   const last = await cards(page).last().boundingBox();
   const foot = await footer(page).boundingBox();
   expect(foot.y).toBeGreaterThan(last.y + last.height);
@@ -58,7 +100,7 @@ test("an empty search shows the whole footer", async ({ page }) => {
   await expect(cards(page)).toHaveCount(0);
   const foot = footer(page);
   await expect(foot).toBeVisible();
-  await expect(foot).toContainText(DISCLAIMER);
+  await expect(foot.getByText(NOTICE, { exact: true })).toBeVisible();
   await expect(foot).toContainText(`fan-made card search for ${OWN.game}`);
   await expect(foot.getByRole("link", { name: `${OWN.game} page on stonemaiergames.com` })).toHaveAttribute("href", OWN.gamePage);
   const faq = foot.getByRole("link", { name: `${OWN.game} rules and FAQ page` });
@@ -138,18 +180,18 @@ async function worstContrast(page, locator) {
   return Math.min(...pixels.map((p) => contrast(p, textColour)));
 }
 
-test("footer and note text keep a contrast of at least 4.5:1", async ({ page }) => {
+test("the footer's and the links' text keep a contrast of at least 4.5:1", async ({ page }) => {
   const noteRatio = await worstContrast(page, note(page));
   await page.reload();
   await searchBox(page).fill("qqzzxxvv");
   await expect(footer(page)).toBeVisible();
   const footerRatio = await worstContrast(page, footer(page));
-  test.info().annotations.push({ type: "lowest contrast", description: `note ${noteRatio.toFixed(2)}, footer ${footerRatio.toFixed(2)}` });
+  test.info().annotations.push({ type: "lowest contrast", description: `links ${noteRatio.toFixed(2)}, footer ${footerRatio.toFixed(2)}` });
   expect(noteRatio).toBeGreaterThanOrEqual(4.5);
   expect(footerRatio).toBeGreaterThanOrEqual(4.5);
 });
 
-test("the footer and the note wrap at 320 px without sideways scrolling", async ({ page }) => {
+test("the footer and the links wrap at 320 px without sideways scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await searchBox(page).fill("qqzzxxvv");
   await expect(footer(page)).toBeVisible();

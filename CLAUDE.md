@@ -122,7 +122,8 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 
 ## Footer
 
-- `src/footer/Footer.jsx` renders `SiteNote` (the disclaimer and sister links above the cards, visible at once) and `Footer` (after the last card, only once the whole list is shown, so infinite scroll does not push it away)
+- `src/footer/Footer.jsx` renders `SiteNote` (the links to the sister sites above the cards, visible at once) and `Footer` (after the last card, only once the whole list is shown, so infinite scroll does not push it away)
+- The notice "This is not an official Stonemaier Games app and has no official connection to Finspan" stands in the footer only, in the words of Wingsearch's footer: a plain line of its own, the last one before the "Analytics choice" link. `e2e/footer.spec.mjs` checks that nothing above the cards says it
 - `src/footer/sites.json` is the shared list of the four card searches; keep it identical in wyrmsearch, finsearch and expeditions (`test/footer.test.mjs` pins it)
 - `e2e/footer.spec.mjs` checks the footer in the browser (`npm run build && npm run test:e2e`)
 

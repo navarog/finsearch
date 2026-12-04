@@ -76,6 +76,12 @@
   margin-top: 6px;
 }
 
+/* The notice is a plain line like the ones around it, with an empty line
+   above and below, as in Wingsearch's footer. */
+.site-footer .site-notice {
+  margin: 1.45em 0;
+}
+
 /* Lines the note and the footer up with the card grid. Set --page-width to
    the grid's max-width where it is not 1400px. */
 .page-edge {
