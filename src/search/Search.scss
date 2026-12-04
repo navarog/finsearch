@@ -24,6 +24,12 @@
   max-width: 270px;
 }
 
+// While the field is in use the header behind it is grey (#d8d8d4), and the
+// theme's blue (#1976d2) is 3.2:1 on that. This blue is 4.6:1.
+.search-input .MuiInputLabel-root.Mui-focused {
+  color: #145ea8;
+}
+
 .search-count-container {
   display: flex;
   gap: 10px;
@@ -163,8 +169,9 @@
   }
 }
 
+// 4.67:1 on the panel; #b35a00 was 4.42:1.
 .filter-clear-all:not(:disabled) {
-  color: #b35a00;
+  color: #ad5700;
 }
 
 .type-filter {
@@ -229,7 +236,7 @@
 
 .filter-reset {
   padding: 0 12px;
-  border: 1px solid #b35a00;
+  border: 1px solid #ad5700;
   background-color: transparent;
-  color: #b35a00;
+  color: #ad5700;
 }

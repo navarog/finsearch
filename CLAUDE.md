@@ -74,6 +74,10 @@ App.js           — root state, holds allCards + filteredCards and the view (us
 - The address is as it was: `deck` lists the decks in the list, so a link from before opens the same list
 - `src/kinds/` and `e2e/count-chips.spec.mjs` are the same in wyrmsearch, finsearch and expeditions; `test/count-chips.test.mjs` pins their checksums. What differs between the sites is in `e2e/count-chips.site.mjs`
 
+## Readable text
+
+- The search panel's own text is held to the contrast line of WCAG 2 (4.5:1, or 3:1 for large text) by `e2e/readable-text.spec.mjs`, which reads the computed colours in the browser (`e2e/contrast.mjs`). `e2e/contrast.spec.mjs` holds that reading against colours whose contrast is known; both files are the same in wyrmsearch, finsearch and expeditions, and `test/readable-text.test.mjs` pins them. A new label, chip or button in the panel has to reach the line in each of its states; a button that cannot be pressed has none. The check also fails on a text it cannot judge: one over a picture or gradient, or a colour it does not read (it reads hex, `rgb()` and `color-mix(in srgb, …)`; not `oklch()` and the like). The count chips beside the field and the card faces are not checked
+
 ## Card Data
 
 Master data is `scripts/cards.xlsx`. The `scripts/cards_to_json.py` Python script (requires pandas) converts it to `src/assets/cards.json`. After changing card data, re-run the script and commit the updated JSON.
