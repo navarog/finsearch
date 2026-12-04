@@ -76,6 +76,23 @@ banner covers neither the search box nor the first row of cards.
 `src/consent/` and that spec are the same in the three React repos;
 `test/consent.test.mjs` pins them, like the footer's list of sites.
 
+`test/address-guards.test.mjs` and `e2e/address.spec.mjs` check the view in
+the address (`test/filters.test.mjs` has the filters themselves). The search
+text, every filter and the sorting are kept in the query string
+(`?find=shark&zone=twilight&sort=points&order=desc`), so a link shows the
+same list, a reload keeps it, and Back and Forward step through the changes.
+The data test covers the query-string functions of `src/search/filters.mjs`:
+every switch written and read back with other parameters around it,
+parameters of others kept letter for letter, old links that name the search
+text `q`, and no parameter with a name that Google's tag reads from the
+address bar as a search. The browser test covers a reload, a copied address
+in a fresh browser, Back and Forward, old links, and a browser that refuses
+to change the address. It also checks that Google Analytics is told nothing
+of the view: in place of Google's tag, which a test must not load, a
+stand-in reports every address it is given or can see, the ways Google's tag
+for this site was seen to learn of one, and it is told the address without
+the view. `CLAUDE.md`, "View in the address", says how that is kept.
+
 `test/typo-search.test.mjs` checks the name suggestions (`src/suggest/`):
 when a search finds nothing, the closest names are shown under a note that
 says they are a guess. It runs the site's own text search over the typo set
