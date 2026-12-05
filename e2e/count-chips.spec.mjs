@@ -808,15 +808,22 @@ test("the areas of the chips leave the search field, the arrow, Show all and the
   await expect(searchBox(page)).toBeFocused();
   expect(await pressedKinds(page)).toEqual([]);
 
-  // A tap on the arrow opens the panel, and one more shuts it.
-  await page.touchscreen.tap(arrowBox.x + arrowBox.width / 2, arrowBox.y + arrowBox.height / 2);
-  await expect(panelHeader(page)).toHaveAttribute("aria-expanded", "true");
-  expect(await pressedKinds(page)).toEqual([]);
-  await settled(page);
-  const again = await arrow.boundingBox();
-  await page.touchscreen.tap(again.x + again.width / 2, again.y + again.height / 2);
-  await expect(panelHeader(page)).toHaveAttribute("aria-expanded", "false");
-  await settled(page);
+  // A tap on the arrow opens the panel, and one more shuts it: in the middle
+  // of the arrow, and on its edge beside the last chip. Chromium moves a
+  // finger's press to the nearest control, and the arrow must not lose that
+  // edge to the chip.
+  for (const [where, into] of [
+    ["the middle", arrowBox.width / 2],
+    ["the edge beside the chips", 1],
+  ]) {
+    for (const expanded of ["true", "false"]) {
+      const box = await arrow.boundingBox();
+      await page.touchscreen.tap(box.x + into, box.y + box.height / 2);
+      await expect(panelHeader(page), `the panel after a tap on ${where} of the arrow`).toHaveAttribute("aria-expanded", expanded);
+      expect(await pressedKinds(page), `the chips pressed by a tap on ${where} of the arrow`).toEqual([]);
+      await settled(page);
+    }
+  }
 
   // Show all comes up under the chips: a tap on its upper edge is its own.
   await chip(page, LAST).click();

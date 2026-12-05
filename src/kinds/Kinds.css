@@ -34,6 +34,18 @@
     position: absolute;
     inset: 0 calc(var(--kind-gap, 0px) / -2);
   }
+
+  /* The arrow that opens the panel stands right after the last chip. It is
+     a part of the panel's header and no button of its own. Where a finger
+     covers more than one thing that answers a press, Chromium gives the
+     press to the nearest of them, and the header does not count while a
+     chip, which is inside it, is under the finger: so a press on the near
+     side of the arrow went to the last chip. This rule draws nothing, the
+     arrow has the header's cursor as it is. It makes the arrow one of the
+     things that answer, and a press on it stays the panel's. */
+  .search-container .MuiAccordionSummary-expandIconWrapper:active {
+    cursor: pointer;
+  }
 }
 
 /* A chip is a button that looks like the count it was. :where() weighs
