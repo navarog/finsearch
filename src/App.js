@@ -2,7 +2,7 @@ import React, { useCallback, useReducer, useState, useMemo } from "react";
 import InfiniteScroll from "react-infinite-scroll-component";
 import "./App.scss";
 import Card from "./card/Card";
-import Search, { handleSearch } from "./search/Search";
+import Search, { KINDS, handleSearch } from "./search/Search";
 import useViewInAddress from "./search/useViewInAddress";
 import { catalogueIn } from "./search/catalogue";
 import { useLanguage } from "./i18n/language";
@@ -13,6 +13,7 @@ import Footer, { SiteNote } from "./footer/Footer";
 import ConsentBanner from "./consent/ConsentBanner";
 import { setPageAddress } from "./consent/consent";
 import SuggestionNote from "./suggest/SuggestionNote";
+import { HiddenMatches } from "./kinds/Kinds";
 
 const DISPLAYED_CARDS_INCREMENT = 30;
 
@@ -63,6 +64,11 @@ function App() {
     ? idsWithRulings
     : cardState.filteredCardIds;
 
+  // What each deck the count chips keep out of the list would add to it.
+  const hiddenIds = onlyWithRulings
+    ? cardState.hiddenIdsWithRulings
+    : cardState.hiddenIds;
+
   const displayedCardIds = useMemo(
     () => shownCardIds.slice(0, displayedCardsCount),
     [shownCardIds, displayedCardsCount]
@@ -82,6 +88,7 @@ function App() {
         cardState={cardState}
         triggerSearch={triggerSearch}
         shownCardIds={shownCardIds}
+        hiddenIds={hiddenIds}
         query={query}
         setQuery={setQuery}
       />
@@ -103,6 +110,17 @@ function App() {
           <SuggestionNote text={cardState.guessFor} />
         </div>
       )}
+      {/* An empty list whose matches are of decks the count chips keep out
+          of it says so, and shows them in one click. */}
+      <div className="page-edge">
+        <HiddenMatches
+          kinds={KINDS}
+          selection={query.group}
+          hiddenIds={shownCardIds.length ? null : hiddenIds}
+          guess={cardState.nothingMatches}
+          onChange={(group) => setQuery({ ...query, group })}
+        />
+      </div>
       <InfiniteScroll
         dataLength={displayedCardIds.length}
         next={displayMoreCards}

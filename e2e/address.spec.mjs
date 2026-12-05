@@ -11,8 +11,9 @@ const TAG = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
 
 const cards = (page) => page.locator(".cards-container .card");
 const searchBox = (page) => page.getByRole("textbox", { name: "Search the cards" });
-// The counters at the top switch a deck on and off: main cards, starters,
-// and the forage fish printed on the ocean mat.
+// The counters at the top choose the decks in the list: main cards, starters,
+// and the forage fish printed on the ocean mat. The first click on one shows
+// its deck alone, a click on another adds that one.
 const groupCounter = (page, alt) =>
   page.locator(".search-count").filter({ has: page.getByAltText(alt, { exact: true }) });
 const forageCounter = (page) => page.locator(".search-count.forage-count");
@@ -51,13 +52,13 @@ test.describe("changing the view on the page", () => {
   });
 
   test("a filtered and sorted view survives a reload", async ({ page }) => {
-    await groupCounter(page, "Starters").click();
+    await groupCounter(page, "Cards").click();
     await openFilters(page);
     await chip(page, "Zone", "Sunlight").click();
     await chip(page, "Zone", "Midnight").click();
     await sortButton(page, "Points").click();
     await page.getByRole("button", { name: "Sort order: ascending" }).click();
-    const view = { deck: "main,forage", zone: "twilight", sort: "points", order: "desc" };
+    const view = { deck: "main", zone: "twilight", sort: "points", order: "desc" };
     await expectParams(page, view);
     await expect(groupCounter(page, "Cards")).toHaveText("98");
     const before = await shownList(page);
@@ -66,7 +67,7 @@ test.describe("changing the view on the page", () => {
     await expect(cards(page).first()).toBeVisible();
     await expectParams(page, view);
     await expectList(page, before);
-    await expect(groupCounter(page, "Starters")).toHaveClass(/disabled/);
+    await expect(groupCounter(page, "Starters")).toHaveClass(/\bout\b/);
     await openFilters(page);
     await expect(chip(page, "Zone", "Twilight")).toHaveAttribute("aria-pressed", "true");
     await expect(chip(page, "Zone", "Sunlight")).toHaveAttribute("aria-pressed", "false");
@@ -77,11 +78,11 @@ test.describe("changing the view on the page", () => {
 
   test("a copied address opens the same list in a fresh browser", async ({ page, browser }) => {
     await searchBox(page).fill("shark");
-    await groupCounter(page, "Starters").click();
+    await groupCounter(page, "Cards").click();
     await openFilters(page);
     await chip(page, "Zone", "Sunlight").click();
     await chip(page, "Zone", "Midnight").click();
-    await expectParams(page, { find: "shark", deck: "main,forage", zone: "twilight" });
+    await expectParams(page, { find: "shark", deck: "main", zone: "twilight" });
     await expect(groupCounter(page, "Cards")).toHaveText("26");
     const before = await shownList(page);
     expect(before).toHaveLength(26);
@@ -93,7 +94,7 @@ test.describe("changing the view on the page", () => {
     await other.goto(copied);
     await expectList(other, before);
     await expect(searchBox(other)).toHaveValue("shark");
-    await expect(groupCounter(other, "Starters")).toHaveClass(/disabled/);
+    await expect(groupCounter(other, "Starters")).toHaveClass(/\bout\b/);
     await expect(other).toHaveURL(copied);
     await fresh.close();
     expectHealthyPage(page);
@@ -101,45 +102,45 @@ test.describe("changing the view on the page", () => {
 
   test("Back undoes the last filter and Forward redoes it", async ({ page }) => {
     const full = await shownList(page);
-    await groupCounter(page, "Cards").click();
-    await expect(cards(page)).toHaveCount(18);
-    const withoutMain = await shownList(page);
+    await groupCounter(page, "Starters").click();
+    await expect(cards(page)).toHaveCount(15);
+    const startersOnly = await shownList(page);
     await openFilters(page);
     await sortButton(page, "Name").click();
-    await expectParams(page, { deck: "starter,forage", sort: "name" });
+    await expectParams(page, { deck: "starter", sort: "name" });
 
     await page.goBack();
-    await expectParams(page, { deck: "starter,forage" });
+    await expectParams(page, { deck: "starter" });
     await expect(sortButton(page, "Number")).toHaveAttribute("aria-pressed", "true");
-    await expectList(page, withoutMain);
+    await expectList(page, startersOnly);
 
     await page.goBack();
     await expectParams(page, {});
-    await expect(groupCounter(page, "Cards")).not.toHaveClass(/disabled/);
+    await expect(groupCounter(page, "Cards")).not.toHaveClass(/\bout\b/);
     await expectList(page, full);
 
     await page.goForward();
-    await expectParams(page, { deck: "starter,forage" });
-    await expectList(page, withoutMain);
+    await expectParams(page, { deck: "starter" });
+    await expectList(page, startersOnly);
 
     await page.goForward();
-    await expectParams(page, { deck: "starter,forage", sort: "name" });
+    await expectParams(page, { deck: "starter", sort: "name" });
     await expect(sortButton(page, "Name")).toHaveAttribute("aria-pressed", "true");
     expectHealthyPage(page);
   });
 
   test("a filter is a Back step, typing is not", async ({ page }) => {
     const site = page.url();
-    await groupCounter(page, "Starters").click();
-    await expectParams(page, { deck: "main,forage" });
+    await groupCounter(page, "Cards").click();
+    await expectParams(page, { deck: "main" });
     await searchBox(page).pressSequentially("shark");
-    await expectParams(page, { find: "shark", deck: "main,forage" });
+    await expectParams(page, { find: "shark", deck: "main" });
     await expect(groupCounter(page, "Cards")).toHaveText("37");
     // Back undoes the filter, and the search that was typed over its entry.
     await page.goBack();
     await expect(page).toHaveURL(site);
     await expect(searchBox(page)).toHaveValue("");
-    await expect(groupCounter(page, "Starters")).not.toHaveClass(/disabled/);
+    await expect(groupCounter(page, "Starters")).not.toHaveClass(/\bout\b/);
     await expect(cards(page)).toHaveCount(30);
     // A search alone adds no step: Back from it leaves the site.
     await searchBox(page).pressSequentially("eel");
@@ -172,21 +173,21 @@ for (const how of REFUSALS) {
     await page.goto("./");
     await expect(cards(page).first()).toBeVisible();
     await page.evaluate(() => (window.refuseHistory = true));
-    await groupCounter(page, "Starters").click();
+    await groupCounter(page, "Cards").click();
     await searchBox(page).pressSequentially("anglerfish");
     await expect(searchBox(page)).toHaveValue("anglerfish");
-    await expect(groupCounter(page, "Starters")).toHaveClass(/disabled/);
+    await expect(groupCounter(page, "Starters")).toHaveClass(/\bout\b/);
     await expect(cards(page)).toHaveCount(3);
     await expect(cards(page).first()).toContainText("Abyssal Anglerfish");
     expect(params(page)).toEqual({});
     // Once the browser allows it again the address catches up by itself.
     await page.evaluate(() => (window.refuseHistory = false));
-    await expectParams(page, { find: "anglerfish", deck: "main,forage" });
+    await expectParams(page, { find: "anglerfish", deck: "main" });
     // What was refused arrives as one step.
     await page.goBack();
     await expectParams(page, {});
     await expect(searchBox(page)).toHaveValue("");
-    await expect(groupCounter(page, "Starters")).not.toHaveClass(/disabled/);
+    await expect(groupCounter(page, "Starters")).not.toHaveClass(/\bout\b/);
     expectHealthyPage(page);
   });
 }
@@ -239,11 +240,11 @@ test("parameters that are not the view's stay in the address as they came", asyn
   await pageAtRest(page);
   expect(new URL(page.url()).search).toBe("?utm_source=bgg&utm_medium=forum&zone=twilight");
   // A change of view goes behind them, and Back keeps them too.
-  await groupCounter(page, "Starters").click();
-  await expectSearch(page, "?utm_source=bgg&utm_medium=forum&deck=main%2Cforage&zone=twilight");
+  await groupCounter(page, "Cards").click();
+  await expectSearch(page, "?utm_source=bgg&utm_medium=forum&deck=main&zone=twilight");
   await page.goBack();
   await expectSearch(page, "?utm_source=bgg&utm_medium=forum&zone=twilight");
-  await expect(groupCounter(page, "Starters")).not.toHaveClass(/disabled/);
+  await expect(groupCounter(page, "Starters")).not.toHaveClass(/\bout\b/);
   // Back to the full list: they are all that is left.
   await openFilters(page);
   await page.getByRole("button", { name: "Reset filters and sorting" }).click();
@@ -266,11 +267,16 @@ test("a fragment in the address stays through every change of the view", async (
   await page.goto("./?q=shark#top");
   await expect(searchBox(page)).toHaveValue("shark");
   await expect.poll(end).toBe("?find=shark#top");
-  await groupCounter(page, "Starters").click();
+  await groupCounter(page, "Cards").click();
+  await expect.poll(end).toBe("?find=shark&deck=main#top");
+  await forageCounter(page).click();
   await expect.poll(end).toBe("?find=shark&deck=main%2Cforage#top");
   await page.goBack();
+  await expect.poll(end).toBe("?find=shark&deck=main#top");
+  await expect(forageCounter(page)).toHaveClass(/\bout\b/);
+  await page.goBack();
   await expect.poll(end).toBe("?find=shark#top");
-  await expect(groupCounter(page, "Starters")).not.toHaveClass(/disabled/);
+  await expect(groupCounter(page, "Starters")).not.toHaveClass(/\bout\b/);
   expectHealthyPage(page);
 });
 
@@ -322,12 +328,12 @@ test.describe("an old link, with q for the search text", () => {
     await expectParams(page, { find: "shark" });
     await searchBox(page).fill("eel");
     await expectParams(page, { find: "eel" });
-    await groupCounter(page, "Starters").click();
-    await expectParams(page, { find: "eel", deck: "main,forage" });
+    await groupCounter(page, "Cards").click();
+    await expectParams(page, { find: "eel", deck: "main" });
     await pageAtRest(page);
     await page.reload();
     await expect(searchBox(page)).toHaveValue("eel");
-    await expectParams(page, { find: "eel", deck: "main,forage" });
+    await expectParams(page, { find: "eel", deck: "main" });
     expectHealthyPage(page);
   });
 
@@ -366,8 +372,8 @@ test.describe("Google Analytics and the view", () => {
     await page.goto("./");
     await expect(cards(page).first()).toBeVisible();
     await searchBox(page).fill("shark");
-    await groupCounter(page, "Starters").click();
-    await expectParams(page, { find: "shark", deck: "main,forage" });
+    await groupCounter(page, "Cards").click();
+    await expectParams(page, { find: "shark", deck: "main" });
 
     const asked = page.waitForRequest(TAG);
     await accept(page).click();
@@ -471,9 +477,9 @@ test.describe("Google Analytics and the view", () => {
     const tag = await standIn(page);
     await page.goto("./");
     await expect(cards(page).first()).toBeVisible();
-    await groupCounter(page, "Starters").click();
+    await groupCounter(page, "Cards").click();
     await searchBox(page).pressSequentially("shark");
-    await expectParams(page, { find: "shark", deck: "main,forage" });
+    await expectParams(page, { find: "shark", deck: "main" });
     // The address the site gives the tag, and the address bar without the view.
     const plain = PLAIN(page);
     const bare = new URL("./", page.url()).href;
@@ -485,21 +491,21 @@ test.describe("Google Analytics and the view", () => {
 
     // A filter changes the address, and the tag hears of no page view.
     await forageCounter(page).click();
-    await expectParams(page, { find: "shark", deck: "main" });
+    await expectParams(page, { find: "shark", deck: "main,forage" });
     // The page is shown again from the back/forward cache: the tag reports
     // the address bar, which is without the view for that moment and holds
     // it again right after.
     await comeBack(page);
     expect(await tag.hitsUpTo(3)).toEqual([["page_view", plain], ["click", plain], ["page_view", bare]]);
-    await expectParams(page, { find: "shark", deck: "main" });
+    await expectParams(page, { find: "shark", deck: "main,forage" });
     // Back and Forward go the same steps as without it, and the tag hears
     // of none; what it reports otherwise has the plain address.
     await page.goBack();
-    await expectParams(page, { find: "shark", deck: "main,forage" });
+    await expectParams(page, { find: "shark", deck: "main" });
     await page.goBack();
     await expectParams(page, {});
     await page.goForward();
-    await expectParams(page, { find: "shark", deck: "main,forage" });
+    await expectParams(page, { find: "shark", deck: "main" });
     await page.locator(".site-note span").first().click();
     expect(await tag.hitsUpTo(4)).toEqual([["page_view", plain], ["click", plain], ["page_view", bare], ["click", plain]]);
 
@@ -508,7 +514,7 @@ test.describe("Google Analytics and the view", () => {
     await pageAtRest(page);
     await page.reload();
     await expect(searchBox(page)).toHaveValue("shark");
-    await expectParams(page, { find: "shark", deck: "main,forage" });
+    await expectParams(page, { find: "shark", deck: "main" });
     await expect.poll(() => tag.loads, { message: "requests for the tag" }).toBe(2);
     expect(await tag.hitsUpTo(1)).toEqual([["page_view", plain]]);
 
@@ -631,7 +637,7 @@ test.describe("Google Analytics and the view", () => {
     // names the view.
     await page.evaluate(() => (window.refuseHistory = true));
     await forageCounter(page).click();
-    await expect(forageCounter(page)).not.toHaveClass(/disabled/);
+    await expect(forageCounter(page)).not.toHaveClass(/\bout\b/);
     expect(params(page)).toEqual({ deck: "main,starter" });
     await expect(sisterLinks(page).first()).toHaveAttribute("referrerpolicy", "origin");
     // The address follows, and the links are as on the plain address.
@@ -658,7 +664,7 @@ test.describe("Google Analytics and the view", () => {
     await page.goto("./");
     await expect(cards(page).first()).toBeVisible();
     await groupCounter(page, "Starters").click();
-    await expectParams(page, { deck: "main,forage" });
+    await expectParams(page, { deck: "starter" });
     expect(await page.evaluate(() => window.linksWhenWritten)).toEqual([["origin", "origin", "origin"]]);
     expectHealthyPage(page);
   });

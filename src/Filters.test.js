@@ -17,11 +17,9 @@ beforeAll(() => {
 
 beforeEach(() => window.history.replaceState(null, "", "/"));
 
-const header = () => [
-  screen.getByLabelText("Main cards").textContent,
-  screen.getByLabelText("Starter cards").textContent,
-  screen.getByLabelText("Forage fish printed on the ocean mat").textContent,
-];
+// A count chip of the header: its name begins with its count and its kind.
+const chipText = (kind) => screen.getByLabelText(new RegExp(`^\\d+ ${kind}`)).textContent;
+const header = () => [chipText("main card"), chipText("starter card"), chipText("forage fish")];
 const counts = (list) => [
   `${list.filter((c) => c.group === "main").length}`,
   `${list.filter((c) => c.group === "starter").length}`,
