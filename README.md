@@ -202,12 +202,26 @@ changes:
   were;
 - `t.symbol("Egg")` names a card symbol for those who cannot see it;
 - `t.upper(name)` writes in capitals by the language's rules, and
-  `t.sentenceEnd` is where it ends a sentence.
+  `t.sentenceEnd` is where it ends a sentence;
+- `t.list(["a", "b", "c"])` writes words as a list, by the browser's own
+  rule for the language (`Intl.ListFormat`). English is written by two
+  texts of the lookup, `{list}, {next}` and `{list} and {last}`, as the
+  site wrote it before ("a, b and c"; the browser's English puts a comma
+  before "and"). A language the browser has no rule for is written by the
+  same two texts and can translate them;
+- a note after a bar tells two texts apart that read the same in English
+  and are not the same thing. On Expeditions `t("mechs")` is a kind's name
+  in a list, and
+  `t.plural(count, "mech|after the number on its chip", "mechs|after the number on its chip")`
+  the word after the number on a chip, which a language may say another
+  way. The note is part of what the text is looked up by and is never
+  shown.
 
 Call the lookup `t` and write a text out in double quotes where it is
 looked up. `node scripts/i18n-texts.mjs` reads the texts off the code that
 way and lists them; a table of labels is therefore a function of `t`
-(`sections(t)` in `src/search/Search.jsx`).
+(`sections(t)` in `src/search/Search.jsx`); the words of each count chip are one
+too (`says(t)` in `KINDS`, `src/search/Search.jsx`).
 
 Not through the lookup, on purpose: the page's title, its description and
 the preview texts in `public/index.html` (see "Analytics" below); the
@@ -251,6 +265,17 @@ from the texts shown, so a search finds what is on screen. Names are sorted by t
 - The second box of an "if activated" ability starts at the language's own words for `also, if`, which is a text of the lookup: a language's cards must say it in the same words (`getAbility()` in `src/card/Card.jsx`).
 - A search that finds nothing offers the closest names also for a text in a
   script without capitals (`src/suggest/suggest.mjs`).
+- The count chips beside the search field (`src/kinds/`) put their
+  sentences together the English way: the plural by the count being one, a
+  list joined with ", " and " and ", and a tooltip's first letter made
+  small to stand after a colon. Each sentence is now one text of the
+  lookup, whole: a chip's name for a screen reader, its tooltip, the line
+  under the chips, the two notes for an empty list and their button. A
+  count takes the form the language has for it, and a list is written by
+  `t.list`. A chip's own words come through the lookup too: `says(t)` of
+  each kind in `KINDS` (`src/search/Search.jsx`) gives them, and
+  `test/i18n.test.mjs` holds them against `one`, `many` and `tip`, which
+  say the same in English.
 
 **The address.** `lang` is a parameter of the view (`src/search/filters.mjs`), read
 and written by one rule, the same on every card search:
@@ -289,7 +314,11 @@ site in a made-up language that lives in the tests only (English in wide
 letters, with its own full stop): every text on the page has to be in it,
 the title has to stay, the address has to follow the rules, and a stand-in
 for Google's tag that reports all it can see must hear nothing of the
-language.
+language. The count chips are tried on a first visit, with the question
+about analytics still on the page, at 1280x800, 1000x800 and 390x844: what
+each chip says to a screen reader and in its tooltip, the line under them,
+both notes for an empty list and the buttons have to be in the made-up
+language, word for word, and each chip and button is hit at its middle.
 
 **Not here yet:** a control to pick a language, a remembered choice, the
 browser's language on a first visit, a mark on a text that is still English,
