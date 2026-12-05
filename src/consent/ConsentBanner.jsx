@@ -3,6 +3,13 @@
 // footer's "Analytics choice" link brings it back. The question follows
 // wingsearch's banner. Same file in all three repos; see consent.js.
 //
+// Where visits are counted without cookies (src/count/count.mjs), for every
+// visitor and whatever the answer, the question says so first, in one line,
+// and its heading asks about Google Analytics by name: "Decline" then
+// declines what the heading asks. Where nothing is counted that way (a local
+// build, a copy on another host, a page without a count address) the heading
+// and the text are as they were before there was such a count.
+//
 // The sentence names what Google's tag was measured to send after Accept,
 // which is not what this site's code hands to it. Measured with the tag as
 // Google served it on 4 Dec 2026 at 09:34 UTC, with "Enhanced measurement"
@@ -24,6 +31,7 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import "./Consent.css";
 import { choose, getState, init, startIfGranted, subscribe } from "./consent";
+import { countLine } from "../count/count.mjs";
 import { useT } from "../i18n/language";
 
 export default function ConsentBanner({ site, measurementId }) {
@@ -32,6 +40,8 @@ export default function ConsentBanner({ site, measurementId }) {
   const { choice, open } = useSyncExternalStore(subscribe, getState);
   const ref = useRef(null);
   const t = useT();
+  // What the count without cookies holds, where there is one.
+  const counted = countLine(t);
 
   useEffect(startIfGranted, []);
 
@@ -45,7 +55,8 @@ export default function ConsentBanner({ site, measurementId }) {
     <div className="page-edge consent-slot">
       <section className="consent-banner" aria-labelledby="consent-heading" ref={ref} tabIndex={-1}>
         <div className="consent-text">
-          <h2 id="consent-heading">{t("May we count your visit?")}</h2>
+          <h2 id="consent-heading">{counted ? t("May Google Analytics count your visit too?") : t("May we count your visit?")}</h2>
+          {counted && <p>{counted}</p>}
           <p>
             {t("If you accept, Google Analytics counts visits and page views, with each page's address and the time you spend on it. After you decline, nothing you do is sent to Google Analytics. The site works the same either way.")}
           </p>

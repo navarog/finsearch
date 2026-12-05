@@ -43,6 +43,13 @@
   margin: 2px 0 0;
 }
 
+/* Two paragraphs where visits are counted without cookies: what that count
+   holds, then the sentence about Google Analytics. A little air tells them
+   apart. */
+.consent-text p + p {
+  margin-top: 6px;
+}
+
 .consent-actions {
   display: flex;
   flex: 0 0 auto;

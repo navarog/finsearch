@@ -9,14 +9,27 @@
 // seconds are run at once (Playwright's clock), so a tag loaded late is
 // caught too; then the page itself shows no tag script and no gtag, and no
 // request went out. The same file is in wyrmsearch, finsearch and expeditions.
+//
+// Every test runs twice (playwright.config.mjs). On a local build nothing is
+// counted and the question is as it was. As the published site every visit
+// is counted without cookies (src/count/count.mjs), whatever the answer: the
+// question says so and asks about Google Analytics by name, and each page
+// load sends the counter's stand-in the same requests for a visitor who has
+// not answered, who declined and who accepted. In both, the browser keeps
+// nothing but the answer itself: no cookie of any host, and no name in any
+// storage but the one the answer is kept under.
 import { readFileSync } from "node:fs";
-import { test, expect, expectHealthyPage, pageAtRest, runLaterTimers } from "./fixtures.mjs";
+import { test, expect, expectHealthyPage, pageAtRest, runLaterTimers, countOfALoad, countRequests, heading, keptInBrowser, NOTHING_KEPT } from "./fixtures.mjs";
 
 const SITE = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name;
 const ID = readFileSync(new URL("../src/App.js", import.meta.url), "utf8").match(/measurementId="(G-[A-Z0-9]+)"/)[1];
 const TAG = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
+const KEY = `${SITE}.analytics-choice`;
 
-const banner = (page) => page.getByRole("region", { name: "May we count your visit?" });
+// How the build is shown to the test that is running: "local" or "published".
+const shown = () => test.info().project.use.site ?? "local";
+
+const banner = (page) => page.getByRole("region", { name: heading(shown()) });
 const accept = (page) => banner(page).getByRole("button", { name: "Accept" });
 const decline = (page) => banner(page).getByRole("button", { name: "Decline" });
 const cards = (page) => page.locator(".cards-container > *");
@@ -49,7 +62,20 @@ const NO_TAG = { scripts: [], gtag: false };
 const tagRequests = (context, expected) =>
   expect.poll(() => context.analyticsBlocked, { message: "tag requests" }).toEqual(expected);
 
-const stored = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.choice ?? null, `${SITE}.analytics-choice`);
+const stored = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.choice ?? null, KEY);
+
+// What the browser keeps once an answer is given: the answer, and nothing
+// else anywhere.
+const ONLY_THE_ANSWER = { ...NOTHING_KEPT, localStorage: [KEY] };
+
+/** The counter's stand-in has heard the count of so many page loads, the
+ * same requests for each (on a local build none); no count carried a cookie
+ * or named the page it was sent from; and no other host was asked. */
+async function counted(context, loads) {
+  await expect.poll(() => countRequests(context), { message: `the count of ${loads} page load(s)` }).toEqual(Array(loads).fill(countOfALoad(shown())).flat());
+  for (const { headers } of context.counted) expect([headers.cookie, headers.referer]).toEqual([undefined, undefined]);
+  expect(context.elsewhere, "requests to other hosts").toEqual([]);
+}
 
 test("nothing is requested from Google before an answer", async ({ page, context }) => {
   await open(page);
@@ -59,6 +85,9 @@ test("nothing is requested from Google before an answer", async ({ page, context
   expect(await tagOnPage(page)).toEqual(NO_TAG);
   expect(context.analyticsBlocked).toEqual([]);
   expect(await page.evaluate(() => document.cookie)).toBe("");
+  // Nothing is kept in the browser, by the site or from the counter's answer.
+  expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
+  await counted(context, 1);
   expectHealthyPage(page);
 });
 
@@ -71,6 +100,10 @@ test("after Decline nothing is requested, also after a reload", async ({ page, c
   expect(await stored(page)).toBe("denied");
   await runLaterTimers(page);
   expect(await tagOnPage(page)).toEqual(NO_TAG);
+  // The "no" is kept under its one name, and nothing else is. The answer and
+  // the search sent the counter nothing more.
+  expect(await keptInBrowser(page)).toEqual(ONLY_THE_ANSWER);
+  await counted(context, 1);
   await page.reload();
   await expect(cards(page).first()).toBeVisible();
   await pageAtRest(page);
@@ -79,6 +112,9 @@ test("after Decline nothing is requested, also after a reload", async ({ page, c
   expect(await tagOnPage(page)).toEqual(NO_TAG);
   expect(context.analyticsBlocked).toEqual([]);
   expect(await page.evaluate(() => document.cookie)).toBe("");
+  expect(await keptInBrowser(page)).toEqual(ONLY_THE_ANSWER);
+  // Counted like any other visitor: the second page load as the first.
+  await counted(context, 2);
   expectHealthyPage(page);
 });
 
@@ -102,6 +138,9 @@ test("Accept loads this site's tag once, and again after a reload", async ({ pag
     ["js", ["config", ID]],
     ["js", ["config", ID, { page_location: `${protocol}//${hostname}${pathname}` }]],
   ]).toContainEqual(queued);
+  // The count is as for a visitor who has not answered: the "yes" sent the
+  // counter nothing more, and the tag is handed nothing of the count.
+  await counted(context, 1);
 
   await pageAtRest(page);
   await page.reload();
@@ -111,6 +150,8 @@ test("Accept loads this site's tag once, and again after a reload", async ({ pag
   await runLaterTimers(page);
   expect(await tagOnPage(page)).toEqual({ scripts: [TAG], gtag: true });
   await tagRequests(context, [TAG, TAG]);
+  await counted(context, 2);
+  expect(await page.evaluate(() => JSON.stringify(window.dataLayer.map((args) => [...args])))).not.toMatch(/goatcounter|count-vi/i);
   expectHealthyPage(page);
 });
 
@@ -143,18 +184,21 @@ test("the footer link asks again, and a later No switches the tag off", async ({
   await runLaterTimers(page);
   expect(await tagOnPage(page)).toEqual(NO_TAG);
   expect(context.analyticsBlocked).toEqual([TAG]);
+  // Two page loads, two counts: the question from the footer and the two
+  // answers sent the counter nothing.
+  await counted(context, 2);
   expectHealthyPage(page);
 });
 
 test("a yes older than 180 days is asked again, and loads nothing meanwhile", async ({ page, context }) => {
-  const key = `${SITE}.analytics-choice`;
   const old = new Date(Date.now() - 181 * 24 * 60 * 60 * 1000).toISOString();
-  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [key, JSON.stringify({ choice: "granted", date: old })]);
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ choice: "granted", date: old })]);
   await open(page);
   await expect(banner(page)).toBeVisible();
   await runLaterTimers(page);
   expect(await tagOnPage(page)).toEqual(NO_TAG);
   expect(context.analyticsBlocked).toEqual([]);
+  await counted(context, 1);
 });
 
 test("the keyboard reaches both answers in order, with a visible focus ring", async ({ page }) => {
