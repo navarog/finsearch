@@ -58,10 +58,11 @@ test("existing cards, ids and counts are unchanged", () => {
     assert.equal(card.startingToken, null, `${card.name} startingToken`);
   }
   // Hash of the 215 cards as they were before the forage fish were added,
-  // without the two new columns.
+  // without the two new columns. Since then only the scientific names of
+  // ids 42, 97 and 103 changed (test/latin-names.test.mjs).
   const original = deck.map(({ diveSite, startingToken, ...rest }) => rest);
   const hash = createHash("sha256").update(JSON.stringify(original)).digest("hex");
-  assert.equal(hash, "99c3161a05e334d872138023dbcd7c91c174fac61c5b7b334dc842fbedfc5609");
+  assert.equal(hash, "01369264bd429e4d80132ea1a26f211f4c9e68cfc114174feef01995700297b9");
 });
 
 test("points stay whole numbers in the generated JSON", () => {
