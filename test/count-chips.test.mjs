@@ -34,7 +34,7 @@ const SHARED = {
   "src/kinds/kinds.mjs": "e198ec60dca4dc6ec049ab480ba42b015ebf599c1648a48ee3de01072c25ed67",
   "src/kinds/Kinds.jsx": "870acbe9efd7ca69be22e4cf76d93803c452f345f19a6c2476231bd7bd251bca",
   "src/kinds/Kinds.css": "5ab78caecc4924d6d94913e88eafd838d62238bd8da87ac3eb65eb2752720566",
-  "e2e/count-chips.spec.mjs": "c1aa519f77dce46bf297d977f49feeae17e7ab6aa4de7311f510fba61e6cb3ca",
+  "e2e/count-chips.spec.mjs": "8a947f9f298c08daef4383e88756f64d63d8c6e9659a9551c9cbd9af1afeb232",
 };
 
 test("the shared count chip files are the same in all three repos", () => {

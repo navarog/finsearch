@@ -714,13 +714,27 @@ const chipAt = (page, x, y) =>
 const pressedKinds = (page) =>
   page.locator(".search-count[aria-pressed=true]").evaluateAll((chips) => chips.map((one) => one.dataset.kind));
 
-for (const size of [null, { width: 360, height: 800 }, { width: 1000, height: 800 }])
-  test(`a finger presses a chip from every corner of the 44 px round its middle${size ? `, at ${size.width}x${size.height}` : ""}`, async ({ page }, testInfo) => {
+// As the page opens, at four sizes; and after a search that leaves one digit
+// on every chip, which makes a chip narrow, at the two sizes of a phone.
+for (const { size, search } of [
+  {},
+  { size: { width: 360, height: 800 } },
+  { size: { width: 1000, height: 800 } },
+  { size: { width: 1280, height: 800 } },
+  { search: site.one.text },
+  { size: { width: 360, height: 800 }, search: site.one.text },
+])
+  test(`a finger presses a chip from every corner of the 44 px round its middle${size ? `, at ${size.width}x${size.height}` : ""}${search ? ", after a search" : ""}`, async ({ page }, testInfo) => {
     test.skip(!testInfo.project.use.hasTouch, "on a touch screen only");
     if (size) await page.setViewportSize(size);
     await open(page);
     expect(await onTouchScreen(page), "the browser says the first pointer is a finger").toBe(true);
     await expect(question(page)).toBeVisible();
+    if (search) {
+      await searchBox(page).fill(search);
+      await expect(entries(page)).toHaveCount(1);
+      await searchBox(page).blur();
+    }
 
     for (const kind of KINDS) {
       const area = await areaOf(page, kind);
