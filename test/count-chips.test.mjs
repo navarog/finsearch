@@ -32,9 +32,9 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).di
 
 const SHARED = {
   "src/kinds/kinds.mjs": "e198ec60dca4dc6ec049ab480ba42b015ebf599c1648a48ee3de01072c25ed67",
-  "src/kinds/Kinds.jsx": "922bfc3f40ccb9229c9699cd648443567616cc28d65caec0b923eb25ed140ce9",
-  "src/kinds/Kinds.css": "dd8debce1455b20882dfd6858ccdc30ec32dbebd40441278f858b684035d7faa",
-  "e2e/count-chips.spec.mjs": "28b1ab6478e9ee416428711b7643d5a31be732716daf90bdbdc2a5ff4f996dd4",
+  "src/kinds/Kinds.jsx": "870acbe9efd7ca69be22e4cf76d93803c452f345f19a6c2476231bd7bd251bca",
+  "src/kinds/Kinds.css": "5ab78caecc4924d6d94913e88eafd838d62238bd8da87ac3eb65eb2752720566",
+  "e2e/count-chips.spec.mjs": "c1aa519f77dce46bf297d977f49feeae17e7ab6aa4de7311f510fba61e6cb3ca",
 };
 
 test("the shared count chip files are the same in all three repos", () => {

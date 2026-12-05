@@ -30,9 +30,12 @@
   color: #145ea8;
 }
 
+// The gap between two chips has a name: on a touch screen each chip takes a
+// press as far as the middle of it (src/kinds/Kinds.css).
 .search-count-container {
+  --kind-gap: 10px;
   display: flex;
-  gap: 10px;
+  gap: var(--kind-gap);
 }
 
 .search-count {
