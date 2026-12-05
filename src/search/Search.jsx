@@ -24,6 +24,7 @@ import "./Search.scss";
 import cards from "../assets/cards.json";
 import { hasRulings } from "../rulings/rulings";
 import { nameSuggester, suggestIds } from "../suggest/suggest.mjs";
+import { useT } from "../i18n/language";
 import { KindChips, ShownKinds } from "../kinds/Kinds";
 
 import FishFromHand from "../assets/icons/FishFromHand.svg";
@@ -63,28 +64,52 @@ const searchText = textSearch(cards);
 const names = nameSuggester(cards);
 
 // The count chips of the header, in the order they are drawn: one per value
-// of the "group" filter in filters.mjs. See src/kinds/.
+// of the "group" filter in filters.mjs. See src/kinds/. `one`, `many` and
+// `tip` are the deck's name in English; `says` gives the same words through
+// the lookup `t`, and `face` what the chip draws after its number.
 export const KINDS = [
-  { key: "main", one: "main card", many: "main cards", face: <img src={FishFromHand} alt="Cards" /> },
+  {
+    key: "main",
+    one: "main card",
+    many: "main cards",
+    says: (t) => ({
+      counted: (count) => t.plural(count, "{count} main card", "{count} main cards"),
+      many: t("main cards"),
+    }),
+    face: (count, t) => <img src={FishFromHand} alt={t("Cards")} />,
+  },
   {
     key: "starter",
     one: "starter card",
     many: "starter cards",
-    face: <img src={StarterIcon} alt="Starters" />,
+    says: (t) => ({
+      counted: (count) => t.plural(count, "{count} starter card", "{count} starter cards"),
+      many: t("starter cards"),
+    }),
+    face: (count, t) => <img src={StarterIcon} alt={t("Starters")} />,
   },
   {
     key: "forage",
     one: "forage fish",
     many: "forage fish",
     tip: "forage fish printed on the ocean mat",
+    says: (t) => ({
+      counted: (count) => t.plural(count, "{count} forage fish", "{count} forage fish"),
+      many: t("forage fish"),
+      tip: t("forage fish printed on the ocean mat"),
+    }),
     className: "forage-count",
-    face: <span className="forage-label">mat</span>,
+    face: (count, t) => <span className="forage-label">{t("mat")}</span>,
   },
 ];
 
+// `state` is the catalogue of the language shown (catalogue.js): the cards,
+// and for a language other than English its own text index, name guesser
+// and sorting.
 export function handleSearch(state, query) {
+  const guesser = state.names || names;
   const searchedIds = query.text
-    ? searchText(query.text)
+    ? (state.searchText || searchText)(query.text)
     : Object.values(state.allCards).map((card) => card.id);
   // A text that matched nothing at all, before any filter, is most often a
   // misspelt name: show the closest names that pass the same filters, in
@@ -102,8 +127,8 @@ export function handleSearch(state, query) {
     // the six that happen to have rulings. App uses `guessIdsWithRulings` instead
     // of filtering `filteredCardIds`.
     if (nothingMatches) {
-      const all = suggestIds(names, query.text, passesFilters);
-      const withRulings = suggestIds(names, query.text, (id) => passesFilters(id) && hasRulings(id));
+      const all = suggestIds(guesser, query.text, passesFilters);
+      const withRulings = suggestIds(guesser, query.text, (id) => passesFilters(id) && hasRulings(id));
       return {
         filteredCardIds: all.ids,
         guessIdsWithRulings: withRulings.ids,
@@ -114,7 +139,7 @@ export function handleSearch(state, query) {
     const filteredIds = searchedIds.filter(passesFilters);
 
     return {
-      filteredCardIds: sortIds(filteredIds, state.allCards, query.sortBy, query.sortOrder),
+      filteredCardIds: sortIds(filteredIds, state.allCards, query.sortBy, query.sortOrder, state.locale),
       guessIdsWithRulings: null,
       guessFor: null,
     };
@@ -137,52 +162,54 @@ export function handleSearch(state, query) {
   return { ...state, ...listFor(query.group), hiddenIds, hiddenIdsWithRulings, nothingMatches };
 }
 
-// The labels and icons of the panel sections. The values and how they match
-// are in filters.mjs; "group" is shown as the counts in the header.
-const SECTIONS = {
+// The labels and icons of the panel sections, in the language of the lookup
+// `t` (src/i18n/i18n.mjs). The values and how they match are in filters.mjs;
+// "group" is shown as the counts in the header. The ranges of points are
+// numbers and stay as they are.
+const sections = (t) => ({
   expansion: {
-    label: "Expansion",
-    values: { base: { label: "Base game" }, sr: { label: "Sharks & Reefs" } },
+    label: t("Expansion"),
+    values: { base: { label: t("Base game") }, sr: { label: t("Sharks & Reefs") } },
   },
   zones: {
-    label: "Zone",
-    hint: "lives in any of",
+    label: t("Zone"),
+    hint: t("lives in any of"),
     values: {
-      sunlight: { label: "Sunlight", icon: Sunlight },
-      twilight: { label: "Twilight", icon: Twilight },
-      midnight: { label: "Midnight", icon: Midnight },
+      sunlight: { label: t("Sunlight"), icon: Sunlight },
+      twilight: { label: t("Twilight"), icon: Twilight },
+      midnight: { label: t("Midnight"), icon: Midnight },
     },
   },
   length: {
-    label: "Length",
+    label: t("Length"),
     values: {
-      small: { label: "Small", icon: LengthSmall, title: "Under 50 cm" },
-      medium: { label: "Medium", icon: LengthMedium, title: "50 to 149 cm" },
-      large: { label: "Large", icon: LengthLarge, title: "150 cm or more" },
+      small: { label: t("Small"), icon: LengthSmall, title: t("Under 50 cm") },
+      medium: { label: t("Medium"), icon: LengthMedium, title: t("50 to 149 cm") },
+      large: { label: t("Large"), icon: LengthLarge, title: t("150 cm or more") },
     },
   },
   abilityType: {
-    label: "Ability",
+    label: t("Ability"),
     values: {
-      WhenPlayed: { label: "When played" },
-      IfActivated: { label: "If activated" },
-      GameEnd: { label: "Game end" },
+      WhenPlayed: { label: t("When played") },
+      IfActivated: { label: t("If activated") },
+      GameEnd: { label: t("Game end") },
     },
   },
   cost: {
-    label: "Cost",
-    hint: "paid only with",
+    label: t("Cost"),
+    hint: t("paid only with"),
     values: {
-      cards: { label: "Cards", icon: DrawCard, title: "Discard fish cards from your hand" },
-      eggs: { label: "Eggs", icon: FishEgg },
-      young: { label: "Young", icon: YoungFish, title: "Young fish" },
-      school: { label: "School fish", icon: SchoolFish },
-      consume: { label: "Consume", icon: ConsumeFish, title: "Played on top of a shorter fish" },
-      free: { label: "Free", icon: NoCost, title: "No cost" },
+      cards: { label: t("Cards"), icon: DrawCard, title: t("Discard fish cards from your hand") },
+      eggs: { label: t("Eggs"), icon: FishEgg },
+      young: { label: t("Young"), icon: YoungFish, title: t("Young fish") },
+      school: { label: t("School fish"), icon: SchoolFish },
+      consume: { label: t("Consume"), icon: ConsumeFish, title: t("Played on top of a shorter fish") },
+      free: { label: t("Free"), icon: NoCost, title: t("No cost") },
     },
   },
   points: {
-    label: "Points",
+    label: t("Points"),
     values: {
       "1-2": { label: "1–2" },
       "3-4": { label: "3–4" },
@@ -191,39 +218,39 @@ const SECTIONS = {
     },
   },
   coral: {
-    label: "Coral",
-    hint: "needed in the dive site",
+    label: t("Coral"),
+    hint: t("needed in the dive site"),
     values: {
-      none: { label: "None" },
-      any: { label: "Any", icon: AnyCoral, title: "Coral of any colour" },
-      green: { label: "Green", icon: GreenCoral },
-      purple: { label: "Purple", icon: PurpleCoral },
-      blue: { label: "Blue", icon: BlueCoral },
+      none: { label: t("None") },
+      any: { label: t("Any"), icon: AnyCoral, title: t("Coral of any colour") },
+      green: { label: t("Green"), icon: GreenCoral },
+      purple: { label: t("Purple"), icon: PurpleCoral },
+      blue: { label: t("Blue"), icon: BlueCoral },
     },
   },
   tags: {
-    label: "Tags",
-    hint: "has all of",
+    label: t("Tags"),
+    hint: t("has all of"),
     values: {
-      Bioluminescent: { label: "Bioluminescent", icon: Bioluminescent },
-      Camouflage: { label: "Camouflage", icon: Camouflage },
-      Electric: { label: "Electric", icon: Electric },
-      Predator: { label: "Predator", icon: Predator },
-      Venomous: { label: "Venomous", icon: Venomous },
+      Bioluminescent: { label: t("Bioluminescent"), icon: Bioluminescent },
+      Camouflage: { label: t("Camouflage"), icon: Camouflage },
+      Electric: { label: t("Electric"), icon: Electric },
+      Predator: { label: t("Predator"), icon: Predator },
+      Venomous: { label: t("Venomous"), icon: Venomous },
     },
   },
-};
+});
 
-const SORT_LABELS = {
-  number: "Number",
-  name: "Name",
-  points: "Points",
-  cost: "Cost",
-  length: "Length",
-};
+const sortLabels = (t) => ({
+  number: t("Number"),
+  name: t("Name"),
+  points: t("Points"),
+  cost: t("Cost"),
+  length: t("Length"),
+});
 
-function FilterSection({ filter, query, setQuery, counts }) {
-  const section = SECTIONS[filter.key];
+function FilterSection({ filter, section, query, setQuery, counts }) {
+  const t = useT();
   const selection = query[filter.key];
   const setAll = (on) =>
     setQuery({
@@ -243,11 +270,11 @@ function FilterSection({ filter, query, setQuery, counts }) {
         <div className="filter-header-buttons">
           {filter.mode !== "all" && (
             <button type="button" className="filter-select-all" disabled={allOn} onClick={() => setAll(true)}>
-              All
+              {t("All")}
             </button>
           )}
           <button type="button" className="filter-clear-all" disabled={allOff} onClick={() => setAll(false)}>
-            Clear
+            {t("Clear")}
           </button>
         </div>
       </div>
@@ -279,6 +306,9 @@ function FilterSection({ filter, query, setQuery, counts }) {
 // The view itself (`query`) is kept by App, which keeps it in the address
 // bar; see useViewInAddress.js and filters.mjs.
 function Search({ cardState, triggerSearch, shownCardIds, hiddenIds, query, setQuery }) {
+  const t = useT();
+  const SECTIONS = useMemo(() => sections(t), [t]);
+
   useEffect(() => {
     triggerSearch(query);
   }, [query, triggerSearch]);
@@ -324,8 +354,8 @@ function Search({ cardState, triggerSearch, shownCardIds, hiddenIds, query, setQ
                 <EmojiTextField
                   query={query}
                   setQuery={setQuery}
-                  label="Search the cards"
-                  placeholder="Search the cards by their names"
+                  label={t("Search the cards")}
+                  placeholder={t("Search the cards by their names")}
                   onClick={(e) => e.stopPropagation()}
                 />
               <KindChips kinds={KINDS} selection={query.group} counts={kindCounts} onChange={setKinds} />
@@ -333,8 +363,8 @@ function Search({ cardState, triggerSearch, shownCardIds, hiddenIds, query, setQ
             <ShownKinds kinds={KINDS} selection={query.group} onChange={setKinds} />
           </AccordionSummary>
           <AccordionDetails>
-            Filter by the abilities
-            <Tooltip title="Search by the icons in the ability powers">
+            {t("Filter by the abilities")}
+            <Tooltip title={t("Search by the icons in the ability powers")}>
               <div className="emoji-row">
                 {ALLOWED_EMOJIS.map((emoji, index) => (
                   <EmojiButton key={index} query={query} setQuery={setQuery} icon={emoji} />
@@ -346,6 +376,7 @@ function Search({ cardState, triggerSearch, shownCardIds, hiddenIds, query, setQ
                 <FilterSection
                   key={filter.key}
                   filter={filter}
+                  section={SECTIONS[filter.key]}
                   query={query}
                   setQuery={setQuery}
                   counts={counts}
@@ -353,7 +384,7 @@ function Search({ cardState, triggerSearch, shownCardIds, hiddenIds, query, setQ
               ))}
               <div className="filter-section" role="group" aria-labelledby="sort-label">
                 <div className="filter-header">
-                  <span className="filter-label" id="sort-label">Sort by</span>
+                  <span className="filter-label" id="sort-label">{t("Sort by")}</span>
                   <div className="filter-header-buttons">
                     <button
                       type="button"
@@ -361,15 +392,15 @@ function Search({ cardState, triggerSearch, shownCardIds, hiddenIds, query, setQ
                       onClick={() =>
                         setQuery({ ...query, sortOrder: query.sortOrder === "asc" ? "desc" : "asc" })
                       }
-                      aria-label={`Sort order: ${query.sortOrder === "asc" ? "ascending" : "descending"}`}
+                      aria-label={query.sortOrder === "asc" ? t("Sort order: ascending") : t("Sort order: descending")}
                     >
                       <SortIcon sx={{ fontSize: 20 }} />
-                      {query.sortOrder === "asc" ? "Ascending" : "Descending"}
+                      {query.sortOrder === "asc" ? t("Ascending") : t("Descending")}
                     </button>
                   </div>
                 </div>
                 <div className="row">
-                  {Object.entries(SORT_LABELS).map(([sortBy, label]) => (
+                  {Object.entries(sortLabels(t)).map(([sortBy, label]) => (
                     <button
                       type="button"
                       key={sortBy}
@@ -388,9 +419,9 @@ function Search({ cardState, triggerSearch, shownCardIds, hiddenIds, query, setQ
                 <button
                   type="button"
                   className="filter-reset"
-                  onClick={() => setQuery({ ...defaultQuery(), text: query.text })}
+                  onClick={() => setQuery({ ...defaultQuery(), text: query.text, language: query.language })}
                 >
-                  Reset filters and sorting
+                  {t("Reset filters and sorting")}
                 </button>
               </div>
             )}

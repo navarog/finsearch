@@ -27,7 +27,7 @@ const isOnByDefault = (filter) => filter.mode !== "all";
 // A view with everything changed from its default, so that every parameter
 // the site can write is written.
 const everythingChanged = () => {
-  const query = { ...defaultQuery(), text: "shark", sortBy: SORTS[1], sortOrder: "desc" };
+  const query = { ...defaultQuery(), text: "shark", sortBy: SORTS[1], sortOrder: "desc", language: "de" };
   for (const filter of FILTERS) query[filter.key][filter.values[0]] = !isOnByDefault(filter);
   return query;
 };
@@ -44,10 +44,11 @@ const eachAlone = () => [
   ),
   ...SORTS.slice(1).map((sortBy) => ({ ...defaultQuery(), sortBy })),
   { ...defaultQuery(), sortOrder: "desc" },
+  { ...defaultQuery(), language: "de" },
 ];
 
 test("the parameters of the view are the ones the site writes, in that order", () => {
-  assert.deepEqual(VIEW_PARAMS, ["find", "deck", "expansion", "zone", "length", "ability", "cost", "points", "coral", "tags", "sort", "order"]);
+  assert.deepEqual(VIEW_PARAMS, ["find", "deck", "expansion", "zone", "length", "ability", "cost", "points", "coral", "tags", "sort", "order", "lang"]);
   assert.equal(new Set(VIEW_PARAMS).size, VIEW_PARAMS.length);
   assert.deepEqual([...new URLSearchParams(toSearchParams(everythingChanged())).keys()], VIEW_PARAMS);
 });
@@ -139,7 +140,7 @@ test("nothing of the view is left in an address without it, however it was spelt
     ["", ""],
     ["?find=shark", ""],
     ["?q=shark", ""], // the old name goes with the view
-    ["?find=shark&deck=main&expansion=sr&zone=twilight&length=large&ability=GameEnd&cost=eggs&points=7%2B&coral=any&tags=Predator&sort=points&order=desc", ""],
+    ["?find=shark&deck=main&expansion=sr&zone=twilight&length=large&ability=GameEnd&cost=eggs&points=7%2B&coral=any&tags=Predator&sort=points&order=desc&lang=de", ""],
     ["?find=shark&find=eel&zone=&zone&tags", ""], // repeated, empty, without a value
     ["?f%69nd=shark&z%6fne=twilight&%71=eel", ""], // spelt with percent codes: read as find, zone and q
     ["?utm_source=bgg&find=shark&fbclid=abc&zone=twilight&q=eel", "utm_source=bgg&fbclid=abc"],
@@ -156,6 +157,7 @@ test("only a change of the search text counts as typing", () => {
   assert.ok(sameButText(a, { ...a, text: "shark" }));
   assert.ok(!sameButText(a, { ...a, sortBy: "name" }));
   assert.ok(!sameButText(a, { ...a, sortOrder: "desc" }));
+  assert.ok(!sameButText(a, { ...a, language: "de" }));
   assert.ok(!sameButText(a, { ...a, zones: { ...a.zones, midnight: false } }));
   assert.ok(!sameButText(a, { ...a, tags: { ...a.tags, Predator: true } }));
 });
@@ -164,7 +166,7 @@ test("Google Analytics is told the address its tag read before, without the view
   const at = (href) => addressWithoutView(new URL(href));
   const site = "https://navarog.github.io/finsearch/";
   assert.equal(at(site), site);
-  assert.equal(at(`${site}?find=shark&zone=twilight&sort=points&order=desc`), site);
+  assert.equal(at(`${site}?find=shark&zone=twilight&sort=points&order=desc&lang=de`), site);
   assert.equal(at(`${site}?utm_source=bgg&find=shark&zone=twilight`), `${site}?utm_source=bgg`);
   // An old link: the search text is not passed on under its old name either.
   assert.equal(at(`${site}?q=shark&zone=twilight`), site);

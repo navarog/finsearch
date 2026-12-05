@@ -49,8 +49,19 @@ const fold = (text) =>
 // punctuation go.
 const squash = (text) => text.replace(/[\s'’‘`"“”.,:;!?&()[\]{}/\\–—-]+/g, "");
 
-// Whether `text` has a letter: a character with an upper and a lower case.
-const hasLetter = (text) => text.toLowerCase() !== text.toUpperCase();
+// Whether `text` has a letter. In an alphabet with two cases that is a
+// character with an upper and a lower form. A script without cases (Chinese,
+// Japanese, Korean, Arabic, Hebrew, Thai, the scripts of India) is told by
+// where its characters stand: from U+0370 on, outside the blocks of signs:
+// punctuation, arrows, mathematical and other symbols (U+2000 to U+2BFF),
+// Chinese and Japanese punctuation (U+3000 to U+303F), private use, the wide
+// and small forms of punctuation and digits, and pictures (emoji). A digit
+// written in such a script counts as a letter: a number typed in them is
+// looked for among the names and finds none.
+const SIGNS =
+  /[\u2000-\u2bff\u3000-\u303f\ue000-\uf8ff\ufe00-\ufe6f\uff00-\uff20\uff3b-\uff40\uff5b-\uff65\uffe0-\uffff]|[\ud83c-\ud83f][\udc00-\udfff]/g;
+const hasLetter = (text) =>
+  text.toLowerCase() !== text.toUpperCase() || /[\u0370-\uffff]/.test(text.replace(SIGNS, ""));
 
 export const normalizeName = (text) => squash(fold(text));
 

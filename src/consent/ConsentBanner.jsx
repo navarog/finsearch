@@ -18,15 +18,20 @@
 // view of a page loaded later in a visit for about five seconds before it
 // sends it, and a Decline does not stop a hit the tag already holds. Nothing
 // done after the Decline is sent.
+//
+// The texts go through the lookup (src/i18n/i18n.mjs). A translation of the
+// sentence has to say the same and promise no more.
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import "./Consent.css";
 import { choose, getState, init, startIfGranted, subscribe } from "./consent";
+import { useT } from "../i18n/language";
 
 export default function ConsentBanner({ site, measurementId }) {
   // Before the first render, so a stored answer never flashes the banner.
   init(site, measurementId);
   const { choice, open } = useSyncExternalStore(subscribe, getState);
   const ref = useRef(null);
+  const t = useT();
 
   useEffect(startIfGranted, []);
 
@@ -40,22 +45,19 @@ export default function ConsentBanner({ site, measurementId }) {
     <div className="page-edge consent-slot">
       <section className="consent-banner" aria-labelledby="consent-heading" ref={ref} tabIndex={-1}>
         <div className="consent-text">
-          <h2 id="consent-heading">May we count your visit?</h2>
+          <h2 id="consent-heading">{t("May we count your visit?")}</h2>
           <p>
-            If you accept, Google Analytics counts visits and page views,
-            with each page's address and the time you spend on it. After you
-            decline, nothing you do is sent to Google Analytics. The site
-            works the same either way.
+            {t("If you accept, Google Analytics counts visits and page views, with each page's address and the time you spend on it. After you decline, nothing you do is sent to Google Analytics. The site works the same either way.")}
           </p>
         </div>
         {/* Two identical buttons on purpose: declining has to be exactly as
             easy as accepting. */}
         <div className="consent-actions">
           <button type="button" className="consent-choice" onClick={(e) => choose("granted", e.detail === 0)}>
-            Accept
+            {t("Accept")}
           </button>
           <button type="button" className="consent-choice" onClick={(e) => choose("denied", e.detail === 0)}>
-            Decline
+            {t("Decline")}
           </button>
         </div>
       </section>
