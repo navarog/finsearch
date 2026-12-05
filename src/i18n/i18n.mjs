@@ -81,6 +81,12 @@ const pieces = (text) => {
   return list;
 };
 
+/** `text` as it is shown: without its note. What follows a bar is a note
+ * that tells two texts apart which read the same in English and are not
+ * the same thing ("mechs" in a list, "mechs|after a number"). The note is
+ * part of what the text is looked up by and is never shown. */
+export const withoutNote = (text) => text.split("|")[0];
+
 /** The tag of `file`'s language if the browser can sort by it, else none. */
 export const sortingLocale = (file) => {
   try {
@@ -94,7 +100,7 @@ function make(file) {
   const texts = file?.texts || {};
   const symbols = file?.symbols || {};
   const language = file?.language || ENGLISH;
-  const find = (text) => (typeof texts[text] === "string" ? texts[text] : text);
+  const find = (text) => (typeof texts[text] === "string" ? texts[text] : withoutNote(text));
 
   let rules;
   const category = (count) => {
@@ -116,7 +122,8 @@ function make(file) {
     const forms = texts[other];
     const text =
       forms && typeof forms === "object"
-        ? [forms[category(count)], forms.other].find((form) => typeof form === "string") ?? (count === 1 ? one : other)
+        ? [forms[category(count)], forms.other].find((form) => typeof form === "string") ??
+          withoutNote(count === 1 ? one : other)
         : find(count === 1 ? one : other);
     return fill(text, { count, ...values });
   };
@@ -136,6 +143,26 @@ function make(file) {
       const handler = piece.tag && has(values, piece.tag) ? values[piece.tag] : null;
       return typeof handler === "function" ? [handler(parts, key)] : parts;
     });
+
+  /** Words as a list: "a", "a and b", "a, b and c". By the browser's own
+   * rule for the language where it has one. English is written by the two
+   * texts below, as the site wrote it before (the browser's English puts a
+   * comma before "and"), and so is a language the browser has no rule
+   * for, which can translate the two. */
+  t.list = (words) => {
+    const list = words.map(String);
+    if (language !== ENGLISH) {
+      try {
+        if (Intl.ListFormat.supportedLocalesOf([language]).length)
+          return new Intl.ListFormat(language, { style: "long", type: "conjunction" }).format(list);
+      } catch {
+        // A browser without Intl.ListFormat: the two texts.
+      }
+    }
+    if (list.length < 2) return list.join("");
+    const start = list.slice(0, -1).reduce((sofar, next) => t("{list}, {next}", { list: sofar, next }));
+    return t("{list} and {last}", { list: start, last: list[list.length - 1] });
+  };
 
   /** The name in words of a card symbol, for those who cannot see it. */
   t.symbol = (name) => (typeof symbols[name] === "string" ? symbols[name] : name);

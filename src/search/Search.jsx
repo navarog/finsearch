@@ -64,22 +64,42 @@ const searchText = textSearch(cards);
 const names = nameSuggester(cards);
 
 // The count chips of the header, in the order they are drawn: one per value
-// of the "group" filter in filters.mjs. See src/kinds/.
+// of the "group" filter in filters.mjs. See src/kinds/. `one`, `many` and
+// `tip` are the deck's name in English; `says` gives the same words through
+// the lookup `t`, and `face` what the chip draws after its number.
 export const KINDS = [
-  { key: "main", one: "main card", many: "main cards", face: <img src={FishFromHand} alt="Cards" /> },
+  {
+    key: "main",
+    one: "main card",
+    many: "main cards",
+    says: (t) => ({
+      counted: (count) => t.plural(count, "{count} main card", "{count} main cards"),
+      many: t("main cards"),
+    }),
+    face: (count, t) => <img src={FishFromHand} alt={t("Cards")} />,
+  },
   {
     key: "starter",
     one: "starter card",
     many: "starter cards",
-    face: <img src={StarterIcon} alt="Starters" />,
+    says: (t) => ({
+      counted: (count) => t.plural(count, "{count} starter card", "{count} starter cards"),
+      many: t("starter cards"),
+    }),
+    face: (count, t) => <img src={StarterIcon} alt={t("Starters")} />,
   },
   {
     key: "forage",
     one: "forage fish",
     many: "forage fish",
     tip: "forage fish printed on the ocean mat",
+    says: (t) => ({
+      counted: (count) => t.plural(count, "{count} forage fish", "{count} forage fish"),
+      many: t("forage fish"),
+      tip: t("forage fish printed on the ocean mat"),
+    }),
     className: "forage-count",
-    face: <span className="forage-label">mat</span>,
+    face: (count, t) => <span className="forage-label">{t("mat")}</span>,
   },
 ];
 

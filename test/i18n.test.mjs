@@ -23,9 +23,13 @@ import {
   plainPattern,
   sortingLocale,
   translator,
+  withoutNote,
 } from "../src/i18n/i18n.mjs";
 import { interfaceTexts } from "../scripts/i18n-texts.mjs";
 import { nameSuggester } from "../src/suggest/suggest.mjs";
+import { allShown, chipName, clickDoes, clickSays, hiddenMatches, listWords, shownSentence } from "../src/kinds/kinds.mjs";
+import chips from "../e2e/count-chips.site.mjs";
+import { languageFile, madeUp } from "../e2e/made-up-language.mjs";
 
 const url = (path) => new URL(`../${path}`, import.meta.url);
 const read = (path) => readFileSync(url(path), "utf8");
@@ -33,11 +37,11 @@ const readJson = (path) => JSON.parse(read(path));
 const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).digest("hex");
 
 const SHARED = {
-  "src/i18n/i18n.mjs": "a56453b332e6ad97366c877ba0ca77fefa6943af15e6f0f1b7bf578a0a95d443",
+  "src/i18n/i18n.mjs": "3f6489b6fb9c919ae68c1936c6cab45759647252b918473516b8b7ae8cb41a8e",
   "src/i18n/files.js": "1e7db630236ee0b05aac5651c1c167d751d454ceb3901b3c76619d34a1e8ac41",
   "src/i18n/language.js": "628e9f4e13c23da34ec61ebc912d33ceac64bc41a9579cd9004377667ab0a16c",
   "scripts/i18n-texts.mjs": "08f39bfa7eed2edd92bb2020568a58d59c85a0d253798e5325f8aa3ffaf6b217",
-  "e2e/made-up-language.mjs": "d13c67f11a0fb2c930b6d3566cac0fa5700a9c2f7a969030d3316fe8828547a0",
+  "e2e/made-up-language.mjs": "9ef4501ae35514dc9ce07f5427fa6c8cea6e5598f1068c5e15f7c84a6aad508d",
 };
 
 const site = readJson("package.json").name;
@@ -167,6 +171,55 @@ test("capitals follow the language's own rules", () => {
   assert.equal(translator({ language: "tr" }).upper("istanbul"), "İSTANBUL");
   assert.equal(translator({ language: "de" }).upper("istanbul"), "ISTANBUL");
   assert.equal(translator({ language: "not a tag" }).upper("istanbul"), "ISTANBUL");
+});
+
+test("words are listed by the language's own rule, and in English as the site wrote them", () => {
+  const lists = [[], ["a"], ["a", "b"], ["a", "b", "c"], ["a", "b", "c", "d"]];
+  assert.deepEqual(lists.map(translator(null).list), ["", "a", "a and b", "a, b and c", "a, b, c and d"]);
+  // The browser's rule for a language it knows, whatever the file says.
+  assert.equal(translator({ language: "de" }).list(["a", "b", "c"]), "a, b und c");
+  assert.equal(translator({ language: "ja" }).list(["a", "b", "c"]), "a、b、c");
+  assert.equal(translator({ language: "es", texts: { "{list} and {last}": "x" } }).list(["a", "b"]), "a y b");
+  // A language it has no rule for writes the two texts its own way, and
+  // without them as English does.
+  const own = { "{list}, {next}": "{list}; {next}", "{list} and {last}": "{last} after {list}" };
+  assert.equal(translator({ language: "qps-ploc", texts: own }).list(["a", "b", "c"]), "c after a; b");
+  assert.equal(translator({ language: "qps-ploc" }).list(["a", "b", "c"]), "a, b and c");
+  assert.equal(translator({ language: "not a tag", texts: own }).list(["a", "b"]), "b after a");
+  // So does a browser that has no rules for lists at all.
+  const rules = Intl.ListFormat;
+  try {
+    Intl.ListFormat = undefined;
+    assert.equal(translator({ language: "de", texts: own }).list(["a", "b", "c"]), "c after a; b");
+  } finally {
+    Intl.ListFormat = rules;
+  }
+  // Whatever it is given is listed as text.
+  assert.equal(translator(null).list([1, 2]), "1 and 2");
+});
+
+test("a note after a bar tells two texts apart and is never shown", () => {
+  const t = translator(null);
+  assert.equal(withoutNote("mechs|after a number"), "mechs");
+  assert.equal(withoutNote("mechs"), "mechs");
+  assert.equal(t("mechs|after a number"), "mechs");
+  assert.deepEqual([1, 2].map((count) => t.plural(count, "mech|after a number", "mechs|after a number")), ["mech", "mechs"]);
+  assert.deepEqual(t.rich("the <b>mechs</b>|in a link", { b: (parts) => parts.join("").toUpperCase() }), ["the ", "MECHS"]);
+  // The same word, said two ways by a language that needs to.
+  const slovak = translator({
+    language: "sk",
+    texts: { mechs: "mechy", "mechs|after a number": { one: "mech", few: "mechy", other: "mechov" } },
+  });
+  assert.equal(slovak("mechs"), "mechy");
+  assert.deepEqual(
+    [1, 3, 7].map((count) => slovak.plural(count, "mech|after a number", "mechs|after a number")),
+    ["mech", "mechy", "mechov"]
+  );
+  // A form the language left out is the English one, without the note.
+  const some = translator({ language: "sk", texts: { "mechs|after a number": { one: "mech" } } });
+  assert.equal(some.plural(7, "mech|after a number", "mechs|after a number"), "mechs");
+  // What a language says is shown as it says it.
+  assert.equal(translator({ language: "xx", texts: { a: "b|c" } })("a"), "b|c");
 });
 
 test("a language says where a sentence ends and which way it is written", () => {
@@ -353,6 +406,163 @@ test("the site ships no language but English", () => {
   const list = read("public/i18n/languages.js").replace(/^\s*\/\/.*$/gm, "").trim();
   assert.equal(list, "export default [];");
   assert.deepEqual(readdirSync(url("public/i18n")), ["languages.js"]);
+});
+
+// ---- The count chips beside the search field (src/kinds/)
+
+// Every selection of `keys`: each kind in the list or not.
+const selections = (keys) =>
+  Array.from({ length: 2 ** keys.length }, (_, bits) => Object.fromEntries(keys.map((key, i) => [key, !!(bits & (1 << i))])));
+// What each kind that is out would add, for the note of an empty list.
+const HIDDEN = (kinds) => [
+  {},
+  { [kinds[0].key]: [1] },
+  { [kinds[0].key]: [1, 2] },
+  { [kinds[0].key]: [1], [kinds[1].key]: [2] },
+  Object.fromEntries(kinds.map((kind, index) => [kind.key, [index]])),
+];
+// All the count chips say, for a list of kinds, in the language of `t`.
+const allSaid = (kinds, t) => {
+  const said = [];
+  for (const selection of selections(kinds.map((kind) => kind.key))) {
+    said.push(shownSentence(kinds, selection, ...t));
+    for (const kind of kinds) {
+      said.push(clickSays(clickDoes(selection, kind.key), kind, ...t));
+      for (const count of [0, 1, 2, 7]) said.push(chipName(kind, count, selection, ...t));
+    }
+  }
+  for (const does of ["only", "add", "hide", "all"]) said.push(clickSays(does, kinds[0], ...t));
+  for (const hiddenIds of HIDDEN(kinds))
+    for (const guess of [false, true]) {
+      const hidden = hiddenMatches(kinds, hiddenIds, guess, ...t);
+      said.push(hidden && hidden.sentence, hidden && hidden.button);
+    }
+  return said;
+};
+// The site's chips as its table in Search.jsx has them: the words of each
+// through the lookup, by the words e2e/count-chips.site.mjs gives it.
+const SAID = chips.kinds.map((kind) => ({
+  ...kind,
+  says: (t) => ({
+    counted: (count) => t.plural(count, `{count} ${kind.one}`, `{count} ${kind.many}`),
+    many: t(kind.many),
+    tip: kind.tip && t(kind.tip),
+  }),
+}));
+
+test("the count chips say in English, letter for letter, what they said before they were looked up", () => {
+  // The rules as they stood in kinds.mjs: the plural by the count being
+  // one, the list joined by hand, and the first letter after the colon
+  // made small.
+  const listed = (words) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
+  const tip = (does, kind) => {
+    const name = kind.tip || kind.many;
+    return { only: `Show only ${name}`, add: `Also show ${name}`, hide: `Hide ${name}` }[does] || "Show all again";
+  };
+  const before = {
+    shownSentence: (kinds, selection) => {
+      if (allShown(selection)) return "";
+      const shown = kinds.filter((kind) => selection[kind.key]).map((kind) => kind.many);
+      return shown.length ? `Showing only ${listed(shown)}.` : "Nothing is shown.";
+    },
+    clickSays: tip,
+    chipName: (kind, count, selection) => {
+      const says = tip(clickDoes(selection, kind.key), kind);
+      return `${count} ${count === 1 ? kind.one : kind.many}${selection[kind.key] ? "" : ", hidden"}: ${says[0].toLowerCase()}${says.slice(1)}`;
+    },
+    hiddenMatches: (kinds, hiddenIds, guess) => {
+      const holding = kinds.filter((kind) => (hiddenIds[kind.key] || []).length);
+      if (!holding.length) return null;
+      const one = holding.reduce((sum, kind) => sum + hiddenIds[kind.key].length, 0) === 1;
+      const count = holding.reduce((sum, kind) => sum + hiddenIds[kind.key].length, 0);
+      return {
+        sentence: guess ? `Nothing matches. The closest ${one ? "name is" : "names are"} hidden.` : `${count} ${one ? "match is" : "matches are"} hidden.`,
+        button: `Show ${listed(holding.map((kind) => kind.many))}`,
+      };
+    },
+  };
+  const saidBefore = (kinds) => {
+    const said = [];
+    for (const selection of selections(kinds.map((kind) => kind.key))) {
+      said.push(before.shownSentence(kinds, selection));
+      for (const kind of kinds) {
+        said.push(before.clickSays(clickDoes(selection, kind.key), kind));
+        for (const count of [0, 1, 2, 7]) said.push(before.chipName(kind, count, selection));
+      }
+    }
+    for (const does of ["only", "add", "hide", "all"]) said.push(before.clickSays(does, kinds[0]));
+    for (const hiddenIds of HIDDEN(kinds))
+      for (const guess of [false, true]) {
+        const hidden = before.hiddenMatches(kinds, hiddenIds, guess);
+        said.push(hidden && hidden.sentence, hidden && hidden.button);
+      }
+    return said;
+  };
+  const english = saidBefore(chips.kinds);
+  assert.ok(english.length > 100 && english.every((text) => text === null || typeof text === "string"));
+  // With the kinds' words taken from `one`, `many` and `tip`, and through the lookup.
+  assert.deepEqual(allSaid(chips.kinds, []), english);
+  assert.deepEqual(allSaid(SAID, []), english);
+  assert.deepEqual(allSaid(SAID, [translator(null)]), english);
+  for (let length = 0; length <= chips.kinds.length; length++) {
+    const words = chips.kinds.slice(0, length).map((kind) => kind.many);
+    assert.equal(listWords(words), listed(words));
+  }
+});
+
+test("in another language the count chips say everything in it, each sentence as one text", () => {
+  // The made-up language of the browser tests: every text of the lookup in
+  // wide letters. A word that did not go through the lookup keeps its own.
+  const t = translator(languageFile());
+  const english = allSaid(SAID, []);
+  assert.deepEqual(
+    allSaid(SAID, [t]),
+    english.map((text) => text && madeUp(text))
+  );
+  // The words are whole texts, so a language orders each its own way, counts
+  // by its own forms and joins a list by its own rule.
+  const [first, second] = chips.kinds;
+  const german = translator({
+    language: "de",
+    texts: {
+      "{counted}, hidden: also show {kinds}": "{kinds} auch zeigen ({counted}, ausgeblendet)",
+      [`{count} ${first.many}`]: { one: "{count} Erste", other: "{count} Ersten" },
+      [first.tip || first.many]: "die Ersten",
+      [first.many]: "die Ersten",
+      [second.many]: "die Zweiten",
+      "Showing only {kinds}.": "Nur {kinds} werden gezeigt.",
+      "{count} matches are hidden.": { one: "{count} Treffer ist ausgeblendet.", other: "{count} Treffer sind ausgeblendet." },
+      "Show {kinds}": "{kinds} zeigen",
+    },
+  });
+  const onlySecond = Object.fromEntries(chips.kinds.map((kind) => [kind.key, kind === second]));
+  assert.equal(chipName(SAID[0], 1, onlySecond, german), "die Ersten auch zeigen (1 Erste, ausgeblendet)");
+  assert.equal(chipName(SAID[0], 4, onlySecond, german), "die Ersten auch zeigen (4 Ersten, ausgeblendet)");
+  const firstTwo = Object.fromEntries(chips.kinds.map((kind) => [kind.key, kind === first || kind === second]));
+  assert.equal(shownSentence(SAID, firstTwo, german), "Nur die Ersten und die Zweiten werden gezeigt.");
+  assert.deepEqual(hiddenMatches(SAID, { [first.key]: [1], [second.key]: [2] }, false, german), {
+    sentence: "2 Treffer sind ausgeblendet.",
+    button: "die Ersten und die Zweiten zeigen",
+    kinds: [first.key, second.key],
+  });
+});
+
+test("each count chip's table says its kind through the lookup, in the words it names", () => {
+  // `one`, `many` and `tip` say in English what `says` looks up
+  // (src/kinds/kinds.mjs); test/count-chips.test.mjs holds the first three
+  // against what the browser test expects.
+  const search = read("src/search/Search.jsx");
+  for (const kind of chips.kinds) {
+    assert.ok(search.includes(`t.plural(count, "{count} ${kind.one}", "{count} ${kind.many}")`), `Search.jsx: the count of ${kind.many}`);
+    assert.ok(search.includes(`many: t("${kind.many}")`), `Search.jsx: many: t("${kind.many}")`);
+    if (kind.tip) assert.ok(search.includes(`tip: t("${kind.tip}")`), `Search.jsx: tip: t("${kind.tip}")`);
+  }
+  assert.equal(search.match(/\bsays: \(t\) =>/g)?.length, chips.kinds.length, "every chip has its words");
+  // And no word about the chips is put together outside the lookup.
+  for (const path of ["src/kinds/kinds.mjs", "src/kinds/Kinds.jsx"]) {
+    const code = read(path).replace(/^\s*(\/\/|\*|\/\*).*$/gm, "");
+    assert.doesNotMatch(code, /=== 1\b|toLowerCase|toUpperCase|\.join\(", "\)| and \$\{/, path);
+  }
 });
 
 // ---- The places that read English as a pattern

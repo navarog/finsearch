@@ -31,8 +31,8 @@ const url = (path) => new URL(`../${path}`, import.meta.url);
 const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).digest("hex");
 
 const SHARED = {
-  "src/kinds/kinds.mjs": "842fbcb1189f211217661c19da117a18f67b02ffa72c07c6525a6e184d3edb15",
-  "src/kinds/Kinds.jsx": "bf110a8d4add4f5fc9635b4e15cc8b09e7f635713e5538887e45ad7000b5fc4e",
+  "src/kinds/kinds.mjs": "e198ec60dca4dc6ec049ab480ba42b015ebf599c1648a48ee3de01072c25ed67",
+  "src/kinds/Kinds.jsx": "922bfc3f40ccb9229c9699cd648443567616cc28d65caec0b923eb25ed140ce9",
   "src/kinds/Kinds.css": "dd8debce1455b20882dfd6858ccdc30ec32dbebd40441278f858b684035d7faa",
   "e2e/count-chips.spec.mjs": "28b1ab6478e9ee416428711b7643d5a31be732716daf90bdbdc2a5ff4f996dd4",
 };

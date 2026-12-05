@@ -2,13 +2,16 @@
 // what is shown, and the note for an empty list. The rule and the words are
 // in kinds.mjs. The same file in wyrmsearch, finsearch and expeditions
 // (test/count-chips.test.mjs pins it); each site hands in its own `kinds`:
-// `{ key, one, many, tip, face, className }`, where `face` is what the chip
-// draws after its number (the kind's icon, or a word).
+// `{ key, one, many, tip, says, face, className }`. `says(t)` gives the
+// kind's words in the language of the lookup `t` (see kinds.mjs), and
+// `face` is what the chip draws after its number: the kind's icon, or a
+// word, or a function of the count and `t` that gives one of them.
 //
 // The chips sit in the header of the search panel, which opens the panel
 // when it is clicked, so every click here stops at its button.
 import { useState } from "react";
 import { Tooltip } from "@mui/material";
+import { useT } from "../i18n/language";
 import {
   afterClick,
   allShown,
@@ -49,6 +52,7 @@ const focusChip = (event, kind) => {
  * `onChange` gets the new selection.
  */
 export function KindChips({ kinds, selection, counts, onChange }) {
+  const t = useT();
   // The kind whose tooltip is open.
   const [told, setTold] = useState(null);
   return (
@@ -61,7 +65,7 @@ export function KindChips({ kinds, selection, counts, onChange }) {
           // click, and shut by a press on its chip (see `quiet`).
           <Tooltip
             key={kind.key}
-            title={clickSays(clickDoes(selection, kind.key), kind)}
+            title={clickSays(clickDoes(selection, kind.key), kind, t)}
             placement="top"
             disableInteractive
             open={told === kind.key}
@@ -75,7 +79,7 @@ export function KindChips({ kinds, selection, counts, onChange }) {
               className={["search-count", "kind-chip", kind.className, state].filter(Boolean).join(" ")}
               data-kind={kind.key}
               aria-pressed={state === "picked"}
-              aria-label={chipName(kind, count, selection)}
+              aria-label={chipName(kind, count, selection, t)}
               onClick={(event) => {
                 event.stopPropagation();
                 quiet.add(event.currentTarget);
@@ -90,7 +94,7 @@ export function KindChips({ kinds, selection, counts, onChange }) {
               }}
             >
               {count}
-              {typeof kind.face === "function" ? kind.face(count) : kind.face}
+              {typeof kind.face === "function" ? kind.face(count, t) : kind.face}
             </button>
           </Tooltip>
         );
@@ -105,11 +109,12 @@ export function KindChips({ kinds, selection, counts, onChange }) {
  * on the page, empty, so that a screen reader hears it fill.
  */
 export function ShownKinds({ kinds, selection, onChange }) {
+  const t = useT();
   const all = allShown(selection);
   return (
     <div className={`kinds-shown${all ? "" : " on"}`}>
       <span role="status" id="kinds-shown-text">
-        {shownSentence(kinds, selection)}
+        {shownSentence(kinds, selection, t)}
       </span>
       {!all && (
         <button
@@ -122,7 +127,7 @@ export function ShownKinds({ kinds, selection, onChange }) {
             focusChip(event);
           }}
         >
-          Show all
+          {t("Show all")}
         </button>
       )}
     </div>
@@ -136,7 +141,8 @@ export function ShownKinds({ kinds, selection, onChange }) {
  * only while the list is empty.
  */
 export function HiddenMatches({ kinds, selection, hiddenIds, guess, onChange }) {
-  const hidden = hiddenMatches(kinds, hiddenIds, guess);
+  const t = useT();
+  const hidden = hiddenMatches(kinds, hiddenIds, guess, t);
   return (
     <div role="status">
       {hidden && (

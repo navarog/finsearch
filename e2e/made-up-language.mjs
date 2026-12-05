@@ -13,6 +13,8 @@
 // (test/i18n.test.mjs pins its checksum).
 import { readFileSync } from "node:fs";
 import { interfaceTexts } from "../scripts/i18n-texts.mjs";
+import { withoutNote } from "../src/i18n/i18n.mjs";
+import chips from "./count-chips.site.mjs";
 
 /** Its code: from the range kept for private use, so it is no real language. */
 export const CODE = "qps-ploc";
@@ -45,12 +47,14 @@ const readJson = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.
  */
 export function languageFile({ symbols = [], cards = {} } = {}) {
   const texts = {};
+  // A text is looked up with its note (i18n.mjs) and shown without it.
+  const shown = (text) => madeUp(withoutNote(text));
   for (const entry of interfaceTexts().texts) {
     if (entry.kind === "plural") {
-      texts[entry.one] = madeUp(entry.one);
+      texts[entry.one] = shown(entry.one);
       // By plural category, as a language with more than two forms gives them.
-      texts[entry.text] = { one: madeUp(entry.one), other: madeUp(entry.text) };
-    } else texts[entry.text] = madeUp(entry.text);
+      texts[entry.text] = { one: shown(entry.one), other: shown(entry.text) };
+    } else texts[entry.text] = shown(entry.text);
   }
   return {
     language: CODE,
@@ -133,6 +137,7 @@ export function englishLeft(page, { texts = [], selectors = [] } = {}) {
 // ---------------------------------------------------------------------------
 // The tests every card search runs the same way. A site's e2e/i18n.spec.mjs
 // calls languageTests with what is its own, and adds tests for its own cards.
+// The count chips are tried with what e2e/count-chips.site.mjs says of them.
 
 const SITE = readJson("package.json").name;
 const TITLE = /<title>([^<]*)<\/title>/.exec(readFileSync(new URL("../public/index.html", import.meta.url), "utf8"))[1];
@@ -262,6 +267,131 @@ export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANA
       expectHealthyPage(page);
     });
   }
+
+  // The count chips beside the search field (src/kinds/): what each says to
+  // a screen reader and in its tooltip, the line under them, the two notes
+  // for an empty list, and the buttons. On a first visit, with the question
+  // about analytics still on the page, and every control hit at its middle.
+  // What the page should say is the English of the test's own copy of the
+  // rules, in wide letters: the made-up language is English letter for letter.
+  const KINDS = chips.kinds;
+  const [FIRST, SECOND] = KINDS;
+  const LAST = KINDS[KINDS.length - 1];
+  const kindOf = (key) => KINDS.find((kind) => kind.key === key);
+  const chip = (page, kind) => page.locator(".kind-chip").nth(KINDS.indexOf(kind));
+  const shownLine = (page) => page.locator(".kinds-shown [role=status]");
+  const showAll = (page) => page.locator(".kinds-shown .kinds-button");
+  const hiddenNote = (page) => page.locator(".hidden-matches");
+  const listed = (words) =>
+    words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
+  const counted = (count, kind) => `${count} ${count === 1 ? kind.one : kind.many}`;
+  const named = (kind) => kind.tip || kind.many;
+
+  for (const size of [null, { width: 1000, height: 800 }])
+    test(`the count chips say everything in the made-up language, on a first visit${size ? ` at ${size.width}x${size.height}` : ""}`, async ({ page }, testInfo) => {
+      if (size) await page.setViewportSize(size);
+      const finger = !!testInfo.project.use.hasTouch;
+      let tapped = false;
+      const hit = async (locator) => {
+        await page.mouse.move(0, 0);
+        await locator.scrollIntoViewIfNeeded();
+        const box = await locator.boundingBox();
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+        const onTop = await locator.evaluate((element, [px, py]) => {
+          const top = document.elementFromPoint(px, py);
+          return element === top || element.contains(top);
+        }, [x, y]);
+        expect(onTop, `the control is what is at its own middle (${Math.round(x)}, ${Math.round(y)})`).toBe(true);
+        if (finger) await page.touchscreen.tap(x, y);
+        else await page.mouse.click(x, y);
+        tapped = finger;
+      };
+      // A chip that was pressed keeps its tooltip shut until the pointer and
+      // the keyboard have left it (Kinds.jsx), so both leave before a look.
+      // After a finger's tap a tooltip opens for a long press only, for a
+      // while: the run with a finger reads the first one, the other run all.
+      const says = async (kind, tip) => {
+        if (tapped) return;
+        await page.mouse.move(0, 0);
+        await page.evaluate(() => document.activeElement?.blur());
+        await chip(page, kind).hover();
+        await expect(page.getByRole("tooltip", { name: madeUp(tip), exact: true })).toBeVisible();
+      };
+      const nothingEnglish = async () => expect(await englishLeft(page, allow)).toEqual([]);
+
+      await speaking(page);
+      await inTheLanguage(page, `./?lang=${CODE}`);
+      const question = page.locator(".consent-banner");
+      await expect(question).toBeVisible();
+
+      // Every kind is in the list: a click would show the chip's kind alone.
+      for (const kind of KINDS)
+        await expect(chip(page, kind)).toHaveAccessibleName(madeUp(`${counted(kind.total, kind)}: show only ${named(kind)}`));
+      await says(FIRST, `Show only ${named(FIRST)}`);
+      await nothingEnglish();
+
+      // One kind alone: the line under the chips, the way back, a chip that
+      // would bring all back and one that is hidden.
+      await hit(chip(page, LAST));
+      await expect(shownLine(page)).toHaveText(madeUp(`Showing only ${LAST.many}.`));
+      await expect(showAll(page)).toHaveText(madeUp("Show all"));
+      await expect(chip(page, LAST)).toHaveAccessibleName(madeUp(`${counted(LAST.total, LAST)}: show all again`));
+      await expect(chip(page, FIRST)).toHaveAccessibleName(
+        madeUp(`${counted(FIRST.total, FIRST)}, hidden: also show ${named(FIRST)}`)
+      );
+      await says(LAST, "Show all again");
+      await says(FIRST, `Also show ${named(FIRST)}`);
+      await nothingEnglish();
+
+      // Two kinds, and three where the site has more than three: a list,
+      // and a chip that a click would hide.
+      await hit(chip(page, FIRST));
+      await expect(shownLine(page)).toHaveText(madeUp(`Showing only ${listed([FIRST.many, LAST.many])}.`));
+      await expect(chip(page, FIRST)).toHaveAccessibleName(madeUp(`${counted(FIRST.total, FIRST)}: hide ${named(FIRST)}`));
+      if (KINDS.length > 3) {
+        await hit(chip(page, SECOND));
+        await expect(shownLine(page)).toHaveText(madeUp(`Showing only ${listed([FIRST.many, SECOND.many, LAST.many])}.`));
+      }
+      await says(FIRST, `Hide ${named(FIRST)}`);
+      await nothingEnglish();
+      await hit(showAll(page));
+      await expect(shownLine(page)).toHaveText("");
+
+      // A search whose only match is of a kind that is not in the list.
+      const kind = kindOf(chips.one.kind);
+      const other = KINDS.find((each) => each !== kind);
+      const view = (text, shown) => `./?lang=${CODE}&find=${encodeURIComponent(madeUp(text))}&${chips.param}=${shown.address}`;
+      await pageAtRest(page);
+      await page.goto(view(chips.one.text, other));
+      await expectLanguage(expect, page, CODE);
+      await expect(hiddenNote(page)).toHaveText(madeUp(`1 match is hidden. Show ${kind.many}`));
+      await nothingEnglish();
+      await hit(hiddenNote(page).getByRole("button"));
+      await expect(site.ready(page)).toBeVisible();
+      await expect(hiddenNote(page)).toHaveCount(0);
+
+      // A misspelt name, with only a kind in the list that holds no name
+      // near it: the closest names are of kinds that are not in the list.
+      await pageAtRest(page);
+      await page.goto(view(chips.typo.text, kindOf(chips.typo.without)));
+      await expectLanguage(expect, page, CODE);
+      await expect(hiddenNote(page)).toBeVisible();
+      const numbers = await page.locator(".kind-chip").evaluateAll((all) => all.map((one) => parseInt(one.textContent, 10)));
+      const holding = KINDS.filter((each, index) => numbers[index] > 0);
+      const hidden = numbers.reduce((sum, number) => sum + number, 0);
+      expect(holding.length).toBeGreaterThan(0);
+      await expect(hiddenNote(page)).toHaveText(
+        madeUp(
+          `Nothing matches. The closest ${hidden === 1 ? "name is" : "names are"} hidden. ` +
+            `Show ${listed(holding.map((each) => each.many))}`
+        )
+      );
+      await nothingEnglish();
+
+      // The question was in nobody's way and is still there to be answered.
+      await expect(question).toBeVisible();
+      expectHealthyPage(page);
+    });
 
   test("a language written from right to left turns the page, and English turns it back", async ({ page }) => {
     await speaking(page, { file: { ...site.file, dir: "rtl" } });
