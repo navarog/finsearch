@@ -38,6 +38,19 @@ const shownList = async (page) => {
 const expectList = (page, expected) =>
   expect.poll(() => listNow(page), { message: "the list on screen" }).toEqual(expected);
 
+// A browser of its own for a second visitor, who opens an address of the
+// page's. It has none of the fixtures' routes, so it is cut off here as
+// theirs are: every request to a host that is not this build's own address
+// is stopped before it leaves, Google's and the counter's among them. (On
+// this machine's address nothing is counted anyway: e2e/count.spec.mjs.)
+async function freshBrowser(browser, page) {
+  const own = new URL(page.url()).origin;
+  const fresh = await browser.newContext({ viewport: page.viewportSize() });
+  await fresh.route(ANALYTICS, (route) => route.abort());
+  await fresh.route((url) => url.origin !== own, (route) => route.abort("blockedbyclient"));
+  return fresh;
+}
+
 test.describe("changing the view on the page", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("about:blank");
@@ -88,8 +101,7 @@ test.describe("changing the view on the page", () => {
     expect(before).toHaveLength(26);
     const copied = page.url();
 
-    const fresh = await browser.newContext({ viewport: page.viewportSize() });
-    await fresh.route(ANALYTICS, (route) => route.abort());
+    const fresh = await freshBrowser(browser, page);
     const other = await fresh.newPage();
     await other.goto(copied);
     await expectList(other, before);
@@ -292,8 +304,7 @@ test.describe("an old link, with q for the search text", () => {
     const fromOldLink = await shownList(page);
 
     // The same list as the link the site writes now.
-    const fresh = await browser.newContext({ viewport: page.viewportSize() });
-    await fresh.route(ANALYTICS, (route) => route.abort());
+    const fresh = await freshBrowser(browser, page);
     const other = await fresh.newPage();
     await other.goto(page.url());
     await expectList(other, fromOldLink);
@@ -344,6 +355,25 @@ test.describe("an old link, with q for the search text", () => {
     await expectSearch(page, "?utm_source=bgg&find=anglerfish");
     expectHealthyPage(page);
   });
+});
+
+// The second visitor's browser is made by hand (freshBrowser above), so the
+// fixtures do not stand between it and other hosts. It is cut off all the
+// same.
+test("the second visitor's browser stops every request to another host before it leaves", async ({ page, browser }) => {
+  await page.goto("./");
+  const fresh = await freshBrowser(browser, page);
+  const other = await fresh.newPage();
+  const failed = [];
+  other.on("requestfailed", (request) => failed.push([request.url(), request.failure().errorText]));
+  await other.goto(page.url());
+  await expect(searchBox(other)).toBeVisible();
+  // Hosts that do not exist, so nothing could arrive anywhere if this failed.
+  const elsewhere = ["https://other-host.example/a-page", "https://counter.example/count?p=%2F"];
+  for (const address of elsewhere) await other.evaluate((url) => fetch(url, { mode: "no-cors" }).catch(() => {}), address);
+  // Stopped by the route, not by a network that could not be reached.
+  await expect.poll(() => failed).toEqual(elsewhere.map((address) => [address, expect.stringContaining("net::ERR_BLOCKED_BY_CLIENT")]));
+  await fresh.close();
 });
 
 // What Google Analytics is told. The site has one page; before the view was
