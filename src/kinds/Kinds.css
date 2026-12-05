@@ -1,7 +1,52 @@
 /* The count chips beside the search field, the line under them and the note
    for an empty list (Kinds.jsx). The same file in wyrmsearch, finsearch and
    expeditions. Each site's own Search.css sets the chips' font, size and
-   gaps under .search-count. */
+   gaps under .search-count, and says the gap between two chips as
+   --kind-gap. */
+
+/* Each chip stands in a place of its own in the row. With a mouse the place
+   is as wide as its chip and changes nothing. */
+.kind-chip-place {
+  display: flex;
+  justify-content: center;
+}
+
+/* A finger. It wants 44px, and a chip is about 24px high and can be 31px
+   wide, with 6px to the next one. On a touch screen the chip keeps its look
+   and takes a press round it as well: over the whole height of the row and,
+   sideways, as far as the middle of the gap to each neighbour. These areas
+   lie side by side and do not overlap, so a press between two chips goes to
+   one of them and not to the panel behind. A chip too narrow for an area of
+   44px gets the room it lacks, and that is all that moves. The site says
+   the gap between two chips as --kind-gap. */
+@media (pointer: coarse) {
+  .kind-chip-place {
+    position: relative;
+    min-width: calc(44px - var(--kind-gap, 0px));
+    min-height: 44px;
+  }
+
+  /* Drawn by the chip, so that a press on it is a press on the chip, and
+     laid over the place, which is the nearest box with a position, and
+     half a gap to either side of it. */
+  .kind-chip::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--kind-gap, 0px) / -2);
+  }
+
+  /* The arrow that opens the panel stands right after the last chip. It is
+     a part of the panel's header and no button of its own. Where a finger
+     covers more than one thing that answers a press, Chromium gives the
+     press to the nearest of them, and the header does not count while a
+     chip, which is inside it, is under the finger: so a press on the near
+     side of the arrow went to the last chip. This rule draws nothing, the
+     arrow has the header's cursor as it is. It makes the arrow one of the
+     things that answer, and a press on it stays the panel's. */
+  .search-container .MuiAccordionSummary-expandIconWrapper:active {
+    cursor: pointer;
+  }
+}
 
 /* A chip is a button that looks like the count it was. :where() weighs
    nothing, so the site's .search-count rules stand. */

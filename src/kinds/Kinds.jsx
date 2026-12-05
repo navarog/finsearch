@@ -61,42 +61,46 @@ export function KindChips({ kinds, selection, counts, onChange }) {
         const count = counts[kind.key] || 0;
         const state = !selection[kind.key] ? "out" : isPicked(selection, kind.key) ? "picked" : "";
         return (
-          // Above the chip where there is room, never in the way of a
-          // click, and shut by a press on its chip (see `quiet`).
-          <Tooltip
-            key={kind.key}
-            title={clickSays(clickDoes(selection, kind.key), kind, t)}
-            placement="top"
-            disableInteractive
-            open={told === kind.key}
-            onOpen={(event) => {
-              if (!quiet.has(event.target.closest(".kind-chip"))) setTold(kind.key);
-            }}
-            onClose={() => setTold((now) => (now === kind.key ? null : now))}
-          >
-            <button
-              type="button"
-              className={["search-count", "kind-chip", kind.className, state].filter(Boolean).join(" ")}
-              data-kind={kind.key}
-              aria-pressed={state === "picked"}
-              aria-label={chipName(kind, count, selection, t)}
-              onClick={(event) => {
-                event.stopPropagation();
-                quiet.add(event.currentTarget);
-                setTold(null);
-                onChange(afterClick(selection, kind.key));
+          // The chip's place in the row. With a mouse it is the chip and no
+          // more; on a touch screen the chip takes a press anywhere in it
+          // (Kinds.css, "A finger").
+          <span className="kind-chip-place" key={kind.key}>
+            {/* Above the chip where there is room, never in the way of a
+                click, and shut by a press on its chip (see `quiet`). */}
+            <Tooltip
+              title={clickSays(clickDoes(selection, kind.key), kind, t)}
+              placement="top"
+              disableInteractive
+              open={told === kind.key}
+              onOpen={(event) => {
+                if (!quiet.has(event.target.closest(".kind-chip"))) setTold(kind.key);
               }}
-              onMouseLeave={(event) => quiet.delete(event.currentTarget)}
-              onBlur={(event) => {
-                // Typing a search takes the keyboard away while the pointer
-                // may still rest on the chip that was clicked.
-                if (!event.currentTarget.matches(":hover")) quiet.delete(event.currentTarget);
-              }}
+              onClose={() => setTold((now) => (now === kind.key ? null : now))}
             >
-              {count}
-              {typeof kind.face === "function" ? kind.face(count, t) : kind.face}
-            </button>
-          </Tooltip>
+              <button
+                type="button"
+                className={["search-count", "kind-chip", kind.className, state].filter(Boolean).join(" ")}
+                data-kind={kind.key}
+                aria-pressed={state === "picked"}
+                aria-label={chipName(kind, count, selection, t)}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  quiet.add(event.currentTarget);
+                  setTold(null);
+                  onChange(afterClick(selection, kind.key));
+                }}
+                onMouseLeave={(event) => quiet.delete(event.currentTarget)}
+                onBlur={(event) => {
+                  // Typing a search takes the keyboard away while the pointer
+                  // may still rest on the chip that was clicked.
+                  if (!event.currentTarget.matches(":hover")) quiet.delete(event.currentTarget);
+                }}
+              >
+                {count}
+                {typeof kind.face === "function" ? kind.face(count, t) : kind.face}
+              </button>
+            </Tooltip>
+          </span>
         );
       })}
     </div>
