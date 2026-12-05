@@ -56,10 +56,10 @@ const VIEWS = [
     },
   },
   {
+    // The starters and the forage fish, without the main cards.
     name: "starter-fish-desktop",
     viewport: DESKTOP,
-    steps: (page) =>
-      page.locator(".search-count").filter({ has: page.getByAltText("Cards", { exact: true }) }).click(),
+    query: "?deck=starter,forage",
   },
   {
     // An icon in the search box is drawn over the text field.

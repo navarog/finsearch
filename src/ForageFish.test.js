@@ -12,11 +12,14 @@ beforeAll(() => {
   document.createRange = () => ({ setStart() {}, setEnd() {}, getClientRects: () => [] });
 });
 
+// A count chip of the header: its name begins with its count and its kind.
+const chipText = (kind) => screen.getByLabelText(new RegExp(`^\\d+ ${kind}`)).textContent;
+
 test("deck counts leave out the forage fish, which get their own count", () => {
   render(<App />);
-  expect(screen.getByLabelText("Main cards").textContent).toBe("200");
-  expect(screen.getByLabelText("Starter cards").textContent).toBe("15");
-  expect(screen.getByLabelText("Forage fish printed on the ocean mat").textContent).toBe("3mat");
+  expect(chipText("main card")).toBe("200");
+  expect(chipText("starter card")).toBe("15");
+  expect(chipText("forage fish")).toBe("3mat");
   fireEvent.click(screen.getByTestId("ExpandMoreIcon"));
   expect(screen.getByText("Base game (135)")).toBeTruthy();
   expect(screen.getByText("Sharks & Reefs (80)")).toBeTruthy();
@@ -40,9 +43,9 @@ test.each(["forage", "forage fish", "Forage Fish", "forager", "ocean mat"])("sea
   await new Promise((resolve) => setTimeout(resolve, 0));
   render(<App />);
   fireEvent.change(screen.getByRole("textbox"), { target: { value: text } });
-  await waitFor(() => expect(screen.getByLabelText("Main cards").textContent).toBe("0"));
-  expect(screen.getByLabelText("Starter cards").textContent).toBe("0");
-  expect(screen.getByLabelText("Forage fish printed on the ocean mat").textContent).toBe("3mat");
+  await waitFor(() => expect(chipText("main card")).toBe("0"));
+  expect(chipText("starter card")).toBe("0");
+  expect(chipText("forage fish")).toBe("3mat");
   expect(screen.getByText("Catalina Goby")).toBeTruthy();
   expect(screen.getByText("Showy Bristlemouth")).toBeTruthy();
   expect(screen.getByText("Glasshead Grenadier")).toBeTruthy();
@@ -53,6 +56,6 @@ test("existing cards still match their own names", async () => {
   await new Promise((resolve) => setTimeout(resolve, 0));
   render(<App />);
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "goby" } });
-  await waitFor(() => expect(screen.getByLabelText("Main cards").textContent).toBe("2"));
-  expect(screen.getByLabelText("Forage fish printed on the ocean mat").textContent).toBe("1mat");
+  await waitFor(() => expect(chipText("main card")).toBe("2"));
+  expect(chipText("forage fish")).toBe("1mat");
 });

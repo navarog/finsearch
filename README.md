@@ -104,6 +104,25 @@ stand-in reports every address it is given or can see, the ways Google's tag
 for this site was seen to learn of one, and it is told the address without
 the view. `CLAUDE.md`, "View in the address", says how that is kept.
 
+`test/count-chips.test.mjs` and `e2e/count-chips.spec.mjs` check the count
+chips beside the search field. With every kind in the list a click on a chip
+shows its kind alone; after that a click adds a kind or takes one out, and
+taking out the last one brings all back. The line under the chips says in
+words which kinds are shown and has "Show all"; a search that finds nothing
+because its matches are of a kind that is not in the list says so above the
+cards and offers that kind in one click. The data test covers the rule for
+every selection (`src/kinds/kinds.mjs`), the words the page says, and that
+every click leaves a view the address writes and reads back as before. The
+browser test clicks every chip at both sizes and with the keyboard, reads
+the names and states a screen reader is given, measures the contrast of the
+chips' text in every state and of the line round a picked chip (with
+`e2e/contrast.mjs`, see below), clicks each chip at its middle on a first
+visit, checks that the chips do not move when the line under them comes and
+that a press on a chip shuts its tooltip, and opens links that leave kinds
+out. `src/kinds/` and that spec are the same in the
+three React repos and pinned by the data test; `e2e/count-chips.site.mjs`
+holds what differs between them.
+
 `test/typo-search.test.mjs` checks the name suggestions (`src/suggest/`):
 when a search finds nothing, the closest names are shown under a note that
 says they are a guess. It runs the site's own text search over the typo set
