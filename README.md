@@ -67,12 +67,20 @@ npm run test:e2e
 ```
 
 They block Google Analytics, so a test run never sends a hit, and fail on
-console errors or broken requests for the site's own files.
+console errors or broken requests for the site's own files. Every request to
+a host that is not the site's own is stopped before it leaves the browser,
+the counter's too (see "Counting visits"): no test ever reaches the real
+count address.
 
 `e2e/consent.spec.mjs` checks the analytics question: no request to Google
 before an answer or after "Decline", the tag after "Accept", the answer kept
 after a reload, the footer link that asks again, the keyboard, and that the
-banner covers neither the search box nor the first row of cards.
+banner covers neither the search box nor the first row of cards. It runs a
+second time with the build shown as the published site, where every visit is
+counted without cookies and the question says so: there each page load sends
+the counter's stand-in the same request whatever the answer, and in both runs
+the browser keeps no cookie of any host and no name in any storage but the
+one the answer is kept under.
 `src/consent/` and that spec are the same in the three React repos;
 `test/consent.test.mjs` pins them, like the footer's list of sites.
 `test/consent-words.test.mjs` holds the sentence in that banner to what
@@ -86,6 +94,25 @@ other hosts, when the modules were on that morning), and the sentence has to
 be measured and written again. The test fails if the sentence promises that
 nothing else is collected, or that nothing is sent after "Decline": a later
 "Decline" from the footer does not stop a hit the tag already holds.
+
+`test/count.test.mjs` and `e2e/count.spec.mjs` check the count without
+cookies ("Counting visits" below). The data test runs the sender with
+stand-ins for the browser: the one request a page load sends, letter for
+letter; the host alone of the page a visitor came from; nothing on a local
+build, on a copy under another host name, inside a frame or without a count
+address; and that the count address stands in one place. The browser test
+shows the build as the published site. The published address is answered
+from the build folder and the counter by a stand-in inside the test, so
+neither is ever asked. It holds that nothing of the page's address, its
+title or the referring page but its host is in a request, that a request
+carries no cookie and no referrer header and that no cookie of the answer is
+kept, that using the page sends nothing more, that a counter which fails
+changes nothing for the visitor, that a hidden page waits and a frame sends
+nothing, and that the page says what is counted exactly where a count is
+sent. Each of these has a control beside it that makes the stand-in speak.
+`src/count/count.mjs` and that spec are the same in the three React repos
+and pinned by `test/consent.test.mjs`; `e2e/count.site.mjs` holds what
+differs between them.
 
 `test/address-guards.test.mjs` and `e2e/address.spec.mjs` check the view in
 the address (`test/filters.test.mjs` has the filters themselves). The search
@@ -179,6 +206,71 @@ npm run build
 npm run visual:diff -- --base ../finsearch-base/build --head build
 git worktree remove ../finsearch-base
 ```
+
+## Counting visits
+
+Two things count visits, and they are kept apart.
+
+**Google Analytics** counts only visitors who accept the question on the
+page. Before an answer and after "Decline" nothing is asked of Google.
+
+**A count without cookies** runs for every visitor of the published site,
+whatever the answer. It is kept at GoatCounter, an open-source counter, in an
+account of the site's owner. `src/count/count.mjs` is the whole of it; no
+script of the counter's is loaded.
+
+What the site sends, once for each page load, when the page is first seen:
+
+| | |
+|---|---|
+| To | `https://navarog-finsearch.goatcounter.com/count`, as a `POST` without a body |
+| `p=/` | that the site was opened; the same fixed word for every visitor |
+| `r=<host>` | only for a visitor who came from another site: that site's host and nothing after it (`https://boardgamegeek.com`). A sister card search is named by its address without its view |
+| `b=153` | only from an automated browser, which says that it is one; the counter does not count it |
+
+Never sent: the page's address, the search, the filters, the fragment, the
+page's title, the screen size, and anything about what a visitor does on the
+page. The request is made so that the browser sends no cookie with it, keeps
+none from the answer, and names no referring page in its headers. The count
+sets no cookie and writes nothing to any storage of the browser.
+
+What a browser adds to any request by itself, and no site can take away: the
+internet address it connects from, its name and language (`User-Agent`,
+`Accept-Language`, and in Chrome and its relatives the short `sec-ch-ua`
+lines that name the browser and the system), and the host of the site the
+request was made from (`Origin`, which holds no path). The counter makes the
+country from the internet address, and tells one visit from the next by the
+address and the browser's name. What it keeps of these is set in the
+counter's own settings, not in this repository.
+
+**Only the published site counts.** The sender sends nothing unless the page
+is at `navarog.github.io`, and nothing inside a frame. A local build, a
+preview and a copy of this repository published elsewhere count nothing.
+
+**The count address is one line** of `public/index.html`:
+`<meta name="count-visits" content="…" />`. Without that line nothing is
+counted, and nothing else has to change: the tests pass with it and
+without it.
+
+**Page views are not counted today.** The line under it,
+`<meta name="count-views" content="" />`, is empty, and while it is empty
+nothing is sent for a page view. It is the place for the address of a second
+counter, one that keeps no sessions and is shared by the card searches. The
+day it holds that address, every page load also sends
+`p=finsearch-view-list&e=true` there. The name begins with the site's own
+because the counter is shared.
+
+**What the page says** follows what is sent, and nothing else
+(`counting()` and `countLine()` in `src/count/count.mjs`). Where a count is
+sent, the question on the page is headed "May Google Analytics count your
+visit too?" and says first, in one line, what is counted without it; the
+footer says the same line for good, because the question is on the page only
+until it is answered. Where nothing is counted (a local build, a copy on
+another host, a page without the line above) the heading and the texts are
+as they were before there was such a count: "May we count your visit?", and
+no line in the footer. So a build never says that visits are counted while
+none is, or the reverse. The line names the page view only where the second
+address is set, so it never says that page views are counted while none is.
 
 ## Languages
 
