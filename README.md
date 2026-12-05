@@ -119,7 +119,11 @@ chips' text in every state and of the line round a picked chip (with
 `e2e/contrast.mjs`, see below), clicks each chip at its middle on a first
 visit, checks that the chips do not move when the line under them comes and
 that a press on a chip shuts its tooltip, and opens links that leave kinds
-out. `src/kinds/` and that spec are the same in the
+out. On a touch screen a chip takes a press anywhere in the 44 px round
+its middle: the test taps the four corners of that area for every chip
+and the middle between two chips, and checks that with a mouse a chip
+takes a click on itself and no further.
+`src/kinds/` and that spec are the same in the
 three React repos and pinned by the data test; `e2e/count-chips.site.mjs`
 holds what differs between them.
 
