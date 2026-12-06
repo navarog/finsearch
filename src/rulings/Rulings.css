@@ -71,6 +71,9 @@
 .rulings-list {
   margin: 0;
   padding-left: 1.2em;
+  /* The ⓘ beside a ruling takes the colour of the links when it is
+     pointed at or open (src/rulings/RulingItem.css). */
+  --ruling-note-accent: #0b5f8a;
 }
 
 .rulings-list li + li {

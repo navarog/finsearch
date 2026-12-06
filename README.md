@@ -154,6 +154,34 @@ takes a click on itself and no further.
 three React repos and pinned by the data test; `e2e/count-chips.site.mjs`
 holds what differs between them.
 
+`test/ruling-note.test.mjs`, `src/rulings/RulingItem.test.js` and
+`e2e/ruling-note.spec.mjs` check the note beside each ruling. A small ⓘ at
+a ruling's top right corner shows, when the pointer rests on it, when the
+keyboard reaches it or when it is pressed, that the text is a summary of
+the publisher's answer, drafted with a language model, and that the answer
+itself is at the source, with the ruling's source links in the note as
+well. On a touch screen and on a window narrower than 700 px the note
+stands in the list, between the ruling's text and its links; on a wide
+window with a mouse it floats under the ruling, or above it. The data test
+covers the rule for when a note is shown and its words
+(`src/rulings/note.mjs`), that every ruling shown has a link to the
+publisher's site (a link is judged by its form and never opened), and what
+the repository's notes say about how the texts were written. The Jest test
+(`npm test`) draws the dialog and covers the press, the pointer, the
+keyboard and Escape, which closes the note and leaves the dialog open. The
+browser test does the same at both sizes with a mouse, a finger and the
+keyboard, on a first visit with the analytics question unanswered, and
+checks that the note stays inside the window and covers neither its
+ruling's text nor its links, that the ⓘ takes a finger's press in 44 by
+44 px that meet no other press area and no link, the contrast, and the
+made-up language. On a narrow window with a mouse it moves the pointer by
+a pixel where it rests on the ⓘ, and the note has to stay; on phones 360
+and 320 px wide it counts the lines of each link of the note against the
+same link under the ruling. It lets no request leave for another host.
+Those three files, `src/rulings/note.mjs`, `src/rulings/RulingItem.jsx` and
+`src/rulings/RulingItem.css` are the same in wyrmsearch and finsearch; the
+data test pins them.
+
 `test/typo-search.test.mjs` checks the name suggestions (`src/suggest/`):
 when a search finds nothing, the closest names are shown under a note that
 says they are a guess. It runs the site's own text search over the typo set
@@ -420,7 +448,7 @@ language, word for word, and each chip and button is hit at its middle.
 browser's language on a first visit, a mark on a text that is still English,
 and the layout for a language written from right to left (`dir` is set on
 `<html>`, nothing more). The line that names a ruling's source is put
-together in `src/rulings/Rulings.jsx` as it was (`Source`, a colon, the
+together in `src/rulings/RulingItem.jsx` as it was (`Source`, a colon, the
 name, the date), with only the label looked up, so that the line under the
 link is drawn to the pixel as before; a language that writes another colon
 needs it as one text, `Source: {author}`. The count on a chip of the panel
@@ -477,7 +505,7 @@ The source code of this site is released under the [MIT licence](LICENSE).
 
 Finspan, its card text, card names, icons and artwork belong to Stonemaier Games and are not covered by the MIT licence. In this repository that means the card data (`src/assets/cards.json` and `scripts/cards.xlsx`), the images in `src/assets/`, and the icons and link-preview image in `public/`, which `scripts/make-icons.mjs` makes from those images and from a screenshot of the site. This is an unofficial fan project. Stonemaier Games publishes its fan-content rules on its [Wingspan Fan Creations page](https://stonemaiergames.com/games/wingspan/wingspan-fan-creations/). This is not an official Stonemaier product.
 
-The rulings shown on the cards (`src/assets/rulings.json`) are short summaries of Stonemaier Games' answers, written for this site, with links to the original comments. The copies of those pages in `scripts/rulings/stonemaier-comments.json` and `scripts/rulings/stonemaier-faq.json`, and the quotes from them in `scripts/rulings/rulings.json`, are © Stonemaier Games and the individual commenters and are not covered by the MIT licence. `scripts/rulings/README.md` says where they come from.
+The rulings shown on the cards (`src/assets/rulings.json`) are short summaries of Stonemaier Games' answers, drafted with a language model for this site, with links to the original comments. The copies of those pages in `scripts/rulings/stonemaier-comments.json` and `scripts/rulings/stonemaier-faq.json`, and the quotes from them in `scripts/rulings/rulings.json`, are © Stonemaier Games and the individual commenters and are not covered by the MIT licence. `scripts/rulings/README.md` says where they come from.
 
 The font files in `src/assets/fonts/` are third-party fonts under the SIL Open Font License 1.1, not the MIT licence: [Barlow Condensed](https://github.com/jpt/barlow) by Jeremy Tribby, [Caveat](https://github.com/googlefonts/caveat) by Impallari Type and [Rosario](https://github.com/Omnibus-Type/Rosario) by Omnibus-Type. `src/assets/fonts/README.md` lists each file with its licence text and how it was made.
 
