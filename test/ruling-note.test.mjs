@@ -316,11 +316,17 @@ test("the rulings' own README says how the texts were written and that a new one
   const rules = section("Rules for writing a ruling");
   assert.match(rules, /same note/);
   assert.match(rules, /src\/rulings\/note\.mjs/);
-  // Wherever else the repository describes the rulings' texts, it says the same.
-  for (const path of DOCS.filter((path) => /^(README\.md|NOTICE|CLAUDE\.md)$/.test(path))) {
+});
+
+test("wherever the repository says what the rulings' texts are, the same sentence says how they were written", () => {
+  // "short summaries of ... answers" is how each of these files describes
+  // the texts. The words that follow are looked at, not the file as a
+  // whole: other paragraphs quote the note, which has the words as well.
+  for (const path of ["README.md", "NOTICE", "CLAUDE.md", "scripts/rulings/README.md"]) {
     const text = read(path).replace(/\s+/g, " ");
-    if (!/rulings/i.test(text)) continue;
-    if (/summaries of Stonemaier Games' answers|`rulings\.json`, the/.test(text))
-      assert.match(text, /drafted with a language model/, `${path} describes the rulings' texts and does not say how they were written`);
+    const described = [...text.matchAll(/short summaries of [^.,]*answers[^.,]*,? ?([^.]*)/g)];
+    assert.ok(described.length > 0, `${path} does not say what the rulings' texts are`);
+    for (const [whole, goesOn] of described)
+      assert.match(goesOn, /^drafted with a language model\b/, `${path} says what the rulings' texts are and not how they were written: "${whole}"`);
   }
 });
