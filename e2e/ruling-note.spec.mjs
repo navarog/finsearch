@@ -32,12 +32,13 @@ const rulingsOf = (card) => RULINGS[card.id];
 // The cards whose dialog is named by the card's own name and nothing more.
 const NAMED = CARDS.filter((card) => card.name && card.group !== "forage" && rulingsOf(card));
 const most = (score) => NAMED.reduce((best, card) => (score(card) > score(best) ? card : best));
-// The most rulings, the most sources under one ruling, the longest text, and the least of all three.
+// The most rulings, the most sources under one ruling, the longest text, the least of all three, and the shortest text.
 const MOST = most((card) => rulingsOf(card).length);
 const SOURCES = most((card) => Math.max(...rulingsOf(card).map((ruling) => ruling.sources.length)));
 const LONG = most((card) => Math.max(...rulingsOf(card).map((ruling) => ruling.text.length)));
 const ONE = NAMED.find((card) => rulingsOf(card).length === 1 && rulingsOf(card)[0].sources.length === 1);
-const CHOSEN = [...new Set([MOST, SOURCES, LONG, ONE])];
+const SHORT = most((card) => -Math.min(...rulingsOf(card).map((ruling) => ruling.text.length)));
+const CHOSEN = [...new Set([MOST, SOURCES, LONG, ONE, SHORT])];
 
 const sentences = (sources) =>
   sources === 1
@@ -173,6 +174,7 @@ async function expectPlaced(page, index, { clearOfRuling = true, wholeInWindow =
 
 test("every ruling has its ⓘ beside its text, and its source links stand under it as before", async ({ page }) => {
   expect(CHOSEN.length).toBeGreaterThan(1);
+  let oneLine = 0;
   for (const card of CHOSEN) {
     const rulings = rulingsOf(card);
     await openRulings(page, card);
@@ -211,11 +213,20 @@ test("every ruling has its ⓘ beside its text, and its source links stand under
         await expect(links.nth(i)).toHaveAttribute("rel", "noopener noreferrer");
         expect((await links.nth(i).boundingBox()).height).toBeGreaterThanOrEqual(24);
       }
+      // They have the ruling's whole width, as before there was a note: the
+      // ⓘ's column is beside the text only. So they begin below what takes
+      // a press for the ⓘ, also under a text of one line.
+      const [whole, sources, area] = [await item.boundingBox(), await item.locator(".rulings-sources").boundingBox(), await pressArea(mark)];
+      expect(sources.width, `${card.name}, ruling ${index + 1}`).toBeCloseTo(whole.width, 0);
+      expect(sources.y, `${card.name}, ruling ${index + 1}`).toBeGreaterThanOrEqual(area.y + area.height);
+      if (textBox.height < 1.5 * line) oneLine += 1;
     }
     // The page behind the dialog did not get wider than the window.
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
     await pageAtRest(page);
   }
+  // On the wide window the shortest text is one line: the check of the links' place is of something.
+  if (!(await forFinger(page))) expect(oneLine).toBeGreaterThan(0);
   expectHealthyPage(page);
 });
 
@@ -686,7 +697,7 @@ for (const visit of FIRST_VISITS) test.describe(() => {
     test.skip(Boolean(visit.width) && testInfo.project.name !== "desktop", "the other windows are tried once");
     test.setTimeout(120_000);
     if (visit.width) await page.setViewportSize({ width: visit.width, height: visit.height });
-    for (const card of [MOST, SOURCES]) {
+    for (const card of new Set([MOST, SOURCES, SHORT])) {
       await openRulings(page, card);
       // The question is on the page, unanswered, under the dialog.
       await expect(question(page)).toBeAttached();
@@ -715,6 +726,9 @@ for (const visit of FIRST_VISITS) test.describe(() => {
           const [x, y] = [area.x + fx * area.width, area.y + fy * area.height];
           expect(await isAt(mark, x, y), `ⓘ ${i + 1} of ${card.name} at ${fx}, ${fy} of its press area`).toBe(true);
         }
+        // The ruling's links begin below it, also under a text of one line.
+        const sources = await items(page).nth(i).locator(".rulings-sources").boundingBox();
+        expect(sources.y, `the links of ruling ${i + 1} of ${card.name}`).toBeGreaterThanOrEqual(area.y + area.height);
       }
       // No press area meets the next one, a source link or the close button.
       const others = [];
@@ -815,6 +829,65 @@ test.describe(() => {
   });
 });
 
+// How many lines the words of a link take.
+const lineCount = (link) =>
+  link.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+  });
+// The room a paragraph of links has for a line, and the size of its letters.
+const roomFor = (links) =>
+  links.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { width: element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), size: style.fontSize };
+  });
+// The card with the longest line of a source link.
+const WIDEST = most((card) => Math.max(...rulingsOf(card).flatMap((ruling) => ruling.sources.map((source, i) => sourceLine(source, i).length))));
+
+// Phones narrower than the suite's: 360 px is a common width, 320 px the
+// narrowest. A link of the note that breaks in the middle of its date
+// where the same link under the ruling does not is a note twice as high.
+for (const width of [360, 320]) test.describe(() => {
+  test.use({ hasTouch: true });
+  test(`on a phone ${width} px wide a link of the note has the room and the size of the same link under its ruling, and takes as many lines`, async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "one window size of its own");
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height: 740 });
+    const lines = { note: [], ruling: [] };
+    for (const card of new Set([SOURCES, WIDEST, MOST])) {
+      await openRulings(page, card);
+      for (const [index, ruling] of rulingsOf(card).entries()) {
+        const what = `${card.name}, ruling ${index + 1}`;
+        const item = items(page).nth(index);
+        const mark = item.locator(".ruling-note-mark");
+        await mark.scrollIntoViewIfNeeded();
+        await hit(page, mark, true, `the ⓘ of ${what}`);
+        // In the list, over nothing and clear of the ⓘ's press area; it may be higher than what the dialog shows at once.
+        await expectPlaced(page, index, { wholeInWindow: false });
+        const [here, under] = [await roomFor(item.locator(".ruling-note-links")), await roomFor(item.locator(".rulings-sources"))];
+        expect(here.size, what).toBe(under.size);
+        expect(here.width, what).toBeGreaterThanOrEqual(under.width);
+        const [inNote, own] = [item.locator(".ruling-note a"), item.locator(".rulings-sources a")];
+        await expect(inNote).toHaveCount(ruling.sources.length);
+        for (const [i] of ruling.sources.entries()) {
+          lines.note.push(await lineCount(inNote.nth(i)));
+          lines.ruling.push(await lineCount(own.nth(i)));
+        }
+        await hit(page, mark, true, `the ⓘ of ${what}, again`);
+        await expect(boxes(page)).toHaveCount(0);
+      }
+      await pageAtRest(page);
+    }
+    expect(lines.note.length).toBeGreaterThan(2);
+    expect(lines.note).toEqual(lines.ruling);
+    // At 360 px there are links that take one line: the check above is of something.
+    if (width >= 360) expect(lines.note.filter((count) => count === 1).length).toBeGreaterThan(0);
+    test.info().annotations.push({ type: "lines", description: `${lines.note.length} links, ${lines.note.filter((count) => count > 1).length} on more than one line` });
+    expectHealthyPage(page);
+  });
+});
+
 test("on a window too low for a floating box under or above its ruling the box stays inside the window", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "one window size of its own");
   const index = rulingsOf(SOURCES).indexOf(MANY);
@@ -900,7 +973,8 @@ test("the ⓘ and the words of the note keep their contrast", async ({ page }) =
   // The words, by the suite's own check (e2e/contrast.mjs): two sentences and a link for each source.
   const words = await expectReadable(boxes(page), "the box of the note");
   expect(words.length).toBe(2 + rulingsOf(SOURCES)[0].sources.length);
-  expect(Math.min(...words.map((row) => row.size))).toBeGreaterThanOrEqual(15);
+  // The sentences are 16px, the links as large as those under the ruling.
+  expect(Math.min(...words.map((row) => row.size))).toBeGreaterThanOrEqual(14);
   test.info().annotations.push({
     type: "lowest contrast",
     description: `ⓘ shut ${shut.toFixed(2)}, open ${open.toFixed(2)}, words ${Math.min(...words.map((row) => row.ratio))}`,

@@ -148,9 +148,10 @@ checks that the note stays inside the window and covers neither its
 ruling's text nor its links, that the ⓘ takes a finger's press in 44 by
 44 px that meet no other press area and no link, the contrast, and the
 made-up language. On a narrow window with a mouse it moves the pointer by
-a pixel where it rests on the ⓘ, and the note has to stay. It lets no
-request leave for another host. Those three files,
-`src/rulings/note.mjs`, `src/rulings/RulingItem.jsx` and
+a pixel where it rests on the ⓘ, and the note has to stay; on phones 360
+and 320 px wide it counts the lines of each link of the note against the
+same link under the ruling. It lets no request leave for another host.
+Those three files, `src/rulings/note.mjs`, `src/rulings/RulingItem.jsx` and
 `src/rulings/RulingItem.css` are the same in wyrmsearch and finsearch; the
 data test pins them.
 

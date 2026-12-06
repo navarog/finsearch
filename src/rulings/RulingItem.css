@@ -3,12 +3,19 @@
    the site's own colour for the ⓘ comes from --ruling-note-accent, which
    src/rulings/Rulings.css sets on the list. */
 
-/* The ruling's text and links end 22px before the ruling's right edge.
-   That is where the area begins that takes a finger's press for the ⓘ, so
-   no link of the ruling lies under it. */
+/* The ⓘ has a column of its own beside the ruling's text: the text ends
+   22px before the ruling's right edge, where the area begins that takes a
+   finger's press for the ⓘ. The text is at least as high as that area
+   reaches into the ruling. So the links under the text lie below the area
+   and keep the ruling's whole width, as before there was a note: the
+   column does not make them break on a phone. */
 .rulings-list .ruling {
   position: relative;
-  padding-right: 22px;
+}
+
+.rulings-list .ruling > p:first-child {
+  margin-right: 22px;
+  min-height: 24px;
 }
 
 /* The ⓘ stands half in the dialog's own margin, level with the first line
@@ -42,7 +49,7 @@
   outline-offset: 2px;
 }
 
-/* What takes the press: 24px by 24px for a mouse. */
+/* What takes the press: 24px by 24px for a mouse, 23px into the ruling. */
 .ruling-note-mark::after {
   content: "";
   position: absolute;
@@ -53,17 +60,21 @@
 }
 
 /* For a finger it is 44px by 44px, round the ⓘ. On the right it ends 2px
-   inside the dialog's margin, on the left where the ruling's text and
-   links end, so it lies over no link. It reaches 11px above its ruling
-   and 33px into it. A ruling is a line of text and a line of links high
-   or more, 43px, and two rulings are 12px apart or more, so the areas of
-   two rulings do not meet. (The same windows as IN_PLACE in note.mjs.) */
+   inside the dialog's margin, on the left where the ruling's text ends.
+   It reaches 11px above its ruling and 33px into it, and the text is made
+   34px high or more, so it lies over no link. A ruling is then 58px high
+   or more, and two rulings are 12px apart or more, so the areas of two
+   rulings do not meet. (The same windows as IN_PLACE in note.mjs.) */
 @media (pointer: coarse), (max-width: 699.98px) {
   .ruling-note-mark::after {
     top: -12px;
     left: -12px;
     width: 44px;
     height: 44px;
+  }
+
+  .rulings-list .ruling > p:first-child {
+    min-height: 34px;
   }
 }
 
@@ -89,12 +100,14 @@
   margin: 0 0 6px;
 }
 
-/* One link to a line. */
+/* One link to a line, in letters as large as those of the links under
+   the ruling (.rulings-sources in Rulings.css). */
 .rulings-list .ruling-note .ruling-note-links {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   margin: 0;
+  font-size: 0.9em;
 }
 
 .ruling-note-links a {
@@ -111,9 +124,15 @@
 
 /* In the list, on a touch screen and on a narrow window: a block between
    the ruling's text and its links, with a line of the site's colour down
-   its side. Each link is as high as a finger needs. */
+   its side. Each link is as high as a finger needs.
+   The block reaches 13px to the left of the ruling and 10px to the right
+   of it, as far as its own line and padding go, into the list's and the
+   dialog's margins. So its words have the ruling's whole width, as the
+   links under the ruling have: a link takes one line here wherever it
+   does there. It stands under the ruling's text, so below the ⓘ's press
+   area. */
 .rulings-list .ruling-note-in-place {
-  margin: 6px 0 4px;
+  margin: 6px -10px 4px -13px;
   padding: 8px 10px 2px;
   border-left: 3px solid var(--ruling-note-accent, #2b2b2b);
   border-radius: 0 4px 4px 0;
