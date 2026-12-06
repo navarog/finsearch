@@ -55,6 +55,11 @@ const stop = (timer) => {
 const inNote = (mark, box, element) =>
   !!element && (mark.current.contains(element) || !!box.current?.contains(element));
 
+/** Whether the pointer of `event` is where it last moved to: then it did
+ * not move, the page moved under it. */
+const atRest = (pointer, event) =>
+  !!pointer.at && typeof event.clientX === "number" && pointer.at.x === event.clientX && pointer.at.y === event.clientY;
+
 /** Whether the keyboard brought the focus to `element` (a press with a
  * mouse or a finger also gives a button the focus). */
 function byKeyboard(element) {
@@ -67,11 +72,30 @@ function byKeyboard(element) {
 }
 
 /** The state of the notes of one list of rulings: which note is shown, if
- * any, and `tell(what, id)` for what happens to the note of a ruling. */
+ * any, `tell(what, id)` for what happens to the note of a ruling, and
+ * where the pointer last was when it moved. */
 export function useRulingNotes() {
   const [shown, setShown] = useState(null);
   const tell = useCallback((what, id) => setShown((now) => noteAfter(now, what, id)), []);
-  return { shown, tell };
+  // A note that opens in the list moves the page, and so does a scroll of
+  // the dialog: an ⓘ slides away from under a pointer at rest, or under
+  // one. The browser then says that the pointer has left or has come, at
+  // the place where it already was. Taken at its word, a note that the
+  // pointer opened would shut, come back under the pointer and open again,
+  // in turns. So `at` keeps the place the pointer last moved to, and
+  // `moved` is called when it moves on.
+  const pointer = useRef({ at: null, moved: null });
+  useEffect(() => {
+    const state = pointer.current;
+    const onMove = (event) => {
+      if (atRest(state, event)) return;
+      state.at = { x: event.clientX, y: event.clientY };
+      if (state.moved) state.moved(event);
+    };
+    document.addEventListener("pointermove", onMove, true);
+    return () => document.removeEventListener("pointermove", onMove, true);
+  }, []);
+  return { shown, tell, pointer };
 }
 
 /** A ruling's source links: the label, then who answered and when, as the
@@ -102,7 +126,7 @@ export function SourceLinks({ sources, tabIndex }) {
  */
 export function RulingItem({ ruling, text, number, count, notes }) {
   const t = useT();
-  const { shown, tell } = notes;
+  const { shown, tell, pointer } = notes;
   const id = ruling.id;
   const open = !!shown && shown.id === id;
   const pinned = open && shown.pinned;
@@ -112,12 +136,18 @@ export function RulingItem({ ruling, text, number, count, notes }) {
   const box = useRef(null);
   const showing = useRef(null);
   const hiding = useRef(null);
+  const within = useRef(false);
   const region = useId();
 
   useEffect(() => () => [showing, hiding].forEach(stop), []);
 
-  // A finger has no pointer that rests: it opens the note with a tap.
-  const mouse = (event) => event.pointerType !== "touch";
+  // The pointer came or went by moving, and is a mouse's: a finger has no
+  // pointer that rests, it opens the note with a tap.
+  const moving = (event) => event.pointerType !== "touch" && !atRest(pointer.current, event);
+  const hideSoon = () => {
+    stop(hiding);
+    hiding.current = setTimeout(() => tell("unhover", id), HIDE_AFTER);
+  };
 
   const leftByFocus = (event) => {
     // Not when the focus went from the ⓘ into the box or back, and not
@@ -149,6 +179,26 @@ export function RulingItem({ ruling, text, number, count, notes }) {
     };
   }, [open, inPlace, id, tell]);
 
+  // A note that is only looked at ends when the pointer moves on to
+  // somewhere outside its ruling, also after the page has moved the ruling
+  // away from under it.
+  useEffect(() => {
+    if (!open || pinned) return undefined;
+    const state = pointer.current;
+    state.moved = (event) => {
+      if (event.pointerType === "touch" || !within.current) return;
+      if (item.current.contains(event.target)) {
+        stop(hiding);
+      } else {
+        within.current = false;
+        hideSoon();
+      }
+    };
+    return () => {
+      state.moved = null;
+    };
+  });
+
   // A note opened on purpose in the list is brought into view, where the
   // dialog has to scroll for it.
   useEffect(() => {
@@ -172,10 +222,15 @@ export function RulingItem({ ruling, text, number, count, notes }) {
     <li
       ref={item}
       className="ruling"
-      onPointerEnter={() => stop(hiding)}
+      onPointerEnter={() => {
+        within.current = true;
+        stop(hiding);
+      }}
       onPointerLeave={(event) => {
         stop(showing);
-        if (mouse(event)) hiding.current = setTimeout(() => tell("unhover", id), HIDE_AFTER);
+        if (!moving(event)) return;
+        within.current = false;
+        hideSoon();
       }}
     >
       <p>{text}</p>
@@ -192,7 +247,7 @@ export function RulingItem({ ruling, text, number, count, notes }) {
         }}
         onPointerEnter={(event) => {
           stop(hiding);
-          if (mouse(event)) showing.current = setTimeout(() => tell("hover", id), SHOW_AFTER);
+          if (moving(event)) showing.current = setTimeout(() => tell("hover", id), SHOW_AFTER);
         }}
         onPointerLeave={() => stop(showing)}
         onFocus={(event) => byKeyboard(event.target) && tell("focus", id)}

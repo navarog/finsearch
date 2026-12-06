@@ -24,10 +24,10 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).di
 
 const SHARED = {
   "src/rulings/note.mjs": "79aaf5832ea0fa6448873533412178bc023561ef4e679de53c223260447a65a2",
-  "src/rulings/RulingItem.jsx": "771669430c3fb2d4d220dcd35a62cef87518ce2438fa51154b05501d40e3bc96",
+  "src/rulings/RulingItem.jsx": "7a83a901f980569820cbac093c0b3013b803c0e26ab62e7529b8a6f2516aa094",
   "src/rulings/RulingItem.css": "b33ee5e1dc87ec1c3051c74b2d1100ae69e379b71feb5475e738e8cc82f642ec",
-  "src/rulings/RulingItem.test.js": "ba8b2162057f962231b50a1f89af5f5951ba24c8ad8b68c3840022831be50860",
-  "e2e/ruling-note.spec.mjs": "2c8d2db070b3ebd5a927ed09180b398843c73513d70bf02adf5a50a1cd79ce07",
+  "src/rulings/RulingItem.test.js": "dd5596d55b151330210d64d9197a12bffcfc3aca453e6c748f8500d0aa58b444",
+  "e2e/ruling-note.spec.mjs": "d9a6ced867fcde26d16e5377f01e7f0c9b79e6d11a2e70cc10839318453c47b5",
 };
 
 test("the shared files of the note are the same in both repos", () => {

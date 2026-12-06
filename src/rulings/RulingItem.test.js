@@ -34,6 +34,14 @@ function focus(element) {
   window.mockRestore();
 }
 
+/** A mouse's pointer event at a place of the window. (The test's page has
+ * no pointer events of its own, so the event is told where it is.) */
+function pointerAt(kind, element, x, y) {
+  const event = createEvent[kind](element);
+  for (const [name, value] of Object.entries({ clientX: x, clientY: y, pointerType: "mouse" })) Object.defineProperty(event, name, { value });
+  fireEvent(element, event);
+}
+
 function open() {
   const onClose = jest.fn();
   render(<RulingsDialog card={card} open onClose={onClose} />);
@@ -345,4 +353,42 @@ test("the keyboard reaching the ⓘ shows the note as a look, and going on ends 
     expect(boxes()).toHaveLength(0);
     unmount();
   }
+});
+
+test("when the page moves under a pointer at rest the note neither shuts nor opens; it shuts when the pointer moves on", () => {
+  jest.useFakeTimers();
+  open();
+  const item = screen.getAllByRole("listitem")[0];
+  const [mark, other] = marks();
+  // The pointer comes to the ⓘ and rests there: the note shows.
+  pointerAt("pointerOver", mark, 300, 100);
+  pointerAt("pointerMove", mark, 300, 100);
+  act(() => jest.advanceTimersByTime(200));
+  expect(boxes()).toHaveLength(1);
+  // The note has moved the list, and the browser says that the pointer has
+  // left the ruling, at the place where it already was. The note stays.
+  pointerAt("pointerOut", item, 300, 100);
+  act(() => jest.advanceTimersByTime(1000));
+  expect(boxes()).toHaveLength(1);
+  // Another ⓘ has come under the pointer the same way: nothing opens there.
+  pointerAt("pointerOver", other, 300, 100);
+  act(() => jest.advanceTimersByTime(1000));
+  expect(mark).toHaveAttribute("aria-expanded", "true");
+  expect(other).toHaveAttribute("aria-expanded", "false");
+  // The pointer moves on, to somewhere outside the ruling: the look ends.
+  pointerAt("pointerMove", screen.getByRole("heading"), 60, 20);
+  act(() => jest.advanceTimersByTime(300));
+  expect(boxes()).toHaveLength(0);
+  // A pointer that did move away ends the look by leaving: the checks above can fail.
+  pointerAt("pointerOver", mark, 300, 100);
+  pointerAt("pointerMove", mark, 300, 100);
+  act(() => jest.advanceTimersByTime(200));
+  expect(boxes()).toHaveLength(1);
+  pointerAt("pointerOut", item, 280, 140);
+  act(() => jest.advanceTimersByTime(300));
+  expect(boxes()).toHaveLength(0);
+  // And one that moved onto the other ⓘ opens its note.
+  pointerAt("pointerOver", other, 300, 160);
+  act(() => jest.advanceTimersByTime(200));
+  expect(other).toHaveAttribute("aria-expanded", "true");
 });

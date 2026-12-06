@@ -322,10 +322,31 @@ for (const narrow of [false, true])
     const index = 0;
     const item = items(page).nth(index);
     const mark = marks(page).nth(index);
+    // Where the pointer is, as the page is told when it moves.
+    await page.evaluate(() =>
+      document.addEventListener("pointermove", (event) => (window.pointerAt = [event.clientX, event.clientY]), true)
+    );
     await mark.hover();
     await expect(boxes(page)).toHaveCount(1);
     await expect(mark).toHaveAttribute("aria-expanded", "true");
     const place = await expectPlaced(page, index);
+
+    // A note that opens in the list moves the list, and the dialog makes
+    // room for it: the ⓘ is no longer under the pointer, which has not
+    // moved. A browser then tells the page, sooner or later or not at all,
+    // that the pointer has left the ruling, and that it has come to what is
+    // under it now, each at the place where it rests. The page is told both
+    // here. The note stays, and no other opens.
+    const rest = await page.evaluate(() => window.pointerAt);
+    expect(rest).toHaveLength(2);
+    const told = (element, [type, x, y]) =>
+      element.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerType: "mouse" }));
+    await item.evaluate(told, ["pointerout", ...rest]);
+    if (rulingsOf(MOST).length > 1) await marks(page).nth(1).evaluate(told, ["pointerover", ...rest]);
+    await page.waitForTimeout(600);
+    await expect(boxes(page)).toHaveCount(1);
+    await expect(mark).toHaveAttribute("aria-expanded", "true");
+    expect(await boxes(page).boundingBox()).toEqual(place);
     await expect(boxes(page).locator("p:not(.ruling-note-links)")).toHaveText(sentences(rulingsOf(MOST)[index].sources.length));
     // The links of a note that is only looked at are for the pointer.
     for (const link of await boxes(page).locator("a").all()) await expect(link).toHaveAttribute("tabindex", "-1");
