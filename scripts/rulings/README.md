@@ -42,8 +42,9 @@ site build.
 The rulings' texts were drafted with a language model from the publisher's
 answers, in December 2026. Each was then read against the answer it links to
 in a second, separate reading by a model. Not all of them have been read by
-a person. The quotes in `rulings.json` are the publisher's own words; the
-data test checks that each one is in the comment it cites.
+a person. Each quote in `rulings.json` is in the comment or FAQ entry it
+cites, and a ruling that is shown cites the publisher's own comments and
+FAQ only; the data test checks both.
 
 The site says so beside every ruling it shows: a small ⓘ opens a note that
 the text is a summary of the publisher's answer, drafted with a language

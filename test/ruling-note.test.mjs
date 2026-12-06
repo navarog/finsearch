@@ -308,6 +308,10 @@ test("the rulings' own README says how the texts were written and that a new one
   assert.match(how, /texts were drafted with a language model/);
   assert.match(how, /read against the answer it links to/);
   assert.match(how, /[Nn]ot all of them have been read by a person/);
+  // Of the quotes it says what the data test checks, and no more: some
+  // quotes of rulings that are not shown are a guest's words.
+  assert.match(how, /Each quote in `rulings\.json` is in the comment or FAQ entry it cites/);
+  assert.doesNotMatch(how, /the publisher's own words/);
   // The instruction for a new ruling.
   const rules = section("Rules for writing a ruling");
   assert.match(rules, /same note/);
