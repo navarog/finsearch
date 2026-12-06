@@ -130,7 +130,7 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 
 ## Rulings
 
-- `scripts/rulings/` holds Stonemaier's public answers (comment threads and the two FAQ boxes) and `rulings.json`, the hand-written rulings; see its README.md for who counts as the publisher and the rules for writing one.
+- `scripts/rulings/` holds Stonemaier's public answers (comment threads and the two FAQ boxes) and `rulings.json`, the rulings: short summaries of those answers, drafted with a language model in December 2026 and each read against the answer it links to in a second, separate reading by a model. Not all of them have been read by a person. See its README.md for that, for who counts as the publisher and for the rules for writing one.
 - `node scripts/rulings/build.mjs` writes `src/assets/rulings.json` (high-confidence card rulings only, keyed by card id) and `scripts/rulings/pending.json`. `node scripts/rulings/review.mjs <out.html>` writes a review page with every ruling beside its quotes.
 - `npm run test:data` checks card ids and names, source links, that each quote is in the cited comment, and that nothing pending is shown.
 - `src/rulings/` renders the gavel marker, the rulings dialog and the "Has rulings" switch; `App.js` applies that filter after the search and passes the cards left on screen to `Search.jsx` as `shownCardIds`, so the header and panel counts follow the switch. Rulings about the ocean mat attach to the three forage fish entries (ids 216-218).

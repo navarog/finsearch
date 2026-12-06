@@ -11,7 +11,7 @@ they are about.
 | `fetch_stonemaier.py` | Reads the comment threads through the site's public WordPress API, and the rules-question boxes of the FAQ page and the Sharks & Reefs page. Incremental; about one request a second. |
 | `stonemaier-comments.json` | Every comment from the Finspan pages: link, date, author, role, text. |
 | `stonemaier-faq.json` | The publisher's own Q&A from the two pages. |
-| `rulings.json` | The rulings, written by hand from the two files above. This is the file to edit. |
+| `rulings.json` | The rulings: short summaries of the answers in the two files above, drafted with a language model (see "How the texts were written"). This is the file to edit. |
 | `build.mjs` | Writes `src/assets/rulings.json` (what the app shows) and `pending.json`. |
 | `pending.json` | Rulings not rated high, each with the reason it waits. Generated. |
 | `review.mjs` | Writes a one-page HTML review of every ruling with its quotes. |
@@ -32,10 +32,18 @@ The text is © Stonemaier Games and the individual commenters. It is not
 openly licensed. It is kept here only as the cited source for the rulings, so
 each ruling can be checked against the words it rests on; every ruling links
 back to the original comment. The rulings themselves are short summaries
-written for this site.
+made for this site; the next section says how.
 
 The app reads only `src/assets/rulings.json`. Nothing here runs during the
 site build.
+
+## How the texts were written
+
+The rulings' texts were drafted with a language model from the publisher's
+answers, in December 2026. Each was then read against the answer it links to
+in a second, separate reading by a model. Not all of them have been read by
+a person. The quotes in `rulings.json` are the publisher's own words; the
+data test checks that each one is in the comment it cites.
 
 ## Who can make a ruling
 

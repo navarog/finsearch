@@ -9,7 +9,8 @@
 // General rulings (scope "general") rated high are kept in rulings.json but
 // not shown: the app only shows rulings about a card, on that card.
 //
-// rulings.json is the hand-edited source. Run this after editing it:
+// rulings.json is the source, and the file to edit (its README.md says how
+// the texts in it were written). Run this after editing it:
 //
 //   node scripts/rulings/build.mjs
 //
