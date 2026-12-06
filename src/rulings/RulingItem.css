@@ -1,0 +1,151 @@
+/* One ruling of the list, with the ⓘ of its note at its top right corner
+   (src/rulings/RulingItem.jsx). The same file in wyrmsearch and finsearch;
+   the site's own colour for the ⓘ comes from --ruling-note-accent, which
+   src/rulings/Rulings.css sets on the list. */
+
+/* The ruling's text and links end 22px before the ruling's right edge.
+   That is where the area begins that takes a finger's press for the ⓘ, so
+   no link of the ruling lies under it. */
+.rulings-list .ruling {
+  position: relative;
+  padding-right: 22px;
+}
+
+/* The ⓘ stands half in the dialog's own margin, level with the first line
+   of the text. */
+.ruling-note-mark {
+  position: absolute;
+  top: 1px;
+  right: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #595959;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ruling-note-mark:hover,
+.ruling-note-mark[aria-expanded="true"] {
+  color: var(--ruling-note-accent, #2b2b2b);
+}
+
+.ruling-note-mark:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+}
+
+/* What takes the press: 24px by 24px for a mouse. */
+.ruling-note-mark::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 24px;
+  height: 24px;
+}
+
+/* For a finger it is 44px by 44px, round the ⓘ. On the right it ends 2px
+   inside the dialog's margin, on the left where the ruling's text and
+   links end, so it lies over no link. It reaches 11px above its ruling
+   and 33px into it. A ruling is a line of text and a line of links high
+   or more, 43px, and two rulings are 12px apart or more, so the areas of
+   two rulings do not meet. (The same windows as IN_PLACE in note.mjs.) */
+@media (pointer: coarse), (max-width: 699.98px) {
+  .ruling-note-mark::after {
+    top: -12px;
+    left: -12px;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* Takes no room while the note is shut. */
+.ruling-note-region {
+  margin: 0;
+}
+
+/* The box of the note, in both its forms. */
+.rulings-list .ruling-note {
+  box-sizing: border-box;
+  color: #2b2b2b;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.rulings-list .ruling-note:focus {
+  outline: none;
+}
+
+.rulings-list .ruling-note p {
+  margin: 0 0 6px;
+}
+
+/* One link to a line. */
+.rulings-list .ruling-note .ruling-note-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+}
+
+.ruling-note-links a {
+  display: flex;
+  align-items: center;
+  color: var(--ruling-note-accent, #2b2b2b);
+}
+
+.ruling-note-links a:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* In the list, on a touch screen and on a narrow window: a block between
+   the ruling's text and its links, with a line of the site's colour down
+   its side. Each link is as high as a finger needs. */
+.rulings-list .ruling-note-in-place {
+  margin: 6px 0 4px;
+  padding: 8px 10px 2px;
+  border-left: 3px solid var(--ruling-note-accent, #2b2b2b);
+  border-radius: 0 4px 4px 0;
+  background-color: #f2f2f2;
+}
+
+.ruling-note-in-place .ruling-note-links a {
+  min-height: 44px;
+}
+
+/* Floating, on a wide window with a mouse: a white sheet over the list.
+   Never higher than the window: on a very low one the box scrolls. Each
+   link is as high as a mouse needs. */
+.rulings-list .ruling-note-floating {
+  z-index: 1;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 32px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 10px 12px 6px;
+  border-radius: 4px;
+  background-color: white;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14),
+    0 3px 14px 2px rgba(0, 0, 0, 0.12);
+}
+
+.ruling-note-floating .ruling-note-links a {
+  min-height: 28px;
+}
+
+/* Gone with its ruling, when that is scrolled out of the dialog. */
+.ruling-note-floating[data-popper-reference-hidden] {
+  visibility: hidden;
+  pointer-events: none;
+}
