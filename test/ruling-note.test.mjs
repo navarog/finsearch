@@ -296,11 +296,19 @@ test("no file says the rulings were written by hand", () => {
 
 test("the rulings' own README says how the texts were written and that a new one is marked the same way", () => {
   const readme = read("scripts/rulings/README.md").replace(/\s+/g, " ");
-  assert.match(readme, /drafted with a language model/);
-  assert.match(readme, /read against the answer it links to/);
-  assert.match(readme, /[Nn]ot all of them have been read by a person/);
+  // A section of it: from its heading to the next.
+  const section = (title) => {
+    const from = readme.indexOf(`## ${title}`);
+    assert.ok(from >= 0, `scripts/rulings/README.md has no section "${title}"`);
+    const next = readme.indexOf(" ## ", from);
+    return readme.slice(from, next < 0 ? undefined : next);
+  };
+  const how = section("How the texts were written");
+  assert.match(how, /drafted with a language model/);
+  assert.match(how, /read against the answer it links to/);
+  assert.match(how, /[Nn]ot all of them have been read by a person/);
   // The instruction for a new ruling.
-  const rules = readme.slice(readme.indexOf("## Rules for writing a ruling"));
+  const rules = section("Rules for writing a ruling");
   assert.match(rules, /same note/);
   assert.match(rules, /src\/rulings\/note\.mjs/);
   // Wherever else the repository describes the rulings' texts, it says the same.
