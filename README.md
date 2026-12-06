@@ -147,8 +147,10 @@ keyboard, on a first visit with the analytics question unanswered, and
 checks that the note stays inside the window and covers neither its
 ruling's text nor its links, that the ⓘ takes a finger's press in 44 by
 44 px that meet no other press area and no link, the contrast, and the
-made-up language. It lets no request leave for another host. Those three
-files, `src/rulings/note.mjs`, `src/rulings/RulingItem.jsx` and
+made-up language. On a narrow window with a mouse it moves the pointer by
+a pixel where it rests on the ⓘ, and the note has to stay. It lets no
+request leave for another host. Those three files,
+`src/rulings/note.mjs`, `src/rulings/RulingItem.jsx` and
 `src/rulings/RulingItem.css` are the same in wyrmsearch and finsearch; the
 data test pins them.
 

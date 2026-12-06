@@ -373,8 +373,172 @@ for (const narrow of [false, true])
       await expect(items(page).nth(1).locator(".ruling-note")).toBeVisible();
       await expect(boxes(page)).toHaveCount(1);
     }
+
+    // Escape shuts a note that the pointer shows and leaves the dialog. On
+    // the wide window the ⓘ is still under the pointer, which is not still:
+    // the note stays shut until the pointer has been off the ⓘ.
+    await page.keyboard.press("Escape");
+    await expect(boxes(page)).toHaveCount(0);
+    await expect(dialog(page)).toBeVisible();
+    if (!narrow) {
+      const last = marks(page).nth(rulingsOf(MOST).length > 1 ? 1 : 0);
+      const at = await last.boundingBox();
+      const [x, y] = [at.x + at.width / 2, at.y + at.height / 2];
+      expect(await isAt(last, x, y)).toBe(true);
+      for (let i = 0; i < 4; i++) {
+        await page.mouse.move(x + (i % 2 ? 0 : 1), y);
+        await page.waitForTimeout(80);
+      }
+      await page.waitForTimeout(400);
+      await expect(boxes(page)).toHaveCount(0);
+      const heading = await dialog(page).getByRole("heading").boundingBox();
+      await page.mouse.move(heading.x + 10, heading.y + heading.height / 2);
+      await last.hover();
+      await expect(boxes(page)).toHaveCount(1);
+    }
     expectHealthyPage(page);
   });
+
+// A hand is not still. A note that opens in the list moves the list, and
+// the dialog makes room for it: the ⓘ stands half in the dialog's margin,
+// so the pointer that opened the note then lies in that margin, beside the
+// note and outside the ruling, and goes on moving there by a pixel or two.
+// The note stays: its ⓘ changes once. Two narrow windows with a mouse, the
+// second half of a laptop's screen (the desktop run only).
+const NARROW = [
+  { width: 390, height: 844 },
+  { width: 683, height: 650 },
+];
+for (const size of NARROW)
+  test(`a note that the pointer opened in the list stays while the pointer stays where it opened it, and leaving ends it: at ${size.width} px`, async ({ page, hasTouch }) => {
+    test.skip(hasTouch, "a finger has no pointer that rests");
+    test.setTimeout(180_000);
+    await page.setViewportSize(size);
+    for (const card of new Set([MOST, SOURCES])) {
+      await openRulings(page, card);
+      expect(await forFinger(page)).toBe(true);
+      // Every change of an ⓘ from shut to open and back is written down.
+      await page.evaluate(() => {
+        window.changes = [];
+        const all = () => [...document.querySelectorAll(".ruling-note-mark")];
+        new MutationObserver((records) => {
+          for (const record of records) window.changes.push(`${all().indexOf(record.target) + 1} ${record.target.getAttribute("aria-expanded")}`);
+        }).observe(document.querySelector(".rulings-list"), { attributes: true, attributeFilter: ["aria-expanded"], subtree: true });
+      });
+      const changes = () => page.evaluate(() => window.changes.splice(0));
+      const count = rulingsOf(card).length;
+      for (let index = 0; index < count; index++) {
+        // The middle of the ⓘ's left third, of the ⓘ and of its right third.
+        for (const sixth of [1, 3, 5]) {
+          const what = `${card.name}, ⓘ ${index + 1}, ${sixth} sixths across it`;
+          const mark = marks(page).nth(index);
+          await mark.scrollIntoViewIfNeeded();
+          const at = await mark.boundingBox();
+          const [x, y] = [Math.round(at.x + (at.width * sixth) / 6), Math.round(at.y + at.height / 2)];
+          expect(await isAt(mark, x, y), what).toBe(true);
+          await page.mouse.move(x, y, { steps: 5 });
+          // A pixel to and fro for half a second, then at rest.
+          for (let i = 0; i < 8; i++) {
+            await page.waitForTimeout(60);
+            await page.mouse.move(x + (i % 2 ? 0 : 1), y);
+          }
+          await page.waitForTimeout(700);
+          expect(await changes(), what).toEqual([`${index + 1} true`]);
+          await expect(mark).toHaveAttribute("aria-expanded", "true");
+          await expectPlaced(page, index);
+          // Away to the dialog's title, where it is now: the look ends, and nothing else opens.
+          const title = await dialog(page).getByRole("heading").boundingBox();
+          await page.mouse.move(title.x + 10, title.y + title.height / 2, { steps: 5 });
+          await expect(boxes(page)).toHaveCount(0);
+          await page.waitForTimeout(500);
+          expect(await changes(), what).toEqual([`${index + 1} false`]);
+        }
+      }
+      // Out of the window in one move, from the ⓘ: the look ends as well.
+      const mark = marks(page).first();
+      await mark.scrollIntoViewIfNeeded();
+      const at = await mark.boundingBox();
+      await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2, { steps: 5 });
+      await expect(boxes(page)).toHaveCount(1);
+      await page.waitForTimeout(400);
+      await page.mouse.move(size.width + 40, at.y + at.height / 2);
+      await expect(boxes(page)).toHaveCount(0);
+      await pageAtRest(page);
+    }
+    expectHealthyPage(page);
+  });
+
+test("the pointer opens a note by moving on the ⓘ: not when the dialog opens under it or the list brings the ⓘ under it", async ({ page, hasTouch }) => {
+  test.skip(hasTouch, "a finger has no pointer that rests");
+  const card = MOST;
+  test.skip(rulingsOf(card).length < 2, "no card has two rulings");
+  await openRulings(page, card);
+  test.skip(await forFinger(page), "the desktop run's window");
+  const first = await marks(page).first().boundingBox();
+  const [x, y] = [Math.round(first.x + first.width / 2), Math.round(first.y + first.height / 2)];
+  await dialog(page).getByRole("button", { name: "Close", exact: true }).click();
+  await expect(dialog(page)).toHaveCount(0);
+
+  // The pointer rests where the first ⓘ will stand, and the keyboard opens the dialog.
+  await page.mouse.move(x, y, { steps: 3 });
+  const count = rulingsOf(card).length;
+  const badge = page.getByRole("button", { name: `${count} rulings for ${card.name}`, exact: true });
+  await expect(badge).toHaveCount(1);
+  await badge.focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog(page)).toBeVisible();
+  await still(dialog(page));
+  expect(await isAt(marks(page).first(), x, y)).toBe(true);
+  await page.waitForTimeout(600);
+  await expect(boxes(page)).toHaveCount(0);
+  // It moves, by a pixel, on the ⓘ: the note shows.
+  await page.mouse.move(x + 1, y);
+  await expect(items(page).first().locator(".ruling-note")).toBeVisible();
+  const title = await dialog(page).getByRole("heading").boundingBox();
+  await page.mouse.move(title.x + 10, title.y + title.height / 2, { steps: 3 });
+  await expect(boxes(page)).toHaveCount(0);
+
+  // The dialog's content is held to a few lines and scrolled, which brings
+  // the second ⓘ to a place where no ⓘ was. The pointer waits there.
+  const content = dialog(page).locator(".MuiDialogContent-root");
+  await content.evaluate((element) => (element.style.maxHeight = "90px"));
+  await still(dialog(page));
+  const second = marks(page).nth(1);
+  const scrolled = async (top) => {
+    await content.evaluate((element, to) => element.scrollTo(0, to), top);
+    await expect.poll(() => content.evaluate((element) => element.scrollTop)).toBe(top);
+  };
+  const far = await content.evaluate((element) => element.scrollHeight - element.clientHeight);
+  let down = 0;
+  let place = null;
+  for (const top of [far, Math.round(far / 2), Math.round(far / 3)]) {
+    await scrolled(top);
+    const now = await second.boundingBox();
+    const [px, py] = [Math.round(now.x + now.width / 2), Math.round(now.y + now.height / 2)];
+    const there = await isAt(second, px, py);
+    await scrolled(0);
+    let taken = false;
+    for (const mark of await marks(page).all()) taken = taken || (await isAt(mark, px, py));
+    if (there && !taken) {
+      down = top;
+      place = [px, py];
+      break;
+    }
+  }
+  expect(place, "a place where the second ⓘ comes to stand and no ⓘ stands now").not.toBeNull();
+  await page.mouse.move(...place, { steps: 3 });
+  await page.waitForTimeout(300);
+  await expect(boxes(page)).toHaveCount(0);
+  await scrolled(down);
+  expect(await isAt(second, ...place)).toBe(true);
+  await page.waitForTimeout(600);
+  await expect(boxes(page)).toHaveCount(0);
+  // The ⓘ is not dead to the pointer: a pixel's move on it shows its note.
+  await page.mouse.move(place[0] + 1, place[1]);
+  await expect(items(page).nth(1).locator(".ruling-note")).toBeVisible();
+  await expect(boxes(page)).toHaveCount(1);
+  expectHealthyPage(page);
+});
 
 test("the keyboard reaches the ⓘ, Enter and Space open the note, and Escape closes it without closing the dialog", async ({ page }) => {
   const card = SOURCES;
@@ -450,6 +614,25 @@ test("the keyboard reaches the ⓘ, Enter and Space open the note, and Escape cl
   await page.keyboard.press("Tab");
   await expect(ownLinks.first()).toBeFocused();
   await expect(boxes(page)).toHaveCount(0);
+
+  // Enter on a note that is a look keeps it, as one opened on purpose: its
+  // links take the keyboard from then on. The next Enter shuts it.
+  await page.keyboard.press("Shift+Tab");
+  await expect(mark).toBeFocused();
+  await expect(boxes(page)).toHaveCount(1);
+  await expect(noteLinks.first()).toHaveAttribute("tabindex", "-1");
+  await page.keyboard.press("Enter");
+  await expect(boxes(page)).toHaveCount(1);
+  await expect(mark).toHaveAttribute("aria-expanded", "true");
+  await expect(noteLinks.first()).not.toHaveAttribute("tabindex");
+  await page.keyboard.press("Tab");
+  await expect(noteLinks.first()).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(mark).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(boxes(page)).toHaveCount(0);
+  await expect(mark).toHaveAttribute("aria-expanded", "false");
+  await expect(mark).toBeFocused();
 
   // With no note shown, Escape closes the dialog as it always did.
   await page.keyboard.press("Escape");

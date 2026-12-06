@@ -34,12 +34,28 @@ function focus(element) {
   window.mockRestore();
 }
 
-/** A mouse's pointer event at a place of the window. (The test's page has
- * no pointer events of its own, so the event is told where it is.) */
-function pointerAt(kind, element, x, y) {
+/** A pointer event at a place of the window, a mouse's unless it says
+ * otherwise. (The test's page has no pointer events of its own, so the
+ * event is told where it is and what kind of pointer it is from.) */
+function pointerAt(kind, element, x, y, pointerType = "mouse") {
   const event = createEvent[kind](element);
-  for (const [name, value] of Object.entries({ clientX: x, clientY: y, pointerType: "mouse" })) Object.defineProperty(event, name, { value });
+  for (const [name, value] of Object.entries({ clientX: x, clientY: y, pointerType })) Object.defineProperty(event, name, { value });
   fireEvent(element, event);
+}
+
+/** The pointer moves to a place of the window, where `element` lies on top. */
+const movesTo = (element, x, y, pointerType) => pointerAt("pointerMove", element, x, y, pointerType);
+
+/** Gives `element` a place in the window: the test's page lays nothing out. */
+function stands(element, left, top, width, height) {
+  element.getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top });
+}
+
+/** The first two rulings as a browser lays them out: 60px high, 12px apart,
+ * each with its ⓘ half outside its right end. */
+function laidOut() {
+  screen.getAllByRole("listitem").slice(0, 2).forEach((item, index) => stands(item, 44, 80 + 72 * index, 500, 60));
+  marks().slice(0, 2).forEach((mark, index) => stands(mark, 534, 81 + 72 * index, 20, 20));
 }
 
 function open() {
@@ -186,59 +202,78 @@ test("a press elsewhere in the dialog closes the note, a press in the box does n
   expect(boxes()).toHaveLength(0);
 });
 
-test("the pointer resting on the ⓘ shows the note as a look, and leaving the ruling ends it", () => {
+test("the pointer coming to rest on the ⓘ shows the note as a look, and leaving the ruling ends it", () => {
   jest.useFakeTimers();
   open();
+  laidOut();
   const item = screen.getAllByRole("listitem")[0];
   const mark = marks()[0];
+  const heading = screen.getByRole("heading");
   // Passing over the ⓘ shows nothing.
-  fireEvent.pointerEnter(mark);
-  fireEvent.pointerLeave(mark);
+  movesTo(item.querySelector("p"), 500, 90);
+  movesTo(mark, 540, 90);
+  movesTo(heading, 540, 30);
   act(() => jest.advanceTimersByTime(1000));
   expect(boxes()).toHaveLength(0);
-  // Resting on it does.
-  fireEvent.pointerEnter(mark);
+  // Coming to rest on it does.
+  movesTo(mark, 544, 91);
   act(() => jest.advanceTimersByTime(200));
   expect(boxes()).toHaveLength(1);
   // The links of a look are for the pointer; the keyboard goes on to the links under the ruling.
   for (const link of within(boxes()[0]).getAllByRole("link")) expect(link).toHaveAttribute("tabindex", "-1");
-  // Leaving the ruling and coming back in time, as on the way to the box, keeps it.
-  fireEvent.pointerLeave(item);
+  // Leaving the ruling and coming into the box in time, across the gap under the ruling, keeps it.
+  movesTo(item.parentElement, 500, 142);
   act(() => jest.advanceTimersByTime(100));
-  fireEvent.pointerEnter(item);
+  movesTo(boxes()[0], 500, 150);
   act(() => jest.advanceTimersByTime(1000));
   expect(boxes()).toHaveLength(1);
   // Leaving for good ends the look.
-  fireEvent.pointerLeave(item);
+  movesTo(heading, 300, 30);
   act(() => jest.advanceTimersByTime(300));
   expect(boxes()).toHaveLength(0);
+});
+
+test("Escape shuts a note that the pointer shows, and it stays shut until the pointer has been off the ⓘ", () => {
+  jest.useFakeTimers();
+  const onClose = open();
+  laidOut();
+  const mark = marks()[0];
+  movesTo(mark, 544, 91);
+  act(() => jest.advanceTimersByTime(200));
+  expect(boxes()).toHaveLength(1);
+  fireEvent.keyDown(mark, { key: "Escape" });
+  expect(boxes()).toHaveLength(0);
+  expect(onClose).not.toHaveBeenCalled();
+  // The pointer is still on the ⓘ, and not still.
+  movesTo(mark, 545, 91);
+  movesTo(mark, 544, 91);
+  act(() => jest.advanceTimersByTime(1000));
+  expect(boxes()).toHaveLength(0);
+  // Off the ⓘ and back on it: the note shows again.
+  movesTo(screen.getByRole("heading"), 300, 30);
+  movesTo(mark, 544, 91);
+  act(() => jest.advanceTimersByTime(200));
+  expect(boxes()).toHaveLength(1);
 });
 
 test("a note that was pressed open stays when the pointer leaves, and a finger opens none by touching", () => {
   jest.useFakeTimers();
   open();
-  const item = screen.getAllByRole("listitem")[0];
+  laidOut();
   const mark = marks()[0];
-  fireEvent.pointerEnter(mark);
+  movesTo(mark, 544, 91);
   fireEvent.click(mark);
-  fireEvent.pointerLeave(item);
+  movesTo(screen.getByRole("heading"), 300, 30);
   act(() => jest.advanceTimersByTime(1000));
   expect(boxes()).toHaveLength(1);
   fireEvent.click(mark);
   expect(boxes()).toHaveLength(0);
-  // A finger's touch is no resting pointer: only its tap, a click, opens
-  // the note. (The test's page has no pointer events of its own, so the
-  // event is told what kind of pointer it is from.)
-  const touch = createEvent.pointerOver(mark);
-  Object.defineProperty(touch, "pointerType", { value: "touch" });
-  fireEvent(mark, touch);
+  // A finger's touch is no resting pointer: only its tap, a click, opens the note.
+  movesTo(mark, 545, 91, "touch");
   act(() => jest.advanceTimersByTime(1000));
   expect(boxes()).toHaveLength(0);
-  // The same event from a mouse does open it: the check above can fail.
-  const mouse = createEvent.pointerOver(mark);
-  Object.defineProperty(mouse, "pointerType", { value: "mouse" });
-  fireEvent.pointerLeave(mark);
-  fireEvent(mark, mouse);
+  // The same from a mouse does open it: the check above can fail.
+  movesTo(mark, 546, 91);
   act(() => jest.advanceTimersByTime(1000));
   expect(boxes()).toHaveLength(1);
 });
@@ -355,40 +390,95 @@ test("the keyboard reaching the ⓘ shows the note as a look, and going on ends 
   }
 });
 
-test("when the page moves under a pointer at rest the note neither shuts nor opens; it shuts when the pointer moves on", () => {
+test("a note that the pointer opened in the list stays while the pointer is where it opened it or beside its ruling, whatever the page does under it", () => {
   jest.useFakeTimers();
+  withAFinger();
   open();
+  laidOut();
   const item = screen.getAllByRole("listitem")[0];
   const [mark, other] = marks();
-  // The pointer comes to the ⓘ and rests there: the note shows.
-  pointerAt("pointerOver", mark, 300, 100);
-  pointerAt("pointerMove", mark, 300, 100);
+  const margin = item.closest(".MuiDialogContent-root");
+  // The pointer comes to rest on the right third of the ⓘ: the note shows, in the list.
+  movesTo(mark, 548, 91);
   act(() => jest.advanceTimersByTime(200));
   expect(boxes()).toHaveLength(1);
-  // The note has moved the list, and the browser says that the pointer has
-  // left the ruling, at the place where it already was. The note stays.
-  pointerAt("pointerOut", item, 300, 100);
+  expect(boxes()[0]).toHaveClass("ruling-note-in-place");
+  // The note has moved the list up. The pointer has not moved: it lies in
+  // the dialog's margin now, beside the note, and the browser says that it
+  // has left the ⓘ and the ruling. The note stays.
+  stands(item, 44, 10, 500, 200);
+  stands(mark, 534, 11, 20, 20);
+  pointerAt("pointerOut", mark, 548, 91);
+  pointerAt("pointerOut", item, 548, 91);
   act(() => jest.advanceTimersByTime(1000));
   expect(boxes()).toHaveLength(1);
-  // Another ⓘ has come under the pointer the same way: nothing opens there.
-  pointerAt("pointerOver", other, 300, 100);
+  // A hand is not still: a pixel to and fro, there in the margin.
+  for (let i = 0; i < 6; i++) {
+    movesTo(margin, 549 - (i % 2), 91);
+    act(() => jest.advanceTimersByTime(300));
+    expect(mark).toHaveAttribute("aria-expanded", "true");
+  }
+  // Down the margin, beside the ruling and away from where the ⓘ was: the note stays.
+  movesTo(margin, 549, 180);
+  act(() => jest.advanceTimersByTime(1000));
+  expect(boxes()).toHaveLength(1);
+  // The ruling is moved away altogether, as when a note above it shuts.
+  // Where the ⓘ was when the pointer opened the note, the note still stays.
+  stands(item, 44, 300, 500, 200);
+  stands(mark, 534, 301, 20, 20);
+  movesTo(margin, 548, 91);
+  movesTo(margin, 549, 91);
+  act(() => jest.advanceTimersByTime(1000));
+  expect(boxes()).toHaveLength(1);
+  // From there to a place that is neither: the look ends.
+  movesTo(margin, 549, 120);
+  act(() => jest.advanceTimersByTime(300));
+  expect(boxes()).toHaveLength(0);
+  expect(other).toHaveAttribute("aria-expanded", "false");
+  // Beside the ruling but outside the dialog is not with the ruling.
+  movesTo(mark, 540, 310);
+  act(() => jest.advanceTimersByTime(200));
+  expect(boxes()).toHaveLength(1);
+  movesTo(document.body, 700, 320);
+  act(() => jest.advanceTimersByTime(300));
+  expect(boxes()).toHaveLength(0);
+});
+
+test("an ⓘ that the page brings under a pointer at rest shows nothing until the pointer moves on it, and a pointer that leaves the window ends its look", () => {
+  jest.useFakeTimers();
+  open();
+  laidOut();
+  const [mark, other] = marks();
+  // The dialog has opened under the pointer, and the browser says that the
+  // pointer has come to the ⓘ. Of a movement nothing is known.
+  pointerAt("pointerOver", mark, 544, 91);
+  act(() => jest.advanceTimersByTime(1000));
+  expect(boxes()).toHaveLength(0);
+  // It moves on the ⓘ: the note shows.
+  movesTo(mark, 545, 91);
+  act(() => jest.advanceTimersByTime(200));
+  expect(mark).toHaveAttribute("aria-expanded", "true");
+  // The list is scrolled, and the next ⓘ comes to where the pointer rests.
+  // The browser says so. The first note stays and the other does not open.
+  stands(screen.getAllByRole("listitem")[0], 44, 8, 500, 60);
+  stands(mark, 534, 9, 20, 20);
+  stands(screen.getAllByRole("listitem")[1], 44, 80, 500, 60);
+  stands(other, 534, 81, 20, 20);
+  pointerAt("pointerOut", mark, 545, 91);
+  pointerAt("pointerOver", other, 545, 91);
+  // Some browsers also tell of a movement, to the place where the pointer already is.
+  movesTo(other, 545, 91);
   act(() => jest.advanceTimersByTime(1000));
   expect(mark).toHaveAttribute("aria-expanded", "true");
   expect(other).toHaveAttribute("aria-expanded", "false");
-  // The pointer moves on, to somewhere outside the ruling: the look ends.
-  pointerAt("pointerMove", screen.getByRole("heading"), 60, 20);
-  act(() => jest.advanceTimersByTime(300));
-  expect(boxes()).toHaveLength(0);
-  // A pointer that did move away ends the look by leaving: the checks above can fail.
-  pointerAt("pointerOver", mark, 300, 100);
-  pointerAt("pointerMove", mark, 300, 100);
-  act(() => jest.advanceTimersByTime(200));
-  expect(boxes()).toHaveLength(1);
-  pointerAt("pointerOut", item, 280, 140);
-  act(() => jest.advanceTimersByTime(300));
-  expect(boxes()).toHaveLength(0);
-  // And one that moved onto the other ⓘ opens its note.
-  pointerAt("pointerOver", other, 300, 160);
+  // That ⓘ is not dead to the pointer: a move on it shows its note.
+  movesTo(other, 546, 91);
   act(() => jest.advanceTimersByTime(200));
   expect(other).toHaveAttribute("aria-expanded", "true");
+  expect(mark).toHaveAttribute("aria-expanded", "false");
+  expect(boxes()).toHaveLength(1);
+  // The pointer leaves the window: the look ends.
+  pointerAt("pointerLeave", document.documentElement, 700, 91);
+  act(() => jest.advanceTimersByTime(300));
+  expect(boxes()).toHaveLength(0);
 });
