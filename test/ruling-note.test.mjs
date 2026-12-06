@@ -304,7 +304,8 @@ test("the rulings' own README says how the texts were written and that a new one
     return readme.slice(from, next < 0 ? undefined : next);
   };
   const how = section("How the texts were written");
-  assert.match(how, /drafted with a language model/);
+  // (The same section goes on to quote the note, which has the words as well.)
+  assert.match(how, /texts were drafted with a language model/);
   assert.match(how, /read against the answer it links to/);
   assert.match(how, /[Nn]ot all of them have been read by a person/);
   // The instruction for a new ruling.
