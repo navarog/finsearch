@@ -14,6 +14,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useState } from "react";
 import "./Rulings.css";
 import { rulingsFor } from "./rulings";
+import { RulingItem, useRulingNotes } from "./RulingItem";
 import { useRulingText, useT } from "../i18n/language";
 
 const theme = createTheme({
@@ -29,6 +30,8 @@ export function RulingsDialog({ card, open, onClose }) {
   // A ruling in the language shown, in English where the language has none.
   const rulingText = useRulingText();
   const rulings = rulingsFor(card.id);
+  // The note beside each ruling: at most one is shown at a time.
+  const notes = useRulingNotes();
   return (
     <ThemeProvider theme={theme}>
       <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" scroll="paper">
@@ -40,32 +43,15 @@ export function RulingsDialog({ card, open, onClose }) {
         </DialogTitle>
         <DialogContent dividers>
           <ul className="rulings-list">
-            {rulings.map((ruling) => (
-              <li key={ruling.id}>
-                <p>{rulingText(ruling)}</p>
-                <p className="rulings-sources">
-                  {/* The label, then who answered and when, as the source
-                      has them. The colon stays here: the label, the colon,
-                      the space, the name and the date are the pieces the
-                      page was put together from before, and only from the
-                      same pieces is the line under the link drawn to the
-                      pixel as it was (see t.rich in src/i18n/i18n.mjs). A
-                      language that writes another colon needs the line as
-                      one text; see README, "Languages". */}
-                  {ruling.sources.map((source, index) => (
-                    <a
-                      key={source.url}
-                      href={source.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {index === 0 ? t("Source") : t("Source {number}", { number: index + 1 })}:{" "}
-                      {source.author}
-                      {source.date ? `, ${source.date}` : ""}
-                    </a>
-                  ))}
-                </p>
-              </li>
+            {rulings.map((ruling, index) => (
+              <RulingItem
+                key={ruling.id}
+                ruling={ruling}
+                text={rulingText(ruling)}
+                number={index + 1}
+                count={rulings.length}
+                notes={notes}
+              />
             ))}
           </ul>
           <p className="rulings-disclaimer">

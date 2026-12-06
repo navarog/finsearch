@@ -95,8 +95,8 @@ blockquote{margin:.2em 0 .2em .2em;padding:.2em .7em;border-left:3px solid #0b3d
 details summary{cursor:pointer;color:#555;font-size:.9em} a{color:#6b3fa0} code{font-size:.85em}
 </style></head><body>
 <h1>Finsearch rulings review</h1>
-<p class="intro">Every ruling written from Stonemaier's public answers on stonemaiergames.com, with the
-publisher's words and the player's question beside it. Green: high (shown if it is about a card).
+<p class="intro">Every ruling, a summary of Stonemaier's public answers on stonemaiergames.com drafted
+with a language model, with the publisher's words and the player's question beside it. Green: high (shown if it is about a card).
 Orange: medium. Red: low. Comments marked <span class="warn">(publisher-guest)</span> were posted
 under the name Jamey Stegmaier without the site account.</p>
 <nav>${sections.map(([id, title]) => `<a href="#${id}">${esc(title.split(" (")[0])}</a>`).join("")}<a href="#unused">Not used</a></nav>
