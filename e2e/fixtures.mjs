@@ -1,23 +1,198 @@
 // Shared fixtures for the smoke tests.
 //
-// - Every browser context aborts requests to the analytics hosts, so a test run
-//   never sends a hit. The live site's Google Analytics tag is in the build.
+// - Every browser context stops every request to a host that is not the
+//   site's own before it leaves, and keeps its address in
+//   `context.elsewhere`. Requests to the analytics hosts are kept in
+//   `context.analyticsBlocked` as before, so a test run never sends a hit.
+//   The live site's Google Analytics tag is in the build.
 // - Every page records console errors, failed requests and error responses
 //   for the site's own files, and anything that reached an analytics host.
 //   `expectHealthyPage(page)` asserts all of these are empty.
 // - Every page keeps the requests for the site's own files that are still on
 //   their way; `pageAtRest(page)` waits until there are none.
+// - `test.use({ site: … })` shows the build as the published site, where
+//   visits are counted without cookies (src/count/count.mjs): the published
+//   address is answered here from the build folder and the counter by a
+//   stand-in, so neither is ever asked. On this machine's own address, where
+//   every other test runs, nothing is counted.
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test as base, expect } from "@playwright/test";
 
 export const ANALYTICS = /google-analytics\.com|googletagmanager\.com|analytics\.google\.com/;
 
+// The counter's hosts: GoatCounter's. Not among ANALYTICS, so "nothing to
+// Google" keeps its meaning. A context made by hand aborts both.
+export const COUNTER = /^https:\/\/([a-z0-9-]+\.)*goatcounter\.com(\/|$)/;
+
+const BUILD = fileURLToPath(new URL("../build", import.meta.url));
+const NAME = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name;
+
+/** The published site's address: the one place a count is sent from. */
+export const LIVE = `https://navarog.github.io/${NAME}/`;
+
+/**
+ * The address this site's visits are counted at: the counter's site for it.
+ * The page holds it in one line of public/index.html, and nowhere else; a
+ * build without that line counts nothing (test/count.test.mjs).
+ */
+export const VISITS = `https://navarog-${NAME}.goatcounter.com/count`;
+
+/**
+ * The address page views are counted at: one counter's site for all the card
+ * searches, so every name sent there begins with the site's own. The page's
+ * second line is empty until that site is switched on; the tests that count
+ * page views write the address into the page themselves.
+ */
+export const VIEWS = "https://navarog.goatcounter.com/count";
+
+// The count addresses' lines in the page, as the build holds them.
+const countAddressLine = (name) => new RegExp(`<meta name="${name}" content="([^"]*)"\\s*/?>`);
+const builtPage = existsSync(join(BUILD, "index.html")) ? readFileSync(join(BUILD, "index.html"), "utf8") : "";
+const built = (name) => countAddressLine(name).exec(builtPage)?.[1] ?? "";
+
+// The ways a build is shown as the published site, and the page's HTML for
+// each. All but the first leave the build's own lines aside and write their
+// own, so the count is tested on a build that has it switched off as well.
+const without = (html, name) => html.replace(countAddressLine(name), "");
+const withLine = (html, name, address) => without(html, name).replace("</head>", `<meta name="${name}" content="${address}"/></head>`);
+const PAGES = {
+  // As built.
+  published: (html) => html,
+  // Visits are counted and page views are not: the second line is empty.
+  visits: (html) => withLine(withLine(html, "count-visits", VISITS), "count-views", ""),
+  // With the second count address: page views are counted too.
+  views: (html) => withLine(withLine(html, "count-visits", VISITS), "count-views", VIEWS),
+  // With no count address: nothing is counted.
+  "no address": (html) => without(without(html, "count-views"), "count-visits"),
+};
+
+/** What the build counts as it is: "visits", "views" (page views too) or "no address". */
+export const BUILT = !built("count-visits") ? "no address" : built("count-views") ? "views" : "visits";
+
+/** What a way of showing the build counts: "visits", "views" or "no address". */
+export const counts = (site) => (site === "local" ? "no address" : site === "published" ? BUILT : site);
+
+/** What the page says about the count, in the question and in the footer. */
+export const SAID = {
+  visits: "Every visit is counted without cookies by GoatCounter, with the site you came from and your country. That count stores nothing in your browser.",
+  views: "Every visit is counted without cookies by GoatCounter: a page view, the site you came from, your country. That count stores nothing in your browser.",
+  "no address": null,
+};
+
+/** The question's heading, where visits are counted without cookies and where they are not. */
+export const heading = (site) => (counts(site) === "no address" ? "May we count your visit?" : "May Google Analytics count your visit too?");
+
+/**
+ * What one page load sends the counter, as [method, address, fields], when
+ * the visitor came directly and the browser is the suite's own, which says
+ * that it is automated (b=153).
+ */
+export function countOfALoad(site) {
+  const visit = ["POST", site === "published" ? built("count-visits") : VISITS, { p: "/", b: "153" }];
+  const view = ["POST", site === "published" ? built("count-views") : VIEWS, { p: `${NAME}-view-list`, e: "true", b: "153" }];
+  return { "no address": [], visits: [visit], views: [visit, view] }[counts(site)];
+}
+
+/** What the counter's stand-in was sent, as [method, address, fields]. */
+export const countRequests = (context) =>
+  context.counted.map(({ method, url }) => [method, url.split("?")[0], Object.fromEntries(new URL(url).searchParams)]);
+
+/** What the browser keeps: the cookies of every host, and for the page every name in a storage of its own. */
+export async function keptInBrowser(page) {
+  return {
+    cookies: (await page.context().cookies()).map((cookie) => `${cookie.name} (${cookie.domain})`),
+    ...(await page.evaluate(async () => ({
+      documentCookie: document.cookie,
+      localStorage: Object.keys(localStorage),
+      sessionStorage: Object.keys(sessionStorage),
+      indexedDB: (await indexedDB.databases()).map((database) => database.name),
+      caches: await caches.keys(),
+      workers: (await navigator.serviceWorker.getRegistrations()).length,
+    }))),
+  };
+}
+export const NOTHING_KEPT = { cookies: [], documentCookie: "", localStorage: [], sessionStorage: [], indexedDB: [], caches: [], workers: 0 };
+
+/**
+ * Shows the build under `address` (the published site's, or another): every
+ * request to that origin is answered here from the build folder. `site` is
+ * the way it is shown: "published" (as built), or "visits", "views" and
+ * "no address", which write the page's count lines on its way.
+ */
+export async function serveBuildAt(context, address, site = "published") {
+  const page = PAGES[site];
+  const { origin, pathname: basePath } = new URL(address);
+  await context.route(`${origin}/**`, (route) => {
+    const path = decodeURIComponent(new URL(route.request().url()).pathname);
+    if (!path.startsWith(basePath)) return route.fulfill({ status: 404, body: "Not under the base path" });
+    const file = resolve(BUILD, path.slice(basePath.length) || "index.html");
+    if (!file.startsWith(BUILD + sep) || !existsSync(file) || !statSync(file).isFile()) return route.fulfill({ status: 404, body: "Not found" });
+    if (file === join(BUILD, "index.html")) return route.fulfill({ contentType: "text/html; charset=utf-8", body: page(readFileSync(file, "utf8")) });
+    return route.fulfill({ path: file });
+  });
+}
+
+const countAddress = (url) => COUNTER.test(url.href);
+
+/**
+ * Stands in for the counter: answers every request to a count address here
+ * and keeps it in `context.counted`, with its method, address, headers and
+ * body. The answer carries a cookie of the stand-in's own, to show that the
+ * browser keeps none. `answer` is "ok", a status (429, 500), "refused",
+ * "hanging" (never answered) or "none": no stand-in, so the request is
+ * stopped like any other to a host that is not the site's own.
+ */
+export async function standInForCounter(context, answer = "ok") {
+  context.counted = [];
+  await context.unroute(countAddress);
+  if (answer === "none") return;
+  await context.route(countAddress, async (route) => {
+    const request = route.request();
+    context.counted.push({ method: request.method(), url: request.url(), headers: await request.allHeaders(), body: request.postData() });
+    if (answer === "refused") return route.abort("connectionrefused");
+    if (answer === "hanging") return undefined;
+    return route.fulfill({
+      status: answer === "ok" ? 200 : answer,
+      contentType: "image/gif",
+      headers: { "set-cookie": "from-the-stand-in=1; Path=/; Max-Age=3600; Secure; SameSite=None", "access-control-allow-origin": "*" },
+      body: Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64"),
+    });
+  });
+}
+
 export const test = base.extend({
-  context: async ({ context }, use) => {
+  // How the build is shown to a test:
+  //   "local"       on this machine's address, as every test had it. Nothing
+  //                 is counted there.
+  //   "published"   under the published site's address, as built.
+  //   "visits"      the same, with this site's count address in the page and
+  //                 the second line empty.
+  //   "views"       the same, with the second count address in the page too.
+  //   "no address"  the same, with no count address in the page.
+  site: ["local", { option: true }],
+  baseURL: async ({ baseURL, site }, use) => use(site === "local" ? baseURL : LIVE),
+  context: async ({ context, baseURL, site }, use) => {
+    const origin = new URL(baseURL).origin;
+    context.elsewhere = [];
+    await context.route(
+      (url) => url.origin !== origin,
+      (route) => {
+        context.elsewhere.push(route.request().url());
+        return route.abort("blockedbyclient");
+      }
+    );
     context.analyticsBlocked = [];
     await context.route(ANALYTICS, (route) => {
       context.analyticsBlocked.push(route.request().url());
       return route.abort();
     });
+    context.counted = [];
+    if (site !== "local") {
+      await serveBuildAt(context, LIVE, site);
+      await standInForCounter(context);
+    }
     await use(context);
   },
   page: async ({ page, baseURL }, use) => {

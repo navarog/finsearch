@@ -140,6 +140,11 @@ async function capture(url, view) {
     colorScheme: "light",
   });
   await context.route(ANALYTICS, (route) => route.abort());
+  // Nothing but the build that is pictured is asked for anything: every
+  // request to another host is stopped before it leaves, the counter's
+  // among them (src/count/count.mjs). A build on this machine's address
+  // counts nothing anyway.
+  await context.route((address) => address.origin !== new URL(url).origin, (route) => route.abort("blockedbyclient"));
   const page = await context.newPage();
   page.setDefaultTimeout(5_000);
   let note = "";

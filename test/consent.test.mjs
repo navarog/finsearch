@@ -1,10 +1,12 @@
-// The analytics question is the same code in all three React repos
-// (wyrmsearch, finsearch, expeditions). This test is the same in each of
-// them: it pins the shared files by checksum, and checks that the page itself
-// no longer loads Google's tag and that the app passes this site's own id.
+// The analytics question and the count without cookies are the same code in
+// all three React repos (wyrmsearch, finsearch, expeditions). This test is
+// the same in each of them: it pins the shared files by checksum, and checks
+// that the page itself no longer loads Google's tag and that the app passes
+// this site's own id.
 //
 // After an intended change to a shared file, make the same change in all
-// three repos and put the new checksums here (sha256sum src/consent/* e2e/consent.spec.mjs).
+// three repos and put the new checksums here
+// (sha256sum src/consent/* src/count/count.mjs e2e/consent.spec.mjs e2e/count.spec.mjs).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -15,9 +17,11 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(new URL(`../${
 
 const SHARED = {
   "src/consent/consent.js": "614b02943c577aef0e3c5abc4ea14495fba30ea094184b1b6d992917eb1ca617",
-  "src/consent/ConsentBanner.jsx": "d35add76d48b62f0637c2127987d3acf0a47c0eea901f52757b3b376a9dec20e",
-  "src/consent/Consent.css": "f4fc372e9e0b882fba9a69da7e032a0f3ac1677de7a6ce36a9cc458e2bbed032",
-  "e2e/consent.spec.mjs": "6bed2b857db6d058b95309d3a84c4448b958b3b1783295670deb443999f3e418",
+  "src/consent/ConsentBanner.jsx": "a0bd44281d740fe09edad88f29bbdfa56574541bc0be27e3d1cd51524e2c95f6",
+  "src/consent/Consent.css": "b366344a29f5c6d141d6a3e54c70184438d258d709d92d8a3533aa320c1a1dd2",
+  "src/count/count.mjs": "5d917c65aa68c2daac1cca3115b6dc4db10eed80bbf94dbea2dd5ae0fd2ec5bf",
+  "e2e/consent.spec.mjs": "c17aa159bbc22eb05052e7c461af45d835debd3ff35296f7af3ae5f387ff8a3d",
+  "e2e/count.spec.mjs": "2e221525d6a5c70bf3e2da6c496f9bc13b75631d99558e1d053773248dcc47cc",
 };
 
 // Each site's Google Analytics measurement id, as public/index.html loaded it

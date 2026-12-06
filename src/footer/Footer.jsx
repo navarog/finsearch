@@ -9,6 +9,7 @@
 import "./Footer.css";
 import sites from "./sites.json";
 import { openAnalyticsChoice } from "../consent/consent";
+import { countLine } from "../count/count.mjs";
 import { useT } from "../i18n/language";
 
 function siteById(id) {
@@ -52,6 +53,10 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
   const site = siteById(id);
   const t = useT();
   const game = site.game;
+  // What the count without cookies holds, where there is one: the question's
+  // own line. It stands here for good, because the question is on the page
+  // only until it is answered.
+  const counted = countLine(t);
   const link = (href) => (parts, key) => <a key={key} href={href}>{parts}</a>;
   return (
     <footer className="site-footer">
@@ -73,10 +78,12 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
         {t("Card searches for other games:")} <SisterLinks current={id} referrerPolicy={referrerPolicy} />
       </nav>
       {/* Wingsearch's line with this site's game, and where Wingsearch has
-          it: a plain line of its own, the last one before the settings. */}
+          it: a plain line of its own, the last one before the settings and
+          what is said about counting. */}
       <p className="site-notice">
         {t("This is not an official Stonemaier Games app and has no official connection to {game}", { game })}
       </p>
+      {counted && <p>{counted}</p>}
       <p>
         <a href={site.source}>{t("Source code on GitHub")}</a>
         {" · "}

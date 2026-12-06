@@ -31,6 +31,14 @@
 // the Decline, or when the page was left. Nothing done after the Decline was
 // in any request. So the sentence says "After you decline, nothing you do is
 // sent", and not "If you decline, nothing is sent".
+//
+// Where visits are counted without cookies, for every visitor (src/count/
+// count.mjs), the bar says so first: a paragraph of its own in front of the
+// sentence about Google Analytics, which stays word for word, and a heading
+// that asks about Google Analytics by name. That paragraph is the count's
+// own line, one of two sentences; this test holds both whole, and
+// test/count.test.mjs and e2e/count.spec.mjs hold them against what the
+// count sends. Where nothing is counted that way the bar is as it was.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -45,7 +53,7 @@ const textOf = (paragraph) => {
   const text = /^\{t\(("(?:[^"\\]|\\.)*")\)\}$/.exec(paragraph ?? "");
   return text ? JSON.parse(text[1]) : null;
 };
-const SAID = textOf(paragraphs[0]);
+const SAID = textOf(paragraphs[1]);
 
 // The sentence that was read against the tag, whole.
 const CHECKED =
@@ -53,14 +61,43 @@ const CHECKED =
   "After you decline, nothing you do is sent to Google Analytics. " +
   "The site works the same either way.";
 
-test("the consent bar has one sentence about what is collected", () => {
-  assert.equal(paragraphs.length, 1, "expected one <p> in ConsentBanner.jsx");
-  assert.notEqual(SAID, null, "the paragraph should be one text of the lookup and nothing else, so this test reads all of it");
+// The count's line: every text the count's own file hands to the lookup.
+const counter = readFileSync(new URL("../src/count/count.mjs", import.meta.url), "utf8");
+const COUNT_SAID = [...counter.matchAll(/\bt\(("(?:[^"\\]|\\.)*")\)/g)].map((m) => JSON.parse(m[1]));
+
+// The two sentences that were read against what the count sends, whole: the
+// first where page views are counted as well, the second where visits are.
+const COUNT_CHECKED = [
+  "Every visit is counted without cookies by GoatCounter: a page view, the site you came from, your country. " +
+    "That count stores nothing in your browser.",
+  "Every visit is counted without cookies by GoatCounter, with the site you came from and your country. " +
+    "That count stores nothing in your browser.",
+];
+
+test("the consent bar has two paragraphs: the count's line, where there is a count, and the sentence about Google Analytics", () => {
+  assert.equal(paragraphs.length, 2, "expected two <p> in ConsentBanner.jsx");
+  // The first is drawn only where a count is sent, and is the count's own
+  // line, which the footer shows too.
+  assert.equal(paragraphs[0], "{counted}");
+  assert.match(source, /const counted = countLine\(t\);/);
+  assert.match(source, /\{counted && <p>\{counted\}<\/p>\}/);
+  assert.notEqual(SAID, null, "the second paragraph should be one text of the lookup and nothing else, so this test reads all of it");
   assert.doesNotMatch(SAID, /[{}<>]/, "the sentence should be plain text, with nothing put into it");
 });
 
+test("the heading asks about Google Analytics by name where visits are counted without it, and as before where they are not", () => {
+  assert.match(
+    source,
+    /<h2 id="consent-heading">\{counted \? t\("May Google Analytics count your visit too\?"\) : t\("May we count your visit\?"\)\}<\/h2>/
+  );
+});
+
+test("the count's line is one of the two sentences that were checked, and no other", () => {
+  assert.deepEqual(COUNT_SAID, COUNT_CHECKED);
+});
+
 test("the consent bar does not promise that nothing else is collected", () => {
-  assert.doesNotMatch(SAID, /nothing (else|more)\b|\bonly\b|no other/i);
+  for (const said of [SAID, ...COUNT_SAID]) assert.doesNotMatch(said, /nothing (else|more)\b|\bonly\b|no other/i);
 });
 
 test("the consent bar names what Google's tag sends after Accept", () => {
@@ -79,7 +116,7 @@ test("the consent bar promises for Decline what holds after a later Decline too"
   const said = SAID;
   assert.match(said, /After you decline, nothing you do is sent to Google Analytics\./);
   // Not true from the footer: a hit the tag already holds still leaves.
-  assert.doesNotMatch(said, /nothing (is|will be|gets) sent/i);
+  for (const any of [said, ...COUNT_SAID]) assert.doesNotMatch(any, /nothing (is|will be|gets) sent/i);
 });
 
 test("the consent bar says the sentence that was checked, and no other", () => {

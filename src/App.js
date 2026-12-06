@@ -12,6 +12,7 @@ import { hasRulings } from "./rulings/rulings";
 import Footer, { SiteNote } from "./footer/Footer";
 import ConsentBanner from "./consent/ConsentBanner";
 import { setPageAddress } from "./consent/consent";
+import { countVisit } from "./count/count.mjs";
 import SuggestionNote from "./suggest/SuggestionNote";
 import { HiddenMatches } from "./kinds/Kinds";
 
@@ -20,6 +21,11 @@ const DISPLAYED_CARDS_INCREMENT = 30;
 // Google Analytics is told the page's address without the view: the address
 // it was told before the view was kept there.
 setPageAddress(() => addressWithoutView(window.location));
+
+// Every visit to the published site is counted without cookies, once for each
+// page load: that the list was opened, and nothing of the view or the address
+// (src/count/count.mjs).
+countVisit("finsearch", "list");
 
 // A search of the cards in one language (`catalogue`) for a view.
 const search = (state, { catalogue, query }) => handleSearch(catalogue, query);

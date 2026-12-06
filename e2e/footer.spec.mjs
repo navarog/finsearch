@@ -67,7 +67,9 @@ test("the notice stands in the footer and nowhere above the cards", async ({ pag
   const line = await notice.boundingBox();
   expect(line.y).toBeGreaterThan(last.y + last.height);
   // As on Wingsearch: a plain line of its own in the footer's own type, the
-  // last one before the link to the settings.
+  // last one before the link to the settings. (On the published site, where
+  // visits are counted without cookies, the count's line stands between the
+  // two: e2e/count.spec.mjs.)
   const style = await notice.evaluate((el) => {
     const own = getComputedStyle(el);
     const foot = getComputedStyle(el.closest("footer"));

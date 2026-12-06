@@ -20,6 +20,19 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { browserName: "chromium", viewport: { width: 1280, height: 800 } } },
     { name: "phone", use: { browserName: "chromium", viewport: { width: 390, height: 844 }, hasTouch: true } },
+    // The analytics question once more, with the build shown as the published
+    // site, where every visit is counted without cookies and the question
+    // says so. The fixtures answer the published address from the build
+    // folder and the counter by a stand-in (e2e/fixtures.mjs, `site`).
+    ...["desktop", "phone"].map((name) => ({
+      name: `${name}-published`,
+      testMatch: "**/consent.spec.mjs",
+      use: {
+        browserName: "chromium",
+        site: "published",
+        ...(name === "phone" ? { viewport: { width: 390, height: 844 }, hasTouch: true } : { viewport: { width: 1280, height: 800 } }),
+      },
+    })),
   ],
   webServer: {
     command: `node scripts/serve-build.mjs build ${port}`,
