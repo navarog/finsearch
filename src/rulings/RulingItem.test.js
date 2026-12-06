@@ -81,6 +81,25 @@ test("every ruling of the list has its ⓘ, shut, and the source links are as th
   expect(boxes()).toHaveLength(0);
 });
 
+test("every ruling shown, on every card, has its ⓘ with a name of its own", () => {
+  let count = 0;
+  for (const [id, list] of Object.entries(rulingsByCard)) {
+    const entry = cards.find((each) => String(each.id) === id);
+    const { unmount } = render(<RulingsDialog card={entry} open onClose={() => {}} />);
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(list.length);
+    const names = items.map((item) => within(item).getByRole("button").getAttribute("aria-label"));
+    for (const name of names) expect(name).toMatch(/^About this summary/);
+    expect(new Set(names).size).toBe(list.length);
+    // And under each, the links its note will hand over.
+    items.forEach((item, index) => expect(hrefs(item)).toEqual(list[index].sources.map((source) => source.url)));
+    count += items.length;
+    unmount();
+  }
+  expect(count).toBe(Object.values(rulingsByCard).flat().length);
+  expect(count).toBeGreaterThan(0);
+}, 120000);
+
 test("a press shows the box with the two sentences and the ruling's own links, and a second press shuts it", () => {
   open();
   const item = screen.getAllByRole("listitem")[0];
