@@ -1,0 +1,51 @@
+name: Suggest a better translation
+description: A card's text, a ruling or a word of the site reads wrong in your language.
+title: "[language] card"
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. The button on the site fills in what you were looking at; check it and write your wording below.
+        The English text stays as it is: this form is for the other languages.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: The language's code as the site's address has it after "lang=", or its name.
+      placeholder: de
+    validations:
+      required: true
+  - type: input
+    id: card
+    attributes:
+      label: Card or ruling
+      description: The card's id or its English name, or the ruling's id. Leave empty for a word of the site itself.
+  - type: input
+    id: field
+    attributes:
+      label: Which text
+      description: The name, the ability, another text of the card, or the ruling.
+  - type: textarea
+    id: current
+    attributes:
+      label: The text as the site shows it
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Your wording
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where your wording is from
+      description: Write "the printed edition" and which one (the publisher and the year), or "my own wording".
+    validations:
+      required: true
+  - type: checkboxes
+    id: printed
+    attributes:
+      label: Printed wording
+      options:
+        - label: This is the printed wording, letter for letter.

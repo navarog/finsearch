@@ -1,0 +1,184 @@
+/* A card's note about its translation (src/i18n/TranslationNote.jsx). The
+   same file in wyrmsearch, finsearch and expeditions. A site says how far
+   the ⓘ stands from its cards' right edge with --translation-mark-right,
+   and its own colour with --translation-note-accent, on the card's place. */
+
+/* A card with a note gets a strip of room under it, and the ⓘ stands in
+   that strip, at the card's right end: outside the card's frame, so it
+   lies over none of the card's texts however full the card is, and above
+   whatever hangs on the corners of the card below. In a language whose
+   cards have notes every card's place has the strip, so that the cards
+   of a row stay level. */
+.translation-noted,
+.translation-strip {
+  padding-bottom: 22px;
+}
+
+.translation-noted {
+  position: relative;
+}
+
+/* 24px by 24px, its top on the card's lower edge. */
+.translation-note-mark {
+  position: absolute;
+  right: var(--translation-mark-right, -3px);
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  color: #2b2b2b;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.translation-note-mark:hover,
+.translation-note-mark[aria-expanded="true"] {
+  color: var(--translation-note-accent, #595959);
+}
+
+.translation-note-mark:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px white;
+}
+
+/* The texts the open note names, tinted where they stand on the card. The
+   tint lies over whatever is behind the text and under its letters. */
+.translation-note-open [data-translation] {
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 100vmax rgba(255, 213, 79, 0.5), 0 0 0 2px rgba(255, 213, 79, 0.5);
+}
+
+/* Takes no room while the note is shut. */
+.translation-note-region {
+  margin: 0;
+}
+
+/* The box: a white sheet over the page, beside its card, in the page's
+   own font (it stands in the card's place, not in the card). Never wider
+   or higher than the window: on a very low one it scrolls. */
+.translation-note {
+  z-index: 25;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(400px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background-color: white;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14),
+    0 3px 14px 2px rgba(0, 0, 0, 0.12);
+  color: #2b2b2b;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.35;
+  text-align: start;
+  text-transform: none;
+}
+
+.translation-note:focus {
+  outline: none;
+}
+
+.translation-note p {
+  margin: 0 0 8px;
+}
+
+.translation-note-rows {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.translation-note-rows li {
+  margin: 0 0 6px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid #d9d9d9;
+}
+
+.translation-note-label {
+  font-weight: 600;
+}
+
+/* A button that reads as a line of the note. */
+.translation-note .correction-button {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--translation-note-accent, #2b2b2b);
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.translation-note-english {
+  min-height: 32px;
+  padding: 2px 12px;
+  border: 1px solid #2b2b2b;
+  border-radius: 4px;
+  background-color: white;
+  color: #2b2b2b;
+  font: inherit;
+  cursor: pointer;
+}
+
+.translation-note-english[aria-pressed="true"] {
+  background-color: #2b2b2b;
+  color: white;
+}
+
+.translation-note .correction-button:focus-visible,
+.translation-note-english:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* What takes the press: the ⓘ itself for a mouse. For a finger it is
+   44px by 44px, with the room taken from the ⓘ's own card, above it and
+   to its left, and each button of the box is as high as a finger needs.
+   (The same windows as IN_PLACE in src/note/note.mjs.) */
+.translation-note-mark::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 24px;
+  height: 24px;
+}
+
+@media (pointer: coarse), (max-width: 699.98px) {
+  .translation-note-mark::after {
+    width: 44px;
+    height: 44px;
+  }
+
+  .translation-note .correction-button,
+  .translation-note-english {
+    min-height: 44px;
+  }
+}
+
+/* The ⓘ is of no use on paper. */
+@media print {
+  .translation-note-mark,
+  .translation-note-region {
+    display: none;
+  }
+}
