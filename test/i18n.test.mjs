@@ -49,6 +49,8 @@ const SHARED = {
   "src/i18n/Languages.css": "c117b29dfe5f447f17ec9ea3989e92138c3aecb84d7a653e069432038afa11f9",
   "e2e/language-choice.spec.mjs": "423296318b7549e435811b0a6fd63145240f9720a3d71daf95a2b9a36bf83a91",
   "test/languages.test.mjs": "bc8e2644d575e67d2a57543cb23339d419cf7e8e7dead719fe1d4943db48ab56",
+  "src/note/note.mjs": "43631b15fa5f3a889dd1852c2a1c99e15fac5e4f618788e786e872836c5498c8",
+  "src/note/useNote.js": "f6133c31821d72e740f832dec9f0b5a87033ae1035978bd1c6dc49c88f6d7e58",
 };
 
 const site = readJson("package.json").name;

@@ -9,6 +9,8 @@
 // checksum, like the consent banner's; after an intended change to one,
 // make it in both repos and put the new checksums here
 // (sha256sum src/rulings/note.mjs src/rulings/RulingItem.* e2e/ruling-note.spec.mjs).
+// What opens and closes the note is every note's (src/note/), the same in
+// expeditions as well, and pinned by test/i18n.test.mjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -23,8 +25,8 @@ const readJson = (path) => JSON.parse(read(path));
 const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).digest("hex");
 
 const SHARED = {
-  "src/rulings/note.mjs": "79aaf5832ea0fa6448873533412178bc023561ef4e679de53c223260447a65a2",
-  "src/rulings/RulingItem.jsx": "1849cb85197a79e2568d000c36d1dffaa4abdaea784c041261b16db4bc4566f5",
+  "src/rulings/note.mjs": "945d0ffc68bffbd52f03463d549810e3ed33542bd824c3073970f249c65bd77b",
+  "src/rulings/RulingItem.jsx": "b355c61906ef649ad6297702d118ce5206c5db2cc7fc68888ffe26ef46c57794",
   "src/rulings/RulingItem.css": "31b8a56ebf125423d8c7f840112468f20d232a9dc06b3b10008253a61fa789d0",
   "src/rulings/RulingItem.test.js": "e5672b104316523faaff4d9bbefe424fe0c7c8eaa4064bb68cc12e08d4b8f9e4",
   "e2e/ruling-note.spec.mjs": "c3c4b110d09a1a82087d1e69e3ae25f711084179afc28170121432b708572fcf",
@@ -98,8 +100,10 @@ test("the note stands in the list on the same windows on which the ⓘ takes a f
   const css = read("src/rulings/RulingItem.css");
   const asked = [...css.matchAll(/@media ([^{]+?)\s*\{/g)].map((match) => match[1]);
   assert.deepEqual(asked, [IN_PLACE]);
-  // And the part asks it, of the window it is drawn in.
-  assert.match(read("src/rulings/RulingItem.jsx"), /useMediaQuery\(IN_PLACE\b/);
+  // And the part asks it, of the window it is drawn in: with what every
+  // note of the site is opened and closed by (src/note/useNote.js).
+  assert.match(read("src/note/useNote.js"), /useMediaQuery\(IN_PLACE\b/);
+  assert.match(read("src/rulings/RulingItem.jsx"), /const note = useNote\(ruling\.id, notes, \{ beside: besideRuling \}\);/);
 });
 
 // ---- The words
