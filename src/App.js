@@ -9,6 +9,7 @@ import { useLanguage } from "./i18n/language";
 import { keepLanguageFor } from "./i18n/visitor";
 import LanguagePicker from "./i18n/LanguagePicker";
 import FirstVisit from "./i18n/FirstVisit";
+import CardPlace, { useTranslationNotes } from "./i18n/TranslationNote";
 import { addressWithoutView, toSearchParams } from "./search/filters.mjs";
 import { RulingsBadge, RulingsFilter } from "./rulings/Rulings";
 import { hasRulings } from "./rulings/rulings";
@@ -89,6 +90,9 @@ function App() {
 
   const hasMore = displayedCardIds.length < shownCardIds.length;
 
+  // The notes about a card's translation: at most one is open at a time.
+  const translationNotes = useTranslationNotes();
+
   function displayMoreCards() {
     setDisplayedCardsCount(displayedCardsCount + DISPLAYED_CARDS_INCREMENT);
   }
@@ -144,11 +148,20 @@ function App() {
         hasMore={hasMore}
       >
         <div className="cards-container">
+          {/* A card's place holds the card and what hangs on its corners:
+              its rulings and, in a language whose texts are not all the
+              printed edition's, the note that says so
+              (src/i18n/TranslationNote.jsx), which can show the card with
+              those texts in English. */}
           {displayedCardIds.map((id) => (
-            <div className="card-slot" key={id}>
-              <Card data={cardState.allCards[id]} />
-              <RulingsBadge card={cardState.allCards[id]} />
-            </div>
+            <CardPlace key={id} className="card-slot" entry={cardState.allCards[id]} notes={translationNotes}>
+              {(shown) => (
+                <>
+                  <Card data={shown} />
+                  <RulingsBadge card={cardState.allCards[id]} />
+                </>
+              )}
+            </CardPlace>
           ))}
         </div>
       </InfiniteScroll>

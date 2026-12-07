@@ -16,14 +16,23 @@
 // pointer and the keyboard do to it, is what every note of the site does
 // (src/note/).
 //
+// A ruling that is shown in another language than English has the words
+// "English original" under it, a button: one press shows the English text
+// beneath the translation, and says that the English text is the one that
+// counts. Its note says the same and has the button that opens the form
+// for a better translation, filled with the ruling's id (README,
+// "Languages"). A ruling shown in English has neither.
+//
 // Every text goes through the lookup (src/i18n/i18n.mjs), each sentence
 // whole. The same file in wyrmsearch and finsearch
 // (test/ruling-note.test.mjs pins its checksum).
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { Popper } from "@mui/material";
+import { useId, useState } from "react";
 import "./RulingItem.css";
 import { markName, noteSentences } from "./note.mjs";
 import { MODIFIERS, PLACING, useNote } from "../note/useNote";
+import Correction from "../i18n/Correction";
 import { useT } from "../i18n/language";
 
 /** The state of the notes of one list of rulings: at most one is shown at
@@ -60,7 +69,7 @@ export function SourceLinks({ sources, tabIndex }) {
 }
 
 /**
- * @param ruling  `{ id, sources }`, as src/assets/rulings.json has it
+ * @param ruling  `{ id, text, sources }`, as src/assets/rulings.json has it
  * @param text    the ruling's text in the language shown
  * @param number  its place in the list, from 1, and `count`, how many the list has
  * @param notes   what useRulingNotes gave the list
@@ -71,6 +80,14 @@ export function RulingItem({ ruling, text, number, count, notes }) {
   // window it stands in the list (`inPlace`), anywhere else it floats.
   const note = useNote(ruling.id, notes, { beside: besideRuling });
   const { open, pinned, inPlace } = note;
+
+  // The language's own text of the ruling, where it has one.
+  const translated = text !== ruling.text;
+  const official = t("Translated from the English ruling. The English text is the official one.");
+  // Whether the English text is shown under the translation, and the id
+  // of the place it is shown in.
+  const [original, setOriginal] = useState(false);
+  const originalPlace = useId();
 
   const [summary, where] = noteSentences(ruling.sources.length, t);
   const words = (
@@ -83,6 +100,14 @@ export function RulingItem({ ruling, text, number, count, notes }) {
       <p className="ruling-note-links">
         <SourceLinks sources={ruling.sources} tabIndex={pinned ? undefined : -1} />
       </p>
+      {/* The note has no twin of this button under the ruling, so the
+          keyboard reaches it in a note that is only looked at as well. */}
+      {translated && (
+        <div className="ruling-note-translation">
+          <p>{official}</p>
+          <Correction card={ruling.id} field="ruling" current={text} title={`ruling ${ruling.id}`} />
+        </div>
+      )}
     </>
   );
   return (
@@ -116,6 +141,29 @@ export function RulingItem({ ruling, text, number, count, notes }) {
           </Popper>
         )}
       </div>
+      {translated && (
+        <div className="ruling-original">
+          <button
+            type="button"
+            className="ruling-original-button"
+            aria-expanded={original}
+            aria-controls={originalPlace}
+            onClick={() => setOriginal((shown) => !shown)}
+          >
+            {t("English original")}
+          </button>
+          <div id={originalPlace} className="ruling-original-text">
+            {original && (
+              <>
+                <p lang="en" dir="ltr">
+                  {ruling.text}
+                </p>
+                <p className="ruling-original-line">{official}</p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
       <p className="rulings-sources">
         <SourceLinks sources={ruling.sources} />
       </p>

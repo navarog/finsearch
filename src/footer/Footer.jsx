@@ -5,12 +5,17 @@
 // checks it), so only `site` differs per repo.
 //
 // Every text goes through the lookup (src/i18n/i18n.mjs), with the game's
-// name put in: a game is called the same in every language here.
+// name put in: a game is called the same in every language here. In a
+// language that has machine translation the footer says so (README,
+// "Languages").
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import "./Footer.css";
 import sites from "./sites.json";
 import { openAnalyticsChoice } from "../consent/consent";
 import { countLine } from "../count/count.mjs";
-import { useT } from "../i18n/language";
+import Correction from "../i18n/Correction";
+import { useLanguage, useT } from "../i18n/language";
+import { machineIn } from "../i18n/provenance.mjs";
 
 function siteById(id) {
   const site = sites.find((s) => s.id === id);
@@ -57,6 +62,10 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
   // own line. It stands here for good, because the question is on the page
   // only until it is answered.
   const counted = countLine(t);
+  // Whether the language shown has a text a machine translated: the
+  // footer then says how to tell such a text, in every other language
+  // nothing (src/i18n/provenance.mjs).
+  const machine = machineIn(useLanguage().file);
   const link = (href) => (parts, key) => <a key={key} href={href}>{parts}</a>;
   return (
     <footer className="site-footer">
@@ -72,6 +81,19 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
             "The rulings on the cards are short summaries of Stonemaier Games' answers, written for this site. The publisher's own answers are on its <faq>{game} rules and FAQ page</faq>.",
             { game, faq: link(site.faq) }
           )}
+        </p>
+      )}
+      {/* The ⓘ is drawn as the icon the cards carry, not typed. The button
+          opens the form for a better translation with the language alone:
+          a text of the printed edition has no button of its own on its
+          card. */}
+      {machine && (
+        <p className="site-translation">
+          {t.rich(
+            "Card names and texts come from the printed edition where one exists. Everything else is machine translation, marked <mark></mark> on the card.",
+            { mark: (parts, key) => <InfoOutlinedIcon key={key} className="site-translation-mark" fontSize="inherit" titleAccess={t("About this translation")} /> }
+          )}{" "}
+          <Correction className="link-button" />
         </p>
       )}
       <nav aria-label={t("Card searches for other Stonemaier games")}>

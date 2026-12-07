@@ -999,7 +999,11 @@ test("in another language the ⓘ and its note say every text in it", async ({ p
     );
     await mark.click();
     const box = items(page).nth(index).locator(".ruling-note");
-    await expect(box.locator("p:not(.ruling-note-links)")).toHaveText(sentences(ruling.sources.length).map((text) => said(text)));
+    // A ruling shown in another language's words says so after its links
+    // (e2e/translation-note.spec.mjs has the rest of that).
+    await expect(box.locator("p:not(.ruling-note-links)")).toHaveText(
+      [...sentences(ruling.sources.length), "Translated from the English ruling. The English text is the official one."].map((text) => said(text))
+    );
     // The label of a link is the language's; who answered, and when, stay as the source has them.
     await expect(box.locator("a")).toHaveText(
       ruling.sources.map((source, i) => sourceLine(source, i, said("Source"), said("Source {number}")))

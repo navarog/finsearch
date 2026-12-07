@@ -5,6 +5,7 @@
 // its state.
 import cards from "../assets/cards.json";
 import { layOver, sortingLocale } from "../i18n/i18n.mjs";
+import { withNote } from "../i18n/provenance.mjs";
 import { nameSuggester } from "../suggest/suggest.mjs";
 import { textSearch } from "./textSearch.mjs";
 
@@ -17,6 +18,21 @@ const english = { allCards: byId(cards) };
 // by (textSearch.mjs). Everything else stays as the English card has it.
 const TEXTS = ["name", "ability", "description", "keywords"];
 
+// What a card's note about its translation calls each of those texts
+// (src/i18n/provenance.mjs), by the key a language's file has it under.
+// The keywords are never shown, so the note never names them.
+const NOTE_TEXTS = { name: "name", ability: "ability", description: "text" };
+
+// The card in a language, with what the language says of where its texts
+// came from kept for the note.
+const withItsNote = (card, over) =>
+  withNote(card, layOver(card, over, TEXTS), over, {
+    kinds: NOTE_TEXTS,
+    text: (entry, key) => entry[key],
+    title: card.name,
+    lay: (rest) => layOver(card, rest, TEXTS),
+  });
+
 const made = new WeakMap();
 
 /** The catalogue for a language's file; the English one when there is none. */
@@ -24,7 +40,7 @@ export function catalogueIn(file) {
   if (!file) return english;
   if (!made.has(file)) {
     const over = file.cards || {};
-    const list = cards.map((card) => layOver(card, over[card.id], TEXTS));
+    const list = cards.map((card) => withItsNote(card, over[card.id]));
     made.set(file, {
       allCards: byId(list),
       searchText: textSearch(list),

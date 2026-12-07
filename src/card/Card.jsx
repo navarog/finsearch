@@ -4,6 +4,7 @@ import WaveIcon from "../assets/icons/Wave.svg";
 import FishEggIcon from "../assets/icons/FishEgg.svg";
 import { abilityPieces, isRow } from "./abilityText.mjs";
 import { useT } from "../i18n/language";
+import { lookupFor, textMarks } from "../i18n/provenance.mjs";
 
 // `t` in the functions below is the lookup of the language shown
 // (src/i18n/i18n.mjs): every text goes through it, and `t.symbol` names an
@@ -287,8 +288,11 @@ const Card = ({ data }) => {
 
   return (
     <div className={`card ${isForage ? "forage" : ""}`} style={{ backgroundImage: `url(${getCardBackground(data)})` }}>
+      {/* The name, the ability and the description carry what the card's
+          note about its translation needs of them (src/i18n/provenance.mjs):
+          nothing, on a card that has no note. */}
       <div className="name">
-        <div className="title" ref={containerRef}>
+        <div className="title" ref={containerRef} {...textMarks(data, "name")}>
           {data.name}
           <div className="text-icon-container" style={{left: `calc(50cqw + 0.5 * ${firstLineWidth}px)`}}>
             {getNameIcons(data, t)}
@@ -305,12 +309,12 @@ const Card = ({ data }) => {
       <div className="length">{t("{length} cm", { length: data.length })}
         {getLengthIcon(data.length, t)}
       </div>
-      <div className="ability-container">
-        {isForage ? getForagePanel(data, t) : getAbility(data, t)}
+      <div className="ability-container" {...(isForage ? null : textMarks(data, "ability"))}>
+        {isForage ? getForagePanel(data, t) : getAbility(data, lookupFor(data, "ability", t))}
       </div>
       {!isForage && <img className="silhouette" src={require(`../assets/silhouettes/${data.id}.webp`)} alt={t("Fish silhouette")}></img>}
       {data.expansion === 'sr' && <img className="expansion-logo" src={require('../assets/icons/SRLogo.svg').default} alt={t("S&R")}></img>}
-      <div className="description">
+      <div className="description" {...textMarks(data, "description")}>
         {data.description}
       </div>
       {addGroupMarker(data)}
