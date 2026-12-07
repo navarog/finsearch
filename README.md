@@ -433,12 +433,17 @@ with an empty list and without the line, so both change in the commit that
 adds the first language.
 
 **The picker** (`src/i18n/LanguagePicker.jsx`) is a button at the far end
-of the row under the search panel: a globe and the language's own name, or
-its code on a window under 700px. Its panel has a search field, "Your
+of the row under the search panel, also where that row wraps: a globe and
+the language's own name, or its code on a window under 700px. Its panel has a search field, "Your
 languages" (the one in use, the browser's languages that the site has, and
 English, always) and then every language by its own name, with the English
 name beside it: in two columns that are read across on a wide window, as a
-sheet at the foot of a narrow one. There are no flags. A language whose
+sheet at the foot of a narrow one, and of one under 560px high. The panel
+hangs under the button. Where the window has less than 320px under the
+button and more above it, as on a first visit, when the line and the
+question push the button down, it stands above the button; and where the
+window's edge is in its way it is moved sideways. So it is inside the
+window wherever the button stands. There are no flags. A language whose
 `state` is `"listed"` carries the tag "partly translated". The arrow keys go
 through the rows, Enter picks, and Escape closes the panel and hands the
 keyboard back to the button. A row is a `<button>`, not a link: a link would
@@ -571,8 +576,10 @@ language, word for word, and each chip and button is hit at its middle.
 the picker, the first visit and what is kept: every case of the rule for the
 store, with the store read after it; "English, reload, still English" with
 the question unanswered, answered afterwards and answered before; the picker
-by mouse, keyboard and finger; and a first visit at 1280x800, 1000x800 and
-390x844, with every control hit at its middle. `test/translation-note.test.mjs`
+by mouse, keyboard and finger, opened at the widths where its row wraps,
+on a low window and with its button low in the window; and a first visit
+at 1280x800, 1000x800, 768x1024, 1280x720 and 390x844, with every control
+hit at its middle. `test/translation-note.test.mjs`
 and `e2e/translation-note.spec.mjs` cover where a text came from, the note
 on a card, on a ruling and in the footer, and the form: what the box says,
 which texts are tinted and which turn English, that a card with a note

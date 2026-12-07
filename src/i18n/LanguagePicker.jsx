@@ -12,8 +12,12 @@
 // country. A language that is only partly there says so.
 //
 // On a wide window the panel hangs under the button, with two columns that
-// read across and then down, and scrolls by itself. On a narrow one it is a
-// sheet that rises from the bottom over most of the window.
+// read across and then down, and scrolls by itself. Where the window has
+// too little room under the button it stands above it, and where the
+// window's edge is in its way it is moved sideways, so it is inside the
+// window wherever the button stands. On a narrow window, and on one too low
+// for a panel on either side of the button, it is a sheet that rises from
+// the bottom over most of the window.
 //
 // The arrow keys go through the rows, Escape closes the panel and gives the
 // keyboard back to the button, and so does a pick. A row is a button, not a
@@ -35,6 +39,10 @@ import { useVisitor } from "./visitor";
 // Between the panel and the window's edge, and between it and its button.
 const EDGE = 8;
 const GAP = 6;
+// What a panel under the button needs to show its search field, the
+// visitor's own languages and a few rows of all. With less room there, it
+// stands on the side of the button that has more.
+const LEAST = 320;
 
 /**
  * @param language  the code of the language the view is in
@@ -62,13 +70,30 @@ export default function LanguagePicker({ language, onPick }) {
     if (open) field.current?.focus();
   }, [open]);
 
-  // Under the button the panel is no higher than the room the window has
-  // below it, so that it scrolls by itself and not with the page.
+  // The panel is no higher than the room the window has under the button,
+  // so that it scrolls by itself and not with the page. Where that room is
+  // too little and there is more above the button, as on a first visit,
+  // when the line and the question push the button down, it stands above.
+  // Then sideways: it hangs from the button's far edge, and is moved by as
+  // much as the window's edge would cut off.
   useLayoutEffect(() => {
     if (!open) return undefined;
     const fit = () => {
-      const room = window.innerHeight - button.current.getBoundingClientRect().bottom - GAP - EDGE;
-      panel.current?.style.setProperty("--language-room", `${Math.round(room)}px`);
+      const box = panel.current;
+      if (!box) return;
+      // The box the panel hangs from: the picker's own, which a row may
+      // have made higher than the button.
+      const from = (box.offsetParent || button.current).getBoundingClientRect();
+      const below = window.innerHeight - from.bottom - GAP - EDGE;
+      const above = from.top - GAP - EDGE;
+      const up = below < LEAST && above > below;
+      box.dataset.side = up ? "above" : "below";
+      box.style.setProperty("--language-room", `${Math.floor(up ? above : below)}px`);
+      box.style.setProperty("--language-move", "0px");
+      const { left, right } = box.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      const move = left < EDGE ? EDGE - left : Math.min(0, width - EDGE - right);
+      box.style.setProperty("--language-move", `${Math.round(move)}px`);
     };
     fit();
     window.addEventListener("resize", fit);

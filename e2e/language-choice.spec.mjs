@@ -6,7 +6,8 @@
 // which a site shows by itself to a browser that asks for it, one that has
 // shipped unread, which is offered in a line, one that is partly there, and
 // seventy more to fill the picker. Runs at 1280x800 and 390x844; what a
-// first visit shows is tried at 1000x800 as well.
+// first visit shows is tried at 1000x800, 768x1024 and 1280x720 as well,
+// and the panel is opened at the widths where the row it stands in wraps.
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).
@@ -111,6 +112,49 @@ async function pick(page, code) {
   expect(await row(page, code).count()).toBe(1);
   await row(page, code).click();
   await expect(panel(page)).toHaveCount(0);
+}
+
+/** Where the row the picker stands in ends: the far edge of what it holds. */
+const farEnd = (page) =>
+  page.locator(".page-bar").evaluate((element) => {
+    const style = getComputedStyle(element);
+    const area = element.getBoundingClientRect();
+    return style.direction === "rtl" ? area.left + parseFloat(style.paddingLeft) : area.right - parseFloat(style.paddingRight);
+  });
+
+/** Holds that the open panel is inside the window, whole, that rows of it
+ * show whole, and that the page is no wider for it. Returns its box. */
+async function expectPanelInWindow(page, where) {
+  const size = page.viewportSize();
+  const box = await panel(page).boundingBox();
+  expect(box.x, `the panel's left edge ${where}`).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width, `the panel's right edge ${where}`).toBeLessThanOrEqual(size.width);
+  expect(box.y, `the panel's top ${where}`).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height, `the panel's foot ${where}`).toBeLessThanOrEqual(size.height);
+  const field = await finder(page).boundingBox();
+  expect(field.y, `the search field's top ${where}`).toBeGreaterThanOrEqual(0);
+  expect(field.y + field.height, `the search field's foot ${where}`).toBeLessThanOrEqual(size.height);
+  const whole = await panel(page)
+    .locator(".language-row")
+    .evaluateAll((all) => {
+      const area = all[0].closest(".language-scroll").getBoundingClientRect();
+      return all.filter((one) => {
+        const row = one.getBoundingClientRect();
+        return row.top >= Math.max(0, area.top) && row.bottom <= Math.min(window.innerHeight, area.bottom) && row.left >= 0 && row.right <= window.innerWidth;
+      }).length;
+    });
+  expect(whole, `rows whole in view ${where}`).toBeGreaterThanOrEqual(3);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), `the page's width ${where}`).toBeLessThanOrEqual(size.width);
+  return box;
+}
+
+/** Holds that the open panel hangs from its button, 6px under it or over
+ * it, where it is no sheet. */
+async function expectPanelAtButton(page, where) {
+  if (await page.locator(".language-scrim").isVisible()) return;
+  const [mark, box] = [await button(page).boundingBox(), await panel(page).boundingBox()];
+  const gap = box.y >= mark.y ? box.y - (mark.y + mark.height) : mark.y - (box.y + box.height);
+  expect(Math.abs(gap - 6), `the gap between the panel and its button ${where}`).toBeLessThanOrEqual(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -369,6 +413,125 @@ test("a press outside the panel closes it, and so does the button; a press insid
   await expect(panel(page)).toHaveCount(0);
   await expectLanguage(page, "en");
   await expectParams(page, {});
+  expectHealthyPage(page);
+});
+
+// The row under the search panel wraps where it has no room for the links,
+// a switch and the picker side by side: a tablet held upright, say. And a
+// window can be too low for a panel under the button: a phone held sideways.
+test("where the row wraps the picker still stands at its far end, and the panel opens inside the window", async ({ page }, testInfo) => {
+  const sizes = [
+    { width: 768, height: 1024 },
+    { width: 844, height: 390 },
+  ];
+  for (let width = 600; width <= 900; width += 20) sizes.push({ width, height: 800 });
+  await siteWithLanguages(page, { more: MORE });
+  await answeredBefore(page);
+  await open(page);
+  for (const size of sizes) {
+    const where = `at ${size.width}x${size.height}`;
+    await page.setViewportSize(size);
+    const [end, mark] = [await farEnd(page), await button(page).boundingBox()];
+    expect(Math.abs(mark.x + mark.width - end), `the button's far edge against the row's ${where}`).toBeLessThanOrEqual(1);
+    await press(page, button(page), testInfo);
+    await expect(panel(page)).toBeVisible();
+    await expectPanelInWindow(page, where);
+    await expectPanelAtButton(page, where);
+    // The search field is what lies at its own middle.
+    await middle(page, finder(page));
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toHaveCount(0);
+  }
+  expectHealthyPage(page);
+});
+
+test("the panel opens inside the window wherever its button stands, also in a page written from right to left", async ({ page }, testInfo) => {
+  await browserAsksFor(page, ["en-US", "en"]);
+  await sayMoreLanguages(page);
+  await speak(page, { file: { ...file, dir: "rtl" }, languages: languageList({ more: MORE }) });
+  await answeredBefore(page);
+  for (const [address, code] of [
+    ["./", "en"],
+    [`./?lang=${CODE}`, CODE],
+  ]) {
+    await open(page, address);
+    await expectLanguage(page, code);
+    if (code === "en") await expect(page.locator("html")).not.toHaveAttribute("dir");
+    else await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    // A row laid out otherwise: the button at its start, where a panel that
+    // hangs from the button's far edge has the window's edge in its way, and
+    // the picker's box as high as a row that is higher than the button, so
+    // that the panel hangs lower than the button ends.
+    await page.addStyleTag({
+      content: ".page-bar { align-items: stretch; min-height: 72px; } .page-bar .language-picker { order: -1; margin-inline: 0 auto; align-self: stretch; }",
+    });
+    for (const size of [
+      { width: 1280, height: 800 },
+      { width: 768, height: 1024 },
+      { width: 700, height: 800 },
+    ]) {
+      const where = `at ${size.width}x${size.height}, in ${code}`;
+      await page.setViewportSize(size);
+      const [end, mark] = [await farEnd(page), await button(page).boundingBox()];
+      expect(Math.abs((code === "en" ? mark.x + mark.width : mark.x) - end), `the button is not at the row's far end ${where}`).toBeGreaterThan(200);
+      await press(page, button(page), testInfo);
+      await expect(panel(page)).toBeVisible();
+      const box = await expectPanelInWindow(page, where);
+      expect(box.width).toBe(560);
+      await page.keyboard.press("Escape");
+      await expect(panel(page)).toHaveCount(0);
+    }
+    await pageAtRest(page);
+  }
+  expectHealthyPage(page);
+});
+
+test("in a row higher than the button the panel still hangs from the button", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await siteWithLanguages(page, { more: MORE });
+  await answeredBefore(page);
+  await open(page);
+  // A row that stretches what it holds, as one with two lines of links may.
+  await page.addStyleTag({ content: ".page-bar { align-items: stretch; min-height: 72px; }" });
+  expect((await page.locator(".page-bar").boundingBox()).height).toBeGreaterThanOrEqual(72);
+  await press(page, button(page), testInfo);
+  await expect(panel(page)).toBeVisible();
+  await expectPanelInWindow(page, "in a row 72px high");
+  await expectPanelAtButton(page, "in a row 72px high");
+  expectHealthyPage(page);
+});
+
+test("the panel opens above its button where the window has too little room under it", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await siteWithLanguages(page, { more: MORE });
+  await answeredBefore(page);
+  await open(page);
+  // More above the row than a visit has, so that the page can be scrolled
+  // to put the button anywhere in the window: `room` px above its foot.
+  await page.addStyleTag({ content: "#root { padding-top: 400px; }" });
+  const stand = (room) =>
+    button(page).evaluate((element, room) => window.scrollBy(0, element.getBoundingClientRect().bottom - (window.innerHeight - room)), room);
+  for (const [room, side] of [
+    [120, "above"],
+    [460, "below"],
+    [300, "above"],
+    [340, "below"],
+  ]) {
+    await stand(room);
+    const mark = await button(page).boundingBox();
+    expect(Math.abs(mark.y + mark.height - (720 - room)), "the button's place").toBeLessThanOrEqual(1);
+    await press(page, button(page), testInfo);
+    await expect(panel(page)).toBeVisible();
+    const box = await expectPanelInWindow(page, `with ${room}px under the button`);
+    if (side === "above") expect(box.y + box.height, "the panel's foot against its button").toBeLessThanOrEqual(mark.y);
+    else expect(box.y, "the panel's top against its button").toBeGreaterThanOrEqual(mark.y + mark.height);
+    // On either side it hangs from its button, leaves it free and is as wide as ever.
+    await expectPanelAtButton(page, `with ${room}px under the button`);
+    expect(box.width).toBe(560);
+    await middle(page, button(page));
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toHaveCount(0);
+  }
   expectHealthyPage(page);
 });
 
@@ -713,8 +876,12 @@ for (const size of [
   { width: 1280, height: 800 },
   { width: 1000, height: 800 },
   { width: 390, height: 844 },
+  // A tablet held upright, where the row wraps, and a low window, where
+  // the line and the question leave little room under the button.
+  { width: 768, height: 1024 },
+  { width: 1280, height: 720 },
 ])
-  test(`on a first visit at ${size.width}x${size.height} the line's buttons, the picker and its rows take a press at their middle`, async ({ page }, testInfo) => {
+  test(`on a first visit at ${size.width}x${size.height} the line's buttons, the picker and its rows take a press at their middle, and the panel opens inside the window`, async ({ page }, testInfo) => {
     await page.setViewportSize(size);
     await siteWithLanguages(page, { browser: [CODE, "en"], more: MORE });
     await open(page);
@@ -732,9 +899,13 @@ for (const size of [
     ])
       await middle(page, control);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
-    // The picker, and a row of it.
+    // The picker, and a row of it. The page is where a visitor finds it:
+    // nothing was scrolled for the panel.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await press(page, button(page), testInfo);
     await expect(panel(page)).toBeVisible();
+    await expectPanelInWindow(page, `at ${size.width}x${size.height}`);
+    await expectPanelAtButton(page, `at ${size.width}x${size.height}`);
     await press(page, row(page, UNREAD, "all"), testInfo);
     await expect(panel(page)).toHaveCount(0);
     await expectLanguage(page, UNREAD);
