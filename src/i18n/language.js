@@ -6,6 +6,10 @@
 // every text is drawn again in that language. A site without languages
 // ships the empty list, so a link that names one shows English.
 //
+// Which language a view names when the address names none is the
+// visitor's own (src/i18n/visitor.js): their choice, else the browser's
+// where the site follows it, else English.
+//
 // The page's title is left alone on purpose: Google's tag reads it, so it
 // is the same in every language (README, "Languages").
 //
@@ -30,6 +34,11 @@ const languages = () => {
   list.catch(() => (list = null));
   return list;
 };
+
+/** The list of the site's languages, `i18n/languages.js`, as it is written
+ * there. It is asked for once; src/i18n/visitor.js asks when the page
+ * loads, on a site whose page says that it has languages. */
+export const siteLanguages = languages;
 
 function show(next) {
   state = next;

@@ -163,7 +163,8 @@ itself is at the source, with the ruling's source links in the note as
 well. On a touch screen and on a window narrower than 700 px the note
 stands in the list, between the ruling's text and its links; on a wide
 window with a mouse it floats under the ruling, or above it. The data test
-covers the rule for when a note is shown and its words
+covers the rule for when a note is shown (`src/note/note.mjs`, one rule for
+every note of the site), the ruling note's words
 (`src/rulings/note.mjs`), that every ruling shown has a link to the
 publisher's site (a link is judged by its form and never opened), and what
 the repository's notes say about how the texts were written. The Jest test
@@ -180,7 +181,10 @@ and 320 px wide it counts the lines of each link of the note against the
 same link under the ruling. It lets no request leave for another host.
 Those three files, `src/rulings/note.mjs`, `src/rulings/RulingItem.jsx` and
 `src/rulings/RulingItem.css` are the same in wyrmsearch and finsearch; the
-data test pins them.
+data test pins them. What opens and closes a note, and where its box goes
+(`src/note/`), is one part for every note of the site, the note about a
+card's translation among them (see "Languages"); it is the same in the
+three React repos, and `test/i18n.test.mjs` pins it.
 
 `test/typo-search.test.mjs` checks the name suggestions (`src/suggest/`):
 when a search finds nothing, the closest names are shown under a note that
@@ -302,9 +306,12 @@ address is set, so it never says that page views are counted while none is.
 
 ## Languages
 
-The site is in English and ships no other language. What is here is the
-plumbing for more: a visitor sees no difference, and there is no control to
-pick a language yet.
+The site is in English and ships no other language. What is here is all a
+second language needs but the language itself: the lookup, the files, a
+control to pick a language, a choice that is kept, the browser's language on
+a first visit, and a note on a card that says which of its texts are not the
+printed edition's. While the site has one language none of that shows: a
+visitor sees no difference, nothing new is asked for and nothing is kept.
 
 **The lookup.** Every text of the interface goes through
 `src/i18n/i18n.mjs`, which has no dependency. English is what the code
@@ -360,7 +367,19 @@ English, so the English site loads nothing more. A file looks like this:
 
 ```js
 // public/i18n/languages.js
-export default [{ code: "de", rulings: true }];
+export default [
+  {
+    code: "de",
+    name: "Deutsch", // in the language itself
+    english: "German",
+    rulings: true, // it has a rulings file
+    state: "shipped", // "listed" for a language that is only partly there
+    edition: "…", // the printed edition its texts are from, where there is one
+    // read: "…",  who read a sample of it and when, where somebody has
+    // offer: "…", the sentence that offers it on a first visit, in the language
+    // dir: "rtl", for a language written from right to left
+  },
+];
 
 // public/i18n/de.js
 export default {
@@ -369,7 +388,8 @@ export default {
   // sentenceEnd: "。", where a sentence does not end with "."
   texts: { Close: "Schließen", "{count} rulings": { one: "…", other: "…" } },
   symbols: { Egg: "Ei" },
-  cards: { 17: { name: "…", ability: "…", description: "…" } },
+  cards: { 17: { name: "…", ability: "…", description: "…", m: ["description"] } },
+  // machine: true,     the interface's texts are a machine's translation
 };
 ```
 
@@ -401,17 +421,124 @@ from the texts shown, so a search finds what is on screen. Names are sorted by t
   `test/i18n.test.mjs` holds them against `one`, `many` and `tip`, which
   say the same in English.
 
+**Adding a language** takes three things: its file (and its rulings file) in
+`public/i18n/`; its entry in `public/i18n/languages.js`; and, for the first
+language only, the line `<meta name="site-languages" content="on" />` in
+`public/index.html`. That line is the switch. Without it the site is English
+to everybody but an address that names a language of the list: the list is
+not asked for otherwise, no picker is drawn, the browser's languages are not
+looked at, and nothing is kept or read for a language (`MORE` in
+`src/i18n/visitor.js`). `test/languages.test.mjs` holds that the site ships
+with an empty list and without the line, so both change in the commit that
+adds the first language.
+
+**The picker** (`src/i18n/LanguagePicker.jsx`) is a button at the far end
+of the row under the search panel, also where that row wraps: a globe and
+the language's own name, or its code on a window under 700px. Its panel has a search field, "Your
+languages" (the one in use, the browser's languages that the site has, and
+English, always) and then every language by its own name, with the English
+name beside it: in two columns that are read across on a wide window, as a
+sheet at the foot of a narrow one, and of one under 560px high. The panel
+hangs under the button. Where the window has less than 320px under the
+button and more above it, as on a first visit, when the line and the
+question push the button down, it stands above the button; and where the
+window's edge is in its way it is moved sideways. So it is inside the
+window wherever the button stands. There are no flags. A language whose
+`state` is `"listed"` carries the tag "partly translated". The arrow keys go
+through the rows, Enter picks, and Escape closes the panel and hands the
+keyboard back to the button. A row is a `<button>`, not a link: a link would
+hold the language in its address (see "Analytics").
+
+**What is kept** is a visitor's choice of a language and nothing else: its
+code, in `localStorage` under `finsearch.language`, beside the answer to the
+question about analytics (`finsearch.analytics-choice`) and under that
+question's rule. Nothing is written, and nothing written is read, until the
+question has an answer; either answer will do. A choice is a pick in the
+picker or a press on a button of the first visit's line, and "English" is a
+choice like any other. A pick made before the answer is held in the address
+(`?lang=…`), so it lasts through a reload, and is kept when the answer
+comes; the address then goes plain again. A language the site showed by
+itself is not a choice and is not kept, and neither is one that a link
+names. No cookie is written (`src/i18n/visitor.js`).
+
+**A first visit.** Without a choice the site looks at the browser's
+languages (`navigator.languages`), in the browser's order
+(`src/i18n/languages.mjs`). A language that a printed edition or a reader
+stands behind (`edition` or `read` in the list) is shown by itself, with one
+line under the search panel, in that language: "Shown in Deutsch, the
+language of your browser.", with the buttons "English" and "Keep Deutsch".
+Any other shipped language is offered in one line while the page stays
+English, in the language's own words where the list has the sentence
+(`offer`), with one button. A language that is only listed is neither shown
+nor offered. The line goes when a choice is made. A browser that asks for
+English sees none, and neither does an address that names a language
+(`src/i18n/FirstVisit.jsx`).
+
+**Where a text came from.** A language's file says of each card text where
+it came from, beside the text: `m: ["ability"]` lists the texts a machine
+translated, and `c: { name: "Wikidata" }` credits a text to somebody:
+`"Wikidata"` for a species' usual name, any other credit for players' own
+wording. A text with neither is the printed edition's. The texts are
+a card's `name`, `ability` and `description` (the note calls them "Name", "Ability" and "Card text"; the `keywords` are never shown, so the note never names them). `machine: true` at the top of the file says that the interface's
+texts are a machine's.
+
+A card with at least one text that is not the printed edition's gets one ⓘ
+(`src/i18n/TranslationNote.jsx`), in a strip of room under the card, at its
+right end: nothing is drawn inside the card's frame, and a card that is
+printed throughout has no mark. Its box has a row for each such text (what
+the text is called, what it is, and a button for a better translation), then
+one sentence: "A machine translated the texts named here, not the publisher.
+They may be wrong. When in doubt, the English text counts." where a machine
+translated at least one of them, and "The texts named here are not the
+publisher's. They may be wrong. When in doubt, the English text counts."
+where none is a machine's (a name from Wikidata, players' wording). Then
+"The other texts on this card are from the printed edition." where the card
+has some.
+While the box is open the texts it names are tinted on the card, and "Show
+the English text" puts those texts, and no others, into English, marked
+`lang="en"`. The box floats beside its card: under it, above it where there
+is no room below, else at its right or its left. On a window with room on no
+side it lies over a part of its own card.
+
+A translated ruling says so in the note it already had ("Translated from the
+English ruling. The English text is the official one."), with one button for
+a better translation, and has "English original" under it, which shows the
+English text.
+
+In a language that has machine translation the footer says the rule in one
+sentence, "Card names and texts come from the printed edition where one
+exists. Everything else is machine translation, marked ⓘ on the card.", with
+the ⓘ drawn as the icon the cards carry, and a button that opens the form
+with the language alone.
+
+Every note of the site opens, closes and is read the same way (`src/note/`):
+a look while the pointer rests on the ⓘ or the keyboard is on it, a press to
+keep it open, Escape or a press elsewhere to shut it, one note at a time.
+
+**A better translation.** "Suggest a better translation"
+(`src/i18n/Correction.jsx`) is a `<button>`. A press puts together the
+address of the repository's form (`.github/ISSUE_TEMPLATE/translation.yml`)
+with what the visitor was looking at filled in: the language, the card's id,
+the text's key in the language's file, and the text as it is shown, which is
+left out when the address would reach 2,000 characters
+(`src/i18n/correction.mjs`). The form opens in a new tab that gets no handle
+on this page; the suggestion, and where it is from, are the visitor's to
+write. No element of the page ever holds that address (see "Analytics").
+
 **The address.** `lang` is a parameter of the view (`src/search/filters.mjs`), read
 and written by one rule, the same on every card search:
 
 - an address that names a language is shown in it;
 - an address with a search text and no language is English: such links were
   shared from an English site and look for English words;
-- an address with neither is in the visitor's own language, which is English
-  until a visitor can choose one;
+- an address with neither is in the visitor's own language: their choice,
+  else the browser's where the site shows it by itself (see "A first
+  visit"), else English;
 - `lang` is written only where the address would be read as another
-  language without it, so a search in German is `?find=…&lang=de` and the
-  English site's addresses stay as they are.
+  language without it by this visitor, so a search in German is
+  `?find=…&lang=de` and the English site's addresses stay as they are. It is
+  also written while it is a visitor's pick that cannot be kept yet (see
+  "What is kept").
 
 A language the site does not have is shown in English and taken out of the
 address.
@@ -424,10 +551,15 @@ parameter of the view. The other two:
 - the address of a clicked link, which the tag reports for a link to another
   site when "Outbound clicks" is on: no link on the page holds the language.
   A control that needs the language in an address has to be a button that
-  builds the address when it is pressed;
+  builds the address when it is pressed: the picker's rows, the buttons of
+  the first visit's line and "Suggest a better translation" are such
+  buttons;
 - the page's title, which goes with every page view: it is the same in every
   language. Nothing sets `document.title`, and the title, the description
   and the preview texts are not texts of the lookup.
+
+The count without cookies (see "Counting visits") learns nothing of the
+language either: what it sends is fixed in the code.
 
 **Tests.** `test/i18n.test.mjs` checks the lookup, the rules of the
 address, that every text handed to the lookup is written out, and the
@@ -444,10 +576,34 @@ each chip says to a screen reader and in its tooltip, the line under them,
 both notes for an empty list and the buttons have to be in the made-up
 language, word for word, and each chip and button is hit at its middle.
 
-**Not here yet:** a control to pick a language, a remembered choice, the
-browser's language on a first visit, a mark on a text that is still English,
-and the layout for a language written from right to left (`dir` is set on
-`<html>`, nothing more). The line that names a ruling's source is put
+`test/languages.test.mjs` and `e2e/language-choice.spec.mjs` cover the list,
+the picker, the first visit and what is kept: every case of the rule for the
+store, with the store read after it; "English, reload, still English" with
+the question unanswered, answered afterwards and answered before; the picker
+by mouse, keyboard and finger, opened at the widths where its row wraps,
+on a low window and with its button low in the window; and a first visit
+at 1280x800, 1000x800, 768x1024, 1280x720 and 390x844, with every control
+hit at its middle. `test/translation-note.test.mjs`
+and `e2e/translation-note.spec.mjs` cover where a text came from, the note
+on a card, on a ruling and in the footer, and the form: what the box says,
+which texts are tinted and which turn English, that a card with a note
+stands where it stood without one, the keyboard, a finger, what a screen
+reader is told, and that the button fills the form and no element holds its
+address. Both browser files hold Google's tag to learning nothing of the
+language, with a stand-in that reports all it is sent, and the first holds
+the count without cookies to the same. These tests need more than English,
+so they run with made-up
+languages that live in the tests: `e2e/made-up-language.mjs` answers the
+browser's requests for them and writes the switch line into the page it
+serves. Nothing of them is in `public/`, and a test of each kind holds that
+no made-up language can be reached on the build as it ships. The four files
+are the same in wyrmsearch, finsearch and expeditions;
+`e2e/translation-note.site.mjs` holds what differs.
+
+**Not here yet:** a language; a mark on a text that is still English (a text
+a language's file lacks is shown in English, unmarked); and the layout for a
+language written from right to left (`dir` is set on `<html>`, and `ltr` on
+a text that is shown in English on purpose; nothing more). The line that names a ruling's source is put
 together in `src/rulings/RulingItem.jsx` as it was (`Source`, a colon, the
 name, the date), with only the label looked up, so that the line under the
 link is drawn to the pixel as before; a language that writes another colon

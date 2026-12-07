@@ -76,6 +76,12 @@
   .rulings-list .ruling > p:first-child {
     min-height: 34px;
   }
+
+  /* The buttons of a translated ruling, as high as a finger needs. */
+  .ruling-original-button,
+  .rulings-list .ruling-note .correction-button {
+    min-height: 44px;
+  }
 }
 
 /* Takes no room while the note is shut. */
@@ -167,4 +173,49 @@
 .ruling-note-floating[data-popper-reference-hidden] {
   visibility: hidden;
   pointer-events: none;
+}
+
+/* A ruling shown in another language than English: "English original"
+   under its text, a button that reads as a line of the ruling, and the
+   English text it opens, set apart by a line down its side. The English
+   text runs from the left whatever the page's direction. */
+.ruling-original-button,
+.rulings-list .ruling-note .correction-button {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ruling-note-accent, #2b2b2b);
+  font: inherit;
+  font-size: 0.9em;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ruling-original-button:focus-visible,
+.rulings-list .ruling-note .correction-button:focus-visible {
+  outline: 2px solid #2b2b2b;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.rulings-list .ruling-original-text p {
+  margin: 4px 0;
+  padding-left: 10px;
+  border-left: 3px solid #bdbdbd;
+}
+
+.rulings-list .ruling-original-text .ruling-original-line {
+  color: #595959;
+  font-size: 0.9em;
+}
+
+/* What the note says of the translation, under the links to the answer. */
+.rulings-list .ruling-note .ruling-note-translation {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #d9d9d9;
 }

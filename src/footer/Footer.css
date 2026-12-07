@@ -96,3 +96,10 @@
     padding: 0 100px;
   }
 }
+
+/* The ⓘ in the sentence about machine translation: the icon the cards
+   carry, as large as the letters around it and on their line. */
+.site-footer .site-translation-mark {
+  font-size: 1.15em;
+  vertical-align: -0.2em;
+}

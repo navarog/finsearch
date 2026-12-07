@@ -1,9 +1,10 @@
 // The note beside each ruling: a small ⓘ that says what the ruling's text
 // is (a summary of the publisher's answer, drafted with a language model)
-// and hands over the links to the answer itself. This file holds the rule
-// for when a note is shown, its words, and what counts as a link to the
-// publisher's site. Pure functions with no React, so `npm run test:data`
-// can test them in Node; src/rulings/RulingItem.jsx draws the note.
+// and hands over the links to the answer itself. This file holds the
+// note's words and what counts as a link to the publisher's site; the rule
+// for when a note is shown is the one of every note (src/note/note.mjs).
+// Pure functions with no React, so `npm run test:data` can test them in
+// Node; src/rulings/RulingItem.jsx draws the note.
 //
 // The same file in wyrmsearch and finsearch (test/ruling-note.test.mjs pins
 // its checksum).
@@ -13,47 +14,10 @@ const english = translator(null);
 
 // ---- When a note is shown
 //
-// At most one note is shown at a time. `shown` is null, or
-// `{ id, pinned }`: the ruling whose note it is, and whether it was opened
-// on purpose (a click, a tap, Enter or Space) or is only looked at (the
-// pointer rests on the ⓘ, or the keyboard has reached it).
-//
-//   hover, focus      show the note as a look, unless one was opened on purpose
-//   unhover, unfocus  end a look
-//   press             opens the note on purpose; a second press closes it
-//   escape, away      close the note, however it was opened
-//
-// A note that was opened on purpose stays while the pointer wanders, so
-// that a finger or a slow hand reaches the links in it. "away" is a press
-// somewhere else, or the keyboard leaving the note. The page tells of it
-// only where the note is a box that floats over the list: a note that
-// stands in the list would move what the finger is about to press.
-
-/** What is shown after `what` happened to the note of the ruling `id`. */
-export function noteAfter(shown, what, id) {
-  const mine = !!shown && shown.id === id;
-  switch (what) {
-    case "hover":
-    case "focus":
-      return mine || (shown && shown.pinned) ? shown : { id, pinned: false };
-    case "unhover":
-    case "unfocus":
-      return mine && !shown.pinned ? null : shown;
-    case "press":
-      return mine && shown.pinned ? null : { id, pinned: true };
-    case "escape":
-    case "away":
-      return mine ? null : shown;
-    default:
-      return shown;
-  }
-}
-
-/** Where a note stands in the list, between its ruling's text and links,
- * and not as a box over the list: on a touch screen and on a narrow
- * window. The same windows on which the ⓘ takes a finger's press
- * (RulingItem.css). */
-export const IN_PLACE = "(pointer: coarse), (max-width: 699.98px)";
+// The rule is the same for every note of the site, and so are the windows
+// on which a ruling's note stands in the list, between its ruling's text
+// and links, and not as a box over the list: src/note/note.mjs.
+export { IN_PLACE, noteAfter } from "../note/note.mjs";
 
 // ---- The words
 //

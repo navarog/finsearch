@@ -19,7 +19,7 @@
 // the rules in src/i18n/i18n.mjs: it is named only where the address would
 // be read as another language without it.
 
-import { ENGLISH, LANG_PARAM, languageOf, languageToWrite } from "../i18n/i18n.mjs";
+import { ENGLISH, LANG_PARAM, languageCode, languageOf, languageToWrite } from "../i18n/i18n.mjs";
 
 const FORAGE = "forage";
 const isForage = (card) => card.group === FORAGE;
@@ -221,7 +221,18 @@ const TEXT_PARAM = "find";
 // tag can read it.
 const OLD_TEXT_PARAM = "q";
 
-export const toSearchParams = (query) => {
+// Whom an address is written for when nobody says: a visitor whose own
+// language is English, with nothing that has to be named.
+const ANYBODY = { own: ENGLISH, keep: null };
+
+/**
+ * The view's parameters. `visitor` says whom the address is written for:
+ * `own`, the language a plain address is shown in to this visitor, and
+ * `keep`, a language that is named whatever the rule says (the one the
+ * visitor picked while a pick cannot be kept in the browser, or the one
+ * the address came with).
+ */
+export const toSearchParams = (query, visitor = ANYBODY) => {
   const params = new URLSearchParams();
   if (query.text) params.set(TEXT_PARAM, query.text);
   for (const filter of FILTERS) {
@@ -232,13 +243,17 @@ export const toSearchParams = (query) => {
   if (query.sortBy && query.sortBy !== "number") params.set("sort", query.sortBy);
   if (query.sortOrder === "desc") params.set("order", "desc");
   // The language is named only where the address would be read as another
-  // one without it (src/i18n/i18n.mjs).
-  const language = languageToWrite(query.language || ENGLISH, !!query.text);
+  // one without it, by this visitor (src/i18n/i18n.mjs).
+  const shown = query.language || ENGLISH;
+  const language = visitor.keep === shown ? shown : languageToWrite(shown, !!query.text, visitor.own);
   if (language) params.set(LANG_PARAM, language);
   return params.toString();
 };
 
-export const fromSearchParams = (search) => {
+/** The view an address holds; `own` is the visitor's own language, which
+ * an address that names none and holds no search text is shown in
+ * (src/i18n/visitor.js). */
+export const fromSearchParams = (search, own = ENGLISH) => {
   const params = new URLSearchParams(search);
   const query = defaultQuery();
   query.text = (params.has(TEXT_PARAM) ? params.get(TEXT_PARAM) : params.get(OLD_TEXT_PARAM)) || "";
@@ -254,7 +269,7 @@ export const fromSearchParams = (search) => {
   if (params.get("order") === "desc") query.sortOrder = "desc";
   // An address with a search text and no language is English: such links
   // were shared from an English site and look for English words.
-  query.language = languageOf(params.get(LANG_PARAM), !!query.text);
+  query.language = languageOf(params.get(LANG_PARAM), !!query.text, own);
   return query;
 };
 
@@ -282,9 +297,13 @@ export const withoutView = (search) =>
     .filter((part) => !isViewParam(part))
     .join("&");
 
-/** The query string for `query`: what else `search` holds, then the view. */
-export const withView = (search, query) =>
-  [withoutView(search), toSearchParams(query)].filter(Boolean).join("&");
+/** The query string for `query`: what else `search` holds, then the view,
+ * written for `visitor` (see toSearchParams). */
+export const withView = (search, query, visitor) =>
+  [withoutView(search), toSearchParams(query, visitor)].filter(Boolean).join("&");
+
+/** The language `search` names, as a code, or null when it names none. */
+export const languageNamed = (search) => languageCode(new URLSearchParams(search).get(LANG_PARAM));
 
 /** Whether `search` names the search text the old way (see OLD_TEXT_PARAM). */
 export const holdsOldName = (search) => new URLSearchParams(search).has(OLD_TEXT_PARAM);
