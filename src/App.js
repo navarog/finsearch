@@ -6,6 +6,9 @@ import Search, { KINDS, handleSearch } from "./search/Search";
 import useViewInAddress from "./search/useViewInAddress";
 import { catalogueIn } from "./search/catalogue";
 import { useLanguage } from "./i18n/language";
+import { keepLanguageFor } from "./i18n/visitor";
+import LanguagePicker from "./i18n/LanguagePicker";
+import FirstVisit from "./i18n/FirstVisit";
 import { addressWithoutView, toSearchParams } from "./search/filters.mjs";
 import { RulingsBadge, RulingsFilter } from "./rulings/Rulings";
 import { hasRulings } from "./rulings/rulings";
@@ -27,13 +30,17 @@ setPageAddress(() => addressWithoutView(window.location));
 // (src/count/count.mjs).
 countVisit("finsearch", "list");
 
+// A visitor's choice of a language is kept under this site's name
+// (src/i18n/visitor.js). Nothing is, while the site ships English only.
+keepLanguageFor("finsearch");
+
 // A search of the cards in one language (`catalogue`) for a view.
 const search = (state, { catalogue, query }) => handleSearch(catalogue, query);
 
 function App() {
   // The search text, the filters, the sorting and the language, all kept in
   // the address bar.
-  const [query, setQuery, viewInAddress, oldNameInAddress] = useViewInAddress();
+  const [query, setQuery, viewInAddress, oldNameInAddress, speech] = useViewInAddress();
 
   // The cards in the language shown: the English ones until another
   // language's file has arrived (src/i18n/language.js).
@@ -57,7 +64,7 @@ function App() {
   // it the view in the referrer. While the address holds a view, or is
   // about to, it is told the origin only.
   const linkReferrer =
-    viewInAddress || toSearchParams(query) ? "origin" : undefined;
+    viewInAddress || toSearchParams(query, speech.visitor) ? "origin" : undefined;
 
   const idsWithRulings = useMemo(
     // While the closest names are shown, the closest ones with rulings,
@@ -102,6 +109,9 @@ function App() {
           from the address bar as a search when it starts. The address is
           put right as the page loads; should the browser refuse that, the
           tag is not asked for (and the question not shown) until it is. */}
+      {/* What the site did with the browser's language, on a first visit
+          to a site that has more than English. */}
+      <FirstVisit language={query.language} named={speech.named} onPick={speech.pick} />
       {!oldNameInAddress && <ConsentBanner site="finsearch" measurementId="G-5ZQCX6650Q" />}
       <div className="page-bar page-edge">
         <SiteNote site="finsearch" referrerPolicy={linkReferrer} />
@@ -110,6 +120,7 @@ function App() {
           onChange={setOnlyWithRulings}
           count={idsWithRulings.length}
         />
+        <LanguagePicker language={query.language} onPick={speech.pick} />
       </div>
       {cardState.guessFor && shownCardIds.length > 0 && (
         <div className="page-edge">

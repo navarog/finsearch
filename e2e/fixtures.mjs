@@ -129,7 +129,9 @@ export async function serveBuildAt(context, address, site = "published") {
     if (!path.startsWith(basePath)) return route.fulfill({ status: 404, body: "Not under the base path" });
     const file = resolve(BUILD, path.slice(basePath.length) || "index.html");
     if (!file.startsWith(BUILD + sep) || !existsSync(file) || !statSync(file).isFile()) return route.fulfill({ status: 404, body: "Not found" });
-    if (file === join(BUILD, "index.html")) return route.fulfill({ contentType: "text/html; charset=utf-8", body: page(readFileSync(file, "utf8")) });
+    // A test may write a line of its own into the page (sayMoreLanguages in e2e/made-up-language.mjs).
+    const rewrite = context.rewritePage || ((html) => html);
+    if (file === join(BUILD, "index.html")) return route.fulfill({ contentType: "text/html; charset=utf-8", body: rewrite(page(readFileSync(file, "utf8"))) });
     return route.fulfill({ path: file });
   });
 }

@@ -9,15 +9,28 @@
 // left in it, and one that did not is found by its letters. The parts of a
 // text that are not words stay as they are: [Egg], {count}, <br>, <page>.
 //
+// Beside it stand what the tests of the picker, of a first visit and of the
+// note on a card need (e2e/language-choice.mjs, e2e/translation-note.mjs):
+// two more made-up languages, a list long enough to fill the picker, and
+// the line that makes a page say it has languages at all. None of it is in
+// the build either.
+//
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).
 import { readFileSync } from "node:fs";
 import { interfaceTexts } from "../scripts/i18n-texts.mjs";
-import { withoutNote } from "../src/i18n/i18n.mjs";
+import { languageCode, withoutNote } from "../src/i18n/i18n.mjs";
+import { SWITCH } from "../src/i18n/languages.mjs";
 import chips from "./count-chips.site.mjs";
 
 /** Its code: from the range kept for private use, so it is no real language. */
 export const CODE = "qps-ploc";
+
+/** A second made-up language: it has shipped, and nobody has read it. */
+export const UNREAD = "qps-plocm";
+
+/** A third: only partly there. */
+export const PARTLY = "qps-ploca";
 
 /** What ends a sentence in it. */
 export const SENTENCE_END = "。";
@@ -75,25 +88,89 @@ export function rulingTexts() {
   );
 }
 
+/** What the made-up languages are called, in themselves and in English. */
+export const NAMES = {
+  [CODE]: { name: madeUp("Made-up"), english: "Made-up" },
+  [UNREAD]: { name: madeUp("Unread"), english: "Unread" },
+  [PARTLY]: { name: madeUp("Partly"), english: "Partly" },
+};
+
+/** The sentence that offers the unread language, in itself. */
+export const OFFER = madeUp("This site is also in Unread, as a machine translation.");
+
+/**
+ * The list of a site that has the three made-up languages (see
+ * src/i18n/languages.mjs for what an entry says): the first was read, so a
+ * site shows it by itself to a browser that asks for it; the second has
+ * shipped unread, so it is offered; the third is partly there. `more`
+ * further languages fill the picker: each has a code from the range kept
+ * for private use ("qaa" and on), and two of them the names of Polish and
+ * Portuguese, which a search for "po" finds.
+ */
+export function languageList({ rulings = false, more = 0 } = {}) {
+  const list = [
+    { code: CODE, ...NAMES[CODE], state: "shipped", read: "by the tests", rulings },
+    { code: UNREAD, ...NAMES[UNREAD], state: "shipped", offer: OFFER },
+    { code: PARTLY, ...NAMES[PARTLY], state: "listed" },
+  ];
+  for (let i = 0; i < more; i++) {
+    const code = `q${String.fromCharCode(97 + Math.floor(i / 26))}${String.fromCharCode(97 + (i % 26))}`;
+    const english = i === 3 ? "Polish" : i === 40 ? "Portuguese" : `Speech ${String(i + 1).padStart(2, "0")}`;
+    list.push({ code, name: i === 3 ? "Polski" : i === 40 ? "Português" : madeUp(english), english, state: "shipped" });
+  }
+  return list;
+}
+
 const script = (value) => ({ contentType: "text/javascript", body: `export default ${JSON.stringify(value)};` });
 
 /**
  * Makes the site under test have the made-up language: answers the requests
- * for the list of languages, the language's file and, when `rulings` is
- * given, its rulings. Returns the requests seen, by file name.
+ * for the list of languages, for the file of each language of the list
+ * (`file`, as that language's) and, when `rulings` is given, for its
+ * rulings. Returns the requests seen, by file name.
  */
 export async function speak(page, { file, rulings, languages } = {}) {
   const asked = [];
-  const answer = (name, value) =>
-    page.route(`**/i18n/${name}.js`, (route) => {
-      asked.push(name);
-      return route.fulfill(script(value));
-    });
-  await answer("languages", languages || [{ code: CODE, rulings: !!rulings }]);
-  await answer(CODE, file);
-  if (rulings) await answer(`${CODE}.rulings`, rulings);
+  const list = languages || [{ code: CODE, rulings: !!rulings }];
+  const codes = list.map((entry) => languageCode(entry.code));
+  await page.route("**/i18n/*.js", (route) => {
+    const name = new URL(route.request().url()).pathname.replace(/^.*\/|\.js$/g, "");
+    asked.push(name);
+    if (name === "languages") return route.fulfill(script(list));
+    if (codes.includes(name)) return route.fulfill(script({ ...file, language: name }));
+    if (rulings && codes.includes(name.replace(/\.rulings$/, ""))) return route.fulfill(script(rulings));
+    return route.fulfill({ status: 404, body: "Not found" });
+  });
   return asked;
 }
+
+/**
+ * Makes the page say that the site has languages besides English: the line
+ * a site's page gets with its first language (SWITCH in
+ * src/i18n/languages.mjs) is written into the page on its way to the
+ * browser. Without it a site is English only, whatever its list says.
+ */
+export async function sayMoreLanguages(page) {
+  const withLine = (html) => html.replace("</head>", `<meta name="${SWITCH}" content="on"/></head>`);
+  // Where the build is shown as the published site, the fixtures answer for
+  // the page (serveBuildAt in e2e/fixtures.mjs).
+  page.context().rewritePage = withLine;
+  await page.route(
+    (url) => url.hostname === "127.0.0.1" && url.pathname.endsWith("/"),
+    async (route) => {
+      if (route.request().resourceType() !== "document") return route.fallback();
+      const response = await route.fetch();
+      return route.fulfill({ response, body: withLine(await response.text()) });
+    }
+  );
+}
+
+/** Makes the browser ask for `languages`, in that order (navigator.languages). */
+export const browserAsksFor = (page, languages) =>
+  page.addInitScript((list) => {
+    Object.defineProperty(Navigator.prototype, "languages", { get: () => list });
+    Object.defineProperty(Navigator.prototype, "language", { get: () => list[0] });
+  }, languages);
 
 /**
  * Every text on the page that still holds an English letter: the text nodes
@@ -195,7 +272,7 @@ const WATCHING_TAG = `(() => {
 
 /** Answers every request to an analytics host with the watching stand-in
  * for the tag, and keeps them: `sent` is what each request held, decoded. */
-async function watchingTag(page, analytics) {
+export async function watchingTag(page, analytics) {
   const tag = { sent: [], hits: [] };
   await page.route(analytics, (route) => {
     const request = route.request();
@@ -210,7 +287,7 @@ async function watchingTag(page, analytics) {
 
 /** What of the language `sent` holds: its code, the parameter's name, or a
  * letter or a full stop of the made-up language. */
-const ofTheLanguage = (sent) => sent.filter((text) => /qps|ploc|\blang=|[Ａ-ｚ。]/i.test(text));
+export const ofTheLanguage = (sent) => sent.filter((text) => /qps|ploc|\blang=|[Ａ-ｚ。]/i.test(text));
 
 /**
  * @param fixtures  what e2e/fixtures.mjs exports

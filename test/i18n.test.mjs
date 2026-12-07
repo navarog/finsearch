@@ -41,9 +41,14 @@ const SHARED = {
   "src/i18n/files.js": "1e7db630236ee0b05aac5651c1c167d751d454ceb3901b3c76619d34a1e8ac41",
   "src/i18n/language.js": "51a9739897c6ac7556ff0a9e5807cdb912ad2c0559344e11370d6042fc30051c",
   "scripts/i18n-texts.mjs": "08f39bfa7eed2edd92bb2020568a58d59c85a0d253798e5325f8aa3ffaf6b217",
-  "e2e/made-up-language.mjs": "9ef4501ae35514dc9ce07f5427fa6c8cea6e5598f1068c5e15f7c84a6aad508d",
+  "e2e/made-up-language.mjs": "89bf5026250e2a6052230a48fc7705b31b4818e48595d52b5d66789f6e6f4555",
   "src/i18n/languages.mjs": "54a2d85e8ecf9d2999a55481daf28aefdba72bd189d757ef654c129f4ef765c2",
   "src/i18n/visitor.js": "6aaf73a87937d47800ba8c78d0a8984561ee86885f7405054bff99257d0c134f",
+  "src/i18n/LanguagePicker.jsx": "eb41802a998d88d77f8d229be152281d8f3b678a51a01cc2aef3ce48c1b6339f",
+  "src/i18n/FirstVisit.jsx": "ae2b6cfe6e8a1542def79a4e9e79ca1933a34be90fb36d3ac2309afbd236e3d4",
+  "src/i18n/Languages.css": "c117b29dfe5f447f17ec9ea3989e92138c3aecb84d7a653e069432038afa11f9",
+  "e2e/language-choice.spec.mjs": "423296318b7549e435811b0a6fd63145240f9720a3d71daf95a2b9a36bf83a91",
+  "test/languages.test.mjs": "bc8e2644d575e67d2a57543cb23339d419cf7e8e7dead719fe1d4943db48ab56",
 };
 
 const site = readJson("package.json").name;
