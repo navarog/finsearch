@@ -4,8 +4,10 @@
 // what it is (a machine's translation, the species' usual name from
 // Wikidata, players' own wording) and has a button for each that opens
 // the form for a better one; then it says in a sentence that the texts
-// named may be wrong, and that the others are the printed edition's where
-// the card has such. While the box is open the texts it names are tinted
+// named may be wrong (that a machine translated them only where one did:
+// a name from Wikidata or players' wording alone is not a machine's), and
+// that the others are the printed edition's where the card has such. While
+// the box is open the texts it names are tinted
 // on the card, and "Show the English text" puts those texts, and no
 // others, back into English. A card that is printed throughout has no ⓘ,
 // and nothing is drawn inside a card's own frame: the ⓘ stands in a strip
@@ -108,7 +110,11 @@ function Noted({ entry, record, notes, className, children }) {
                 </li>
               ))}
             </ul>
-            <p>{t("A machine translated the texts named here, not the publisher. They may be wrong. When in doubt, the English text counts.")}</p>
+            <p>
+              {record.machine
+                ? t("A machine translated the texts named here, not the publisher. They may be wrong. When in doubt, the English text counts.")
+                : t("The texts named here are not the publisher's. They may be wrong. When in doubt, the English text counts.")}
+            </p>
             {record.printed && <p>{t("The other texts on this card are from the printed edition.")}</p>}
             <button type="button" className="translation-note-english" aria-pressed={english} onClick={() => setAsked(english ? null : record)}>
               {english ? t("Hide the English text") : t("Show the English text")}

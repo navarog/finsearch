@@ -87,6 +87,23 @@ test("the catalogue keeps what the note says with the entry, and never with the 
   for (const nothing of [null, undefined, {}, "x"]) assert.equal(noteOf(nothing), null);
 });
 
+test("the note is told whether a machine translated one of the texts it names, and says so only then", () => {
+  const noted = (over) => noteOf(withNote(english, lay(over), over, says));
+  // A machine's text, alone or beside a credited one.
+  assert.equal(noted({ ability: "Ziehe eine Karte.", m: ["ability"] }).machine, true);
+  assert.equal(noted({ name: "Motte", ability: "Ziehe eine Karte.", m: ["ability"], c: { name: WIKIDATA } }).machine, true);
+  // A name from Wikidata, or players' wording, and nothing else: no machine's.
+  assert.equal(noted({ name: "Motte", c: { name: WIKIDATA } }).machine, false);
+  assert.equal(noted({ ability: "Ziehe eine Karte.", c: { ability: "Tuesday table" } }).machine, false);
+  // A credit wins over the machine's list: that text is not a machine's.
+  assert.equal(noted({ ability: "Ziehe eine Karte.", m: ["ability"], c: { ability: "Tuesday table" } }).machine, false);
+  // The box says the one sentence or the other by it.
+  assert.match(
+    read("src/i18n/TranslationNote.jsx"),
+    /\{record\.machine\s*\? t\("A machine translated the texts named here, not the publisher\.[^"]*"\)\s*: t\("The texts named here are not the publisher's\.[^"]*"\)\}/
+  );
+});
+
 test("the English text swaps the named texts and no others", () => {
   const over = { name: "Motte", ability: "Ziehe eine Karte.", m: ["ability"], c: {} };
   const shown = withNote(english, lay(over), over, says);
@@ -229,6 +246,7 @@ test("every word of the note goes through the lookup, each sentence whole", () =
     "the species' usual name in this language, from Wikidata",
     "translated by players ({name})",
     "A machine translated the texts named here, not the publisher. They may be wrong. When in doubt, the English text counts.",
+    "The texts named here are not the publisher's. They may be wrong. When in doubt, the English text counts.",
     "The other texts on this card are from the printed edition.",
     "Show the English text",
     "Hide the English text",

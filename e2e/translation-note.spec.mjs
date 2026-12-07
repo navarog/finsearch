@@ -33,6 +33,10 @@ const says = (text, values = {}) => Object.entries(values).reduce((sofar, [name,
 const ABOUT = says("About this translation");
 const BETTER = says("Suggest a better translation");
 const SENTENCE = says("A machine translated the texts named here, not the publisher. They may be wrong. When in doubt, the English text counts.");
+// Where no named text is a machine's: a name from Wikidata, players' wording.
+const NO_MACHINE = says("The texts named here are not the publisher's. They may be wrong. When in doubt, the English text counts.");
+const MACHINE = "machine translation";
+const sentenceOf = (card) => (card.rows.some((row) => row.from === MACHINE) ? SENTENCE : NO_MACHINE);
 const PRINTED = says("The other texts on this card are from the printed edition.");
 const SHOW = says("Show the English text");
 const HIDE = says("Hide the English text");
@@ -233,8 +237,10 @@ for (const card of site.cards) {
       await expect(shown.locator(".translation-note-what")).toHaveText(says(row.from, row.values));
       await expect(shown.getByRole("button")).toHaveAccessibleName(`${BETTER} ${says(row.kind)}`);
     }
-    // Then the sentence, and the one about the printed texts where the card has some.
-    await expect(box(page).locator("p")).toHaveText(card.printed.length ? [SENTENCE, PRINTED] : [SENTENCE]);
+    // Then the sentence, which says that a machine translated the texts
+    // only where one of them is a machine's, and the one about the printed
+    // texts where the card has some.
+    await expect(box(page).locator("p")).toHaveText(card.printed.length ? [sentenceOf(card), PRINTED] : [sentenceOf(card)]);
 
     // While it is open the texts it names are tinted, and no others.
     expect((await tinted(place)).sort(), "the tinted texts").toEqual(card.rows.map((row) => row.key).sort());
@@ -528,7 +534,7 @@ test("the box is said from the ⓘ's own place, and each button's name says whic
     expect(tree).toContain(says(row.from, row.values));
   }
   expect(new Set(await region.getByRole("button").evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-labelledby")))).size).toBe(card.rows.length + 1);
-  expect(tree).toContain(SENTENCE);
+  expect(tree).toContain(sentenceOf(card));
   expect(tree).toContain(`button "${SHOW}"`);
   // The switch says whether it is on.
   await expect(region.getByRole("button", { name: SHOW, exact: true })).toHaveAttribute("aria-pressed", "false");

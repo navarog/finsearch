@@ -487,9 +487,13 @@ A card with at least one text that is not the printed edition's gets one ⓘ
 right end: nothing is drawn inside the card's frame, and a card that is
 printed throughout has no mark. Its box has a row for each such text (what
 the text is called, what it is, and a button for a better translation), then
-the sentence "A machine translated the texts named here, not the publisher.
-They may be wrong. When in doubt, the English text counts.", and "The other
-texts on this card are from the printed edition." where the card has some.
+one sentence: "A machine translated the texts named here, not the publisher.
+They may be wrong. When in doubt, the English text counts." where a machine
+translated at least one of them, and "The texts named here are not the
+publisher's. They may be wrong. When in doubt, the English text counts."
+where none is a machine's (a name from Wikidata, players' wording). Then
+"The other texts on this card are from the printed edition." where the card
+has some.
 While the box is open the texts it names are tinted on the card, and "Show
 the English text" puts those texts, and no others, into English, marked
 `lang="en"`. The box floats beside its card: under it, above it where there

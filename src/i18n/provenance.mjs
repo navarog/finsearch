@@ -78,6 +78,9 @@ export function withNote(english, shown, over, { kinds, also = {}, text, title, 
     id: english.id,
     title,
     named: named.map((row) => ({ ...row, current: String(text(entry, row.key) ?? "") })),
+    // Whether a machine translated one of them: the note's sentence says
+    // so only then.
+    machine: named.some((row) => row.from === "machine"),
     printed,
     english: false,
   };
