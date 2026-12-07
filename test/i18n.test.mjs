@@ -12,7 +12,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import {
   ENGLISH,
   LANG_PARAM,
@@ -41,7 +41,7 @@ const SHARED = {
   "src/i18n/files.js": "1e7db630236ee0b05aac5651c1c167d751d454ceb3901b3c76619d34a1e8ac41",
   "src/i18n/language.js": "51a9739897c6ac7556ff0a9e5807cdb912ad2c0559344e11370d6042fc30051c",
   "scripts/i18n-texts.mjs": "08f39bfa7eed2edd92bb2020568a58d59c85a0d253798e5325f8aa3ffaf6b217",
-  "e2e/made-up-language.mjs": "89bf5026250e2a6052230a48fc7705b31b4818e48595d52b5d66789f6e6f4555",
+  "e2e/made-up-language.mjs": "853810668d334deadeb62f5b0c74ad91ed7a0271aefba2ad69b3d5d4f465728a",
   "src/i18n/languages.mjs": "54a2d85e8ecf9d2999a55481daf28aefdba72bd189d757ef654c129f4ef765c2",
   "src/i18n/visitor.js": "6aaf73a87937d47800ba8c78d0a8984561ee86885f7405054bff99257d0c134f",
   "src/i18n/LanguagePicker.jsx": "666a28ec1ab3269140b2f644cc2559dbc8bb61e20ae8da1f0f5ed22b2583520a",
@@ -73,6 +73,13 @@ const address = await import(url(ADDRESS[site]));
 
 test("the shared language files are the same in all three repos", () => {
   for (const [path, sum] of Object.entries(SHARED)) assert.equal(sha256(path), sum, `${path} differs from the shared copy`);
+});
+
+test("a file of the browser tests that a shared file names is there", () => {
+  // A comment that names a file sends its reader to that file.
+  for (const path of Object.keys(SHARED).filter((path) => /\.(mjs|jsx?|css)$/.test(path)))
+    for (const named of new Set(read(path).match(/\be2e\/[\w.-]+\.mjs\b/g) || []))
+      assert.ok(existsSync(url(named)), `${path} names ${named}, which is no file`);
 });
 
 // ---- The lookup

@@ -10,10 +10,10 @@
 // text that are not words stay as they are: [Egg], {count}, <br>, <page>.
 //
 // Beside it stand what the tests of the picker, of a first visit and of the
-// note on a card need (e2e/language-choice.mjs, e2e/translation-note.mjs):
-// two more made-up languages, a list long enough to fill the picker, and
-// the line that makes a page say it has languages at all. None of it is in
-// the build either.
+// note on a card need (e2e/language-choice.spec.mjs,
+// e2e/translation-note.spec.mjs): two more made-up languages, a list long
+// enough to fill the picker, and the line that makes a page say it has
+// languages at all. None of it is in the build either.
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).
