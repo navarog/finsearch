@@ -183,6 +183,21 @@ const roomUnder = (place) =>
     window.scrollTo(0, box.top + window.scrollY - Math.min(60, window.innerHeight - room - box.height));
   }, ROOM);
 
+// ---- The page itself, after every test: no error on the console, no
+// request for one of the site's own files that failed, and nothing that
+// reached an analytics host. The one test that lets a stand-in answer for
+// Google's tag reads what was sent itself, so the last is not asked of it.
+
+const STAND_IN = { type: "stand-in", description: "a stand-in answers for Google's tag" };
+
+test.afterEach(async ({ page }, testInfo) => {
+  // A test that failed says more than this would.
+  if (testInfo.status !== testInfo.expectedStatus) return;
+  expect(page.problems.consoleErrors, "console errors").toEqual([]);
+  expect(page.problems.ownFailures, "failed requests for the site's own files").toEqual([]);
+  if (!testInfo.annotations.includes(STAND_IN)) expect(page.problems.analyticsSent, "requests that reached an analytics host").toEqual([]);
+});
+
 // ---- A card's note
 
 for (const card of site.cards) {
@@ -232,6 +247,8 @@ for (const card of site.cards) {
     expect(texts.length).toBeGreaterThan(0);
     const sheet = sides(await box(page).boundingBox());
     expect(texts.filter((text) => meet(sheet, text)), "the card's texts under the box").toEqual([]);
+    // And the page is no wider than its window with the box open.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), "the page's width").toBeLessThanOrEqual(page.viewportSize().width);
     // Neither does the ⓘ.
     const sign = sides(await mark(place).boundingBox());
     expect(texts.filter((text) => meet(sign, text)), "the card's texts under the ⓘ").toEqual([]);
@@ -307,6 +324,8 @@ test("a card that is printed throughout has no ⓘ, and the list has one for eac
   expect(first.length).toBe(site.inTheList.among);
   expect(first.every((count) => count <= 1), "at most one ⓘ on a card").toBe(true);
   expect(first.reduce((sum, count) => sum + count, 0)).toBe(site.inTheList.notes);
+  // The marks make the page no wider than its window.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), "the page's width").toBeLessThanOrEqual(page.viewportSize().width);
 });
 
 test("a card stands where it stood without a note: the same box, and the first row at the same height", async ({ page }) => {
@@ -736,6 +755,7 @@ test("a language without machine translation has no such sentence, and neither h
 
 test("Google's tag learns nothing of the language from the note, the English text, a ruling's original or the form's button", async ({ page, context }, testInfo) => {
   const tag = await watchingTag(page, ANALYTICS);
+  testInfo.annotations.push(STAND_IN);
   await answeredBefore(page, "granted");
   await inTheLanguage(page, site.cards[0].view, { answered: false });
   const views = () => tag.hits.filter((hit) => hit.en === "page_view").length;
