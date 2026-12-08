@@ -33,12 +33,12 @@
       The count without cookies (src/count/count.mjs), its two addresses.
       count-visits: where visits are counted. Without this line nothing is counted,
       and the page says nothing of a count.
-      count-views: where page views are counted. It is empty, so none is counted
-      and nothing is sent for one. The day it holds an address, every page load
-      also sends its view there, and the page says so.
+      count-views: where page views are counted, one address for all the card
+      searches. Every page load also sends its view there, and the page says so.
+      With the line empty (content="") none is counted and nothing is sent for one.
     -->
     <meta name="count-visits" content="https://navarog-finsearch.goatcounter.com/count" />
-    <meta name="count-views" content="" />
+    <meta name="count-views" content="https://navarog.goatcounter.com/count" />
     <!--
       Notice the use of %PUBLIC_URL% in the tags above.
       It will be replaced with the URL of the `public` folder during the build.
