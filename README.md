@@ -263,7 +263,7 @@ two requests, the visit and the page view.
 | The page view, to | `https://navarog.goatcounter.com/count`, a counter that the card searches share, as a `POST` without a body and without `r` |
 | `p=finsearch-view-list` | that the list of cards was opened; the same fixed words for every visitor, with the site's name in front because the counter is shared |
 | `e=true` | the counter's mark of an event |
-| `b=153` | as for the visit |
+| `b=153` | only from an automated browser, as with the visit |
 
 Never sent: the page's address, the search, the filters, the fragment, the
 page's title, the screen size, and anything about what a visitor does on the
