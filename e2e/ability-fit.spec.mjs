@@ -1,0 +1,189 @@
+// A card's ability in a language whose words are longer than the English
+// ones (fitAbility in src/card/Card.jsx). The column of the ability is as
+// wide as it is in English, and the card cuts off what reaches outside it:
+// a long word ran out at the card's right edge, and a text that made the
+// column taller than the card lost its last symbol at the card's foot. The
+// column's words now take a smaller letter until everything is inside.
+//
+// The site ships English only, so the texts here are made up and live in
+// this file: a language (e2e/made-up-language.mjs answers for its file)
+// that says nothing but the abilities of four cards, in placeholder words.
+// Runs at 1280x800 and 390x844.
+import { readFileSync } from "node:fs";
+import { test, expect, expectHealthyPage, pageAtRest } from "./fixtures.mjs";
+import { CODE, speak } from "./made-up-language.mjs";
+
+const cards = JSON.parse(readFileSync(new URL("../src/assets/cards.json", import.meta.url), "utf8"));
+const idOf = (name) => cards.find((card) => card.name === name).id;
+
+// One word that is wider than its place in either kind of box at the full
+// letter and fits at a smaller one, and one that no letter holds.
+const LONG = "loremipsumdolorsit";
+const LONGER = "loremipsumdolorsitametconsecteturadipiscingelit";
+
+const ABILITIES = {
+  // Two boxes: the second one starts at "also, if".
+  "Armored Searobin": `[Discard] also, if ${LONG} [BlueCoral][BlueCoral][BlueCoral]: [DrawCard]`,
+  // One box.
+  "Variegated Lizardfish": `3 [Wave] if [AnyCoral][AnyCoral][AnyCoral][AnyCoral][AnyCoral] (${LONG} 5)`,
+  // Two boxes, and a word that is wider than its place at the smallest letter too.
+  Owlfish: `[Discard] also, if ${LONGER} [BlueCoral][BlueCoral][BlueCoral]: [FishEgg]`,
+  // Two boxes whose words take more lines than the English ones. In English
+  // this card's column is exactly as tall as the card.
+  "Bluering Angelfish":
+    "[FishEgg] also, if lorem ipsum dolor sit [PurpleCoral][PurpleCoral][PurpleCoral] amet lorem ipsum dolor sit amet: [ConsumeFish1]",
+};
+
+const file = {
+  language: CODE,
+  cards: Object.fromEntries(Object.entries(ABILITIES).map(([name, ability]) => [idOf(name), { ability }])),
+};
+
+const exactly = (text) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
+const cardNamed = (page, name) =>
+  page.locator(".cards-container .card").filter({ has: page.locator(".title", { hasText: exactly(name) }) });
+
+// The fonts have come and the page has drawn what it shows.
+const settled = async (page) => {
+  await page.evaluate(() => document.fonts.ready);
+  await pageAtRest(page);
+};
+
+const inTheLanguage = async (page, name) => {
+  await speak(page, { file });
+  await page.goto(`./?lang=${CODE}&find=${encodeURIComponent(name)}`);
+  await expect(page.locator("html")).toHaveAttribute("lang", CODE);
+  await expect(cardNamed(page, name)).toBeVisible();
+  await settled(page);
+  return cardNamed(page, name);
+};
+
+/**
+ * Where the ability of a card stands: every line of its texts that is not
+ * inside its box (the `.ability` around it) or not inside the card, and
+ * every symbol that is not inside the card. A line is as high as the text's
+ * line height: the box the browser gives a line of letters is a little
+ * higher than that. With `word`: on how many lines that word stands, how
+ * wide it is at the full letter and how wide its place is.
+ */
+const abilityOf = (card, word = null) =>
+  card.evaluate((card, word) => {
+    const column = card.querySelector(".ability-container");
+    const inside = (piece, box) =>
+      piece.left >= box.left - 0.5 && piece.right <= box.right + 0.5 && piece.top >= box.top - 0.5 && piece.bottom <= box.bottom + 0.5;
+    const whole = card.getBoundingClientRect();
+    const found = { linesOutsideTheirBox: [], linesOutsideTheCard: [], symbolsOutsideTheCard: [], letter: column.style.getPropertyValue("--ability-letter") };
+    const walker = document.createTreeWalker(column, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.nodeValue.trim()) continue;
+      const box = node.parentElement.closest(".ability").getBoundingClientRect();
+      const lineHeight = parseFloat(getComputedStyle(node.parentElement).lineHeight);
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        const higher = Math.max(0, rect.height - lineHeight) / 2;
+        const line = { left: rect.left, right: rect.right, top: rect.top + higher, bottom: rect.bottom - higher };
+        if (!inside(line, box)) found.linesOutsideTheirBox.push(node.nodeValue.trim());
+        if (!inside(line, whole)) found.linesOutsideTheCard.push(node.nodeValue.trim());
+      }
+      const at = word ? node.nodeValue.indexOf(word) : -1;
+      if (at < 0) continue;
+      range.setStart(node, at);
+      range.setEnd(node, at + word.length);
+      found.wordOnLines = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+      // The word by itself at the full letter, and the room a line has in this text's place.
+      const text = node.parentElement;
+      const alone = document.createElement("span");
+      alone.textContent = word;
+      alone.style.cssText = `position: absolute; visibility: hidden; white-space: nowrap; font-size: ${getComputedStyle(text.parentElement).fontSize}`;
+      text.append(alone);
+      found.wordAtTheFullLetter = alone.getBoundingClientRect().width;
+      alone.remove();
+      const around = text.closest(".ability");
+      const padding = (element, side) => parseFloat(getComputedStyle(element)[`padding${side}`]);
+      found.placeOfALine = around.clientWidth - padding(around, "Left") - padding(around, "Right") - padding(text, "Left") - padding(text, "Right");
+    }
+    for (const symbol of column.querySelectorAll("img")) if (!inside(symbol.getBoundingClientRect(), whole)) found.symbolsOutsideTheCard.push(symbol.alt);
+    return found;
+  }, word);
+
+const NOTHING_OUTSIDE = { linesOutsideTheirBox: [], linesOutsideTheCard: [], symbolsOutsideTheCard: [] };
+const outside = ({ linesOutsideTheirBox, linesOutsideTheCard, symbolsOutsideTheCard }) => ({ linesOutsideTheirBox, linesOutsideTheCard, symbolsOutsideTheCard });
+
+for (const [kind, name] of [
+  ["the second box of an ability with two boxes", "Armored Searobin"],
+  ["an ability with one box", "Variegated Lizardfish"],
+]) {
+  test(`a word wider than its place in ${kind} stays whole, inside its box and inside the card`, async ({ page }) => {
+    const card = await inTheLanguage(page, name);
+    await expect(card.locator(".ability-container")).toContainText(LONG);
+    const ability = await abilityOf(card, LONG);
+    // The test's own ground: at the full letter the word is wider than a line of its place.
+    expect(ability.wordAtTheFullLetter, "the word at the full letter, against the room of a line").toBeGreaterThan(ability.placeOfALine + 2);
+    expect(outside(ability)).toEqual(NOTHING_OUTSIDE);
+    expect(ability.wordOnLines, "the lines the word stands on").toBe(1);
+    expectHealthyPage(page);
+  });
+}
+
+test("a word that the smallest letter does not hold either is broken, and stays inside its box and the card", async ({ page }) => {
+  const card = await inTheLanguage(page, "Owlfish");
+  await expect(card.locator(".ability-container")).toContainText(LONGER);
+  const ability = await abilityOf(card, LONGER);
+  // At six tenths of the full letter, the smallest, the word is still wider than a line.
+  expect(ability.wordAtTheFullLetter * 0.6, "the word at the smallest letter, against the room of a line").toBeGreaterThan(ability.placeOfALine + 2);
+  expect(outside(ability)).toEqual(NOTHING_OUTSIDE);
+  expect(ability.wordOnLines, "the lines the word stands on").toBeGreaterThan(1);
+  expectHealthyPage(page);
+});
+
+test("an ability whose words take more lines than the English ones keeps every word and symbol inside the card", async ({ page }) => {
+  const card = await inTheLanguage(page, "Bluering Angelfish");
+  const ability = await abilityOf(card);
+  expect(outside(ability)).toEqual(NOTHING_OUTSIDE);
+  // The symbol after the colon is the last thing in the column: the one the card used to cut off.
+  await expect(card.locator(".ability.also-if img").last()).toHaveAttribute("alt", "ConsumeFish1");
+  expectHealthyPage(page);
+});
+
+test("in English every ability keeps its full letter and stands inside its box and the card", async ({ page }) => {
+  await page.goto("./");
+  const shown = page.locator(".cards-container .card");
+  await expect(shown.first()).toBeVisible();
+  // The list shows thirty entries more each time its end is reached.
+  const toTheEnd = async () => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    return shown.count();
+  };
+  await expect.poll(toTheEnd, { intervals: [100], message: "the entries on the page" }).toBe(cards.length);
+  await settled(page);
+  const abilities = await Promise.all((await shown.all()).map((card) => abilityOf(card)));
+  expect(abilities.filter((ability) => ability.letter).length, "abilities with a smaller letter").toBe(0);
+  expect(abilities.map(outside).filter((ability) => JSON.stringify(ability) !== JSON.stringify(NOTHING_OUTSIDE))).toEqual([]);
+  expectHealthyPage(page);
+});
+
+test("a font that comes late leaves an English ability its full letter", async ({ page }) => {
+  // Until the card's font has come the browser lays the words out in another
+  // one, which is wider: the column is too tall then and takes a smaller
+  // letter. When the font has come the words are measured again.
+  let letTheFontsCome;
+  const held = new Promise((resolve) => (letTheFontsCome = resolve));
+  await page.route("**/*.woff2", async (route) => {
+    await held;
+    await route.continue();
+  });
+  const name = "Bluering Angelfish";
+  // Not until the page has loaded: that waits for the fonts.
+  await page.goto(`./?find=${encodeURIComponent(name)}`, { waitUntil: "domcontentloaded" });
+  const column = cardNamed(page, name).locator(".ability-container");
+  await expect(column).toBeVisible();
+  const letter = () => column.evaluate((column) => column.style.getPropertyValue("--ability-letter"));
+  // The control: in the other font this column does not fit.
+  await expect.poll(letter, { message: "the letter while the font is held back" }).not.toBe("");
+  letTheFontsCome();
+  await expect.poll(letter, { message: "the letter once the font has come" }).toBe("");
+  await settled(page);
+  expect(outside(await abilityOf(cardNamed(page, name)))).toEqual(NOTHING_OUTSIDE);
+  expectHealthyPage(page);
+});

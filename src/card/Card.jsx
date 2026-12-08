@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useLayoutEffect, useState } from "react";
 import "./Card.scss";
 import WaveIcon from "../assets/icons/Wave.svg";
 import FishEggIcon from "../assets/icons/FishEgg.svg";
@@ -240,6 +240,42 @@ const measureFirstLineWidth = (element) => {
   return rects.length > 0 ? rects[0].width : 0;
 };
 
+// An ability's words in a language other than English can be too long for
+// their place: a word wider than its box, or a text that makes the column
+// taller than the card, which cuts off what does not fit. The column's
+// words then take a smaller letter, a step at a time, until every piece of
+// the column is inside its box and every box inside the column. English fits
+// as it is, so nothing changes there.
+const SMALLEST_LETTER = 0.6; // of the full size: about the letter of the card's description
+const LETTER_STEP = 0.05;
+
+const sticksOut = (column) => {
+  const outside = (piece, box) =>
+    piece.left < box.left - 0.5 || piece.right > box.right + 0.5 || piece.top < box.top - 0.5 || piece.bottom > box.bottom + 0.5;
+  const whole = column.getBoundingClientRect();
+  return [...column.querySelectorAll(".ability")].some((box) => {
+    const edge = box.getBoundingClientRect();
+    // The symbol for "all players" is placed at the column's foot, not in its box.
+    const pieces = [...box.querySelectorAll(":not(.AllPlayers)")];
+    // A word wider than its line makes its text wider than the text's own place.
+    const tooWide = (piece) => piece.matches(".ability-text") && piece.scrollWidth > piece.clientWidth;
+    return outside(edge, whole) || pieces.some((piece) => tooWide(piece) || outside(piece.getBoundingClientRect(), edge));
+  });
+};
+
+const fitAbility = (column) => {
+  column.style.removeProperty("--ability-letter");
+  column.style.removeProperty("--ability-long-word");
+  let letter = 1;
+  while (sticksOut(column) && letter > SMALLEST_LETTER) {
+    letter = Math.round((letter - LETTER_STEP) * 100) / 100;
+    column.style.setProperty("--ability-letter", letter);
+  }
+  // A word that the smallest letter does not hold either is broken, so that
+  // none of it is cut off.
+  if (letter < 1 && sticksOut(column)) column.style.setProperty("--ability-long-word", "anywhere");
+};
+
 const diveSiteNames = (t) => ({
   left: t("left (blue)"),
   middle: t("middle (purple)"),
@@ -264,7 +300,23 @@ const Card = ({ data }) => {
   const t = useT();
   const isForage = data.group === "forage";
   const containerRef = useRef(null);
+  const abilityRef = useRef(null);
   const [firstLineWidth, setFirstLineWidth] = useState(0);
+
+  // Before the card is painted, and again when its width changes or a font
+  // has come: both move where a line breaks.
+  useLayoutEffect(() => {
+    const column = abilityRef.current;
+    const fit = () => fitAbility(column);
+    fit();
+    const resizeObserver = new ResizeObserver(fit);
+    resizeObserver.observe(column);
+    document.fonts?.addEventListener("loadingdone", fit);
+    return () => {
+      resizeObserver.disconnect();
+      document.fonts?.removeEventListener("loadingdone", fit);
+    };
+  }, [data, t]);
 
   useEffect(() => {
     const updateWidth = () => {
@@ -309,7 +361,7 @@ const Card = ({ data }) => {
       <div className="length">{t("{length} cm", { length: data.length })}
         {getLengthIcon(data.length, t)}
       </div>
-      <div className="ability-container" {...(isForage ? null : textMarks(data, "ability"))}>
+      <div className="ability-container" ref={abilityRef} {...(isForage ? null : textMarks(data, "ability"))}>
         {isForage ? getForagePanel(data, t) : getAbility(data, lookupFor(data, "ability", t))}
       </div>
       {!isForage && <img className="silhouette" src={require(`../assets/silhouettes/${data.id}.webp`)} alt={t("Fish silhouette")}></img>}
