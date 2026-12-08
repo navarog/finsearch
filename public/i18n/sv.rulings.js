@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Denna symbol betyder att du spelar en fisk från din hand till den visade platsen och betalar dess kostnad som vanligt. Det är alltid bara en fisk, även vid spelets slut; endast symbolen \"ingen kostnad\" låter dig hoppa över kostnaden.",
+ "c-bottom-row": "Spela en fisk från din hand till nedersta raden på din spelarplan och betala dess kostnad som vanligt.",
+ "c-under-this-one": "Denna förmåga räknar fiskarna under denna fisk vid spelets slut; den låter inte i sig denna fisk äta fiskar efter att den har spelats. Om du spelar den ovanpå kortare fiskar hamnar de under den (en täckt bytesfisk räknas): spela till exempel en fisk ovanpå en annan och sedan denna fisk ovanpå båda.",
+ "c-binocular-fish": "Lägg 1 ägg på varje liten fisk i ditt hav vid spelets slut (endast 1 ägg per fisk). Fördelar vid spelets slut sker före poängräkningen vid spelets slut.",
+ "c-cownose-any-legal": "Vilken fisk som helst som får spelas på den dykplatsen fungerar; det behöver inte vara en fisk som endast kan placeras där. Du betalar dess kostnad och följer dess placeringsregler.",
+ "c-clown-anemonefish": "Endast ynglen räknas: med exakt 2 yngel på denna fisk ger den poäng, oavsett vilka ägg eller stim som också finns på den.",
+ "c-consume-from-hand": "Denna fördel äter en kortare fisk från din hand: lägg den under denna fisk. Den kan inte lägga fisken under en annan fisk i ditt hav, och fisken som läggs under behöver endast vara kortare; dess zoner spelar ingen roll.",
+ "c-devil-ray-same-slot": "Båda ynglen får placeras på samma plats.",
+ "c-manta-instant-school": "Du får lägga alla 3 yngel på samma plats för att bilda ett stim direkt, så länge den platsen inte redan har ett stim.",
+ "c-grideye-bottom-row": "Lägg 1 ägg på varje fisk i nedersta raden på din spelarplan som inte redan har ett ägg.",
+ "c-sardine-order": "Du väljer i vilken ordning ägg- och kläckningsfördelarna sker, och du får kläcka ett ägg som du nyss har lagt med detta kort.",
+ "c-sargassum-partial": "Du får använda hela eller en del av fördelen, så du får äta endast 1 fisk från din hand (eller ingen).",
+ "c-snipe-eel-egg": "Ägget kan placeras på vilken fisk som helst på din spelarplan som inte redan har ett ägg, inte endast på denna.",
+ "c-dwarf-lanternshark-only": "Du får endast välja bland självlysande fiskar, men fisken du spelar får också ha andra egenskaper.",
+ "c-sixgill-sawshark": "Vid spelets slut får du 1 yngel och lägger 1 kort från din hand under någon av fiskarna i ditt hav; det är inte ett yngel per kort som läggs under.",
+ "c-netdevil-any-site": "Korallen kan placeras på vilken dykplats som helst, och varje spelare väljer sin egen.",
+ "m-forage-egg": "En bytesfisk som är tryckt på spelarplanen är en fisk, så den kan ha 1 ägg precis som vilken annan fisk som helst.",
+ "m-forage-covered": "Du får spela en längre fisk ovanpå denna bytesfisk. När den är täckt räknas den som en fisk under fisken ovanpå, även för kostnader för att äta och för förmågor som räknar fiskar under en fisk."
+};

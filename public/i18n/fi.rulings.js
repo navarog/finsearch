@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Tämä kuvake tarkoittaa, että pelaat yhden kalan kädestäsi osoitettuun paikkaan maksaen sen hinnan tavalliseen tapaan. Kyseessä on aina vain yksi kala, myös pelin lopussa; vain ”ei hintaa” -kuvake antaa sinun jättää hinnan maksamatta.",
+ "c-bottom-row": "Pelaa kala kädestäsi pelaajalautasi alimmalle riville maksaen sen hinnan tavalliseen tapaan.",
+ "c-under-this-one": "Tämä kyky laskee tämän kalan alla olevat kalat pelin lopussa; se ei itsessään anna tämän kalan syödä kaloja sen jälkeen, kun se on pelattu. Kun pelaat sen lyhyempien kalojen päälle, ne jäävät sen alle (peitetty saaliskala lasketaan): esimerkiksi pelaa kala toisen päälle ja sitten tämä kala molempien päälle.",
+ "c-binocular-fish": "Pelin lopussa aseta 1 muna jokaisen meresi pienen kalan päälle (vain 1 muna kalaa kohden). Pelin lopun edut tapahtuvat ennen pelin lopun pisteytystä.",
+ "c-cownose-any-legal": "Mikä tahansa kala, jonka saa sääntöjen mukaan pelata kyseiseen sukelluspaikkaan, käy; sen ei tarvitse olla kala, jonka voi pelata vain sinne. Maksa sen hinta ja noudata sen sijoitussääntöjä.",
+ "c-clown-anemonefish": "Vain poikaset lasketaan: kun tämän kalan päällä on tasan 2 poikasta, se tuottaa pisteet riippumatta siitä, mitä munia tai parvea sen päällä lisäksi on.",
+ "c-consume-from-hand": "Tämä etu syö lyhyemmän kalan kädestäsi: työnnä se tämän kalan alle. Sillä ei voi laittaa kalaa meresi toisen kalan alle, ja alle työnnetyn kalan tarvitsee vain olla lyhyempi; sen vyöhykkeillä ei ole merkitystä.",
+ "c-devil-ray-same-slot": "Molemmat poikaset voivat mennä samaan ruutuun.",
+ "c-manta-instant-school": "Voit asettaa kaikki 3 poikasta samaan ruutuun muodostaaksesi parven kerralla, kunhan siinä ruudussa ei jo ole parvea.",
+ "c-grideye-bottom-row": "Aseta 1 muna jokaisen pelaajalautasi alimmalla rivillä olevan kalan päälle, jonka päällä ei vielä ole munaa.",
+ "c-sardine-order": "Valitset muna- ja kuoriutumisetujen järjestyksen, ja voit kuoriuttaa munan, jonka juuri munit tällä kortilla.",
+ "c-sargassum-partial": "Voit käyttää edun kokonaan tai osittain, joten voit syödä kädestäsi vain 1 kalan (tai ei yhtään).",
+ "c-snipe-eel-egg": "Munan voi asettaa minkä tahansa pelaajalautasi kalan päälle, jonka päällä ei vielä ole munaa, ei vain tämän päälle.",
+ "c-dwarf-lanternshark-only": "Voit valita vain hohtavista kaloista, mutta pelaamallasi kalalla voi olla myös muita tunnisteita.",
+ "c-sixgill-sawshark": "Pelin lopussa saat 1 poikasen ja työnnät 1 kortin kädestäsi minkä tahansa meresi kalan alle; et saa yhtä poikasta jokaista alle työnnettyä korttia kohden.",
+ "c-netdevil-any-site": "Korallin voi asettaa mihin tahansa sukelluspaikkaan, ja jokainen pelaaja valitsee omansa.",
+ "m-forage-egg": "Pelaajalautaan painettu saaliskala on kala, joten sen päällä voi olla 1 muna kuten minkä tahansa muunkin kalan päällä.",
+ "m-forage-covered": "Voit pelata pidemmän kalan tämän saaliskalan päälle. Peitettynä se lasketaan päällä olevan kalan alla olevaksi kalaksi, myös syömishintoja ja sellaisia kykyjä varten, jotka laskevat kalan alla olevia kaloja."
+};

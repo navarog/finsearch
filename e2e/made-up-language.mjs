@@ -1,7 +1,7 @@
 // A made-up language for the tests of the languages' plumbing
-// (e2e/i18n.spec.mjs). The site ships no language but English; this one
-// lives here only, and the tests answer the browser's requests for its files
-// themselves, so nothing of it is in the build.
+// (e2e/i18n.spec.mjs). No site ships it: it lives here only, and the tests
+// answer the browser's requests for its files themselves, so nothing of it
+// is in the build, whatever languages a site has.
 //
 // It is English with every Latin letter replaced by its wide form (ａ for a,
 // Ｂ for B) and, in the cards' texts, "。" for the full stop. So a text that
@@ -13,7 +13,8 @@
 // note on a card need (e2e/language-choice.spec.mjs,
 // e2e/translation-note.spec.mjs): two more made-up languages, a list long
 // enough to fill the picker, and the line that makes a page say it has
-// languages at all. None of it is in the build either.
+// languages at all, written into the page or taken out of it. None of it is
+// in the build either.
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).
@@ -22,6 +23,7 @@ import { interfaceTexts } from "../scripts/i18n-texts.mjs";
 import { languageCode, withoutNote } from "../src/i18n/i18n.mjs";
 import { SWITCH } from "../src/i18n/languages.mjs";
 import chips from "./count-chips.site.mjs";
+import ships from "./languages.site.mjs";
 
 /** Its code: from the range kept for private use, so it is no real language. */
 export const CODE = "qps-ploc";
@@ -127,11 +129,12 @@ const script = (value) => ({ contentType: "text/javascript", body: `export defau
  * Makes the site under test have the made-up language: answers the requests
  * for the list of languages, for the file of each language of the list
  * (`file`, as that language's) and, when `rulings` is given, for its
- * rulings. Returns the requests seen, by file name.
+ * rulings. Returns the requests seen, by file name. The site's own list
+ * and files are not asked for meanwhile.
  */
 export async function speak(page, { file, rulings, languages } = {}) {
   const asked = [];
-  const list = languages || [{ code: CODE, rulings: !!rulings }];
+  const list = languages || [{ code: CODE, ...NAMES[CODE], rulings: !!rulings }];
   const codes = list.map((entry) => languageCode(entry.code));
   await page.route("**/i18n/*.js", (route) => {
     const name = new URL(route.request().url()).pathname.replace(/^.*\/|\.js$/g, "");
@@ -144,26 +147,50 @@ export async function speak(page, { file, rulings, languages } = {}) {
   return asked;
 }
 
-/**
- * Makes the page say that the site has languages besides English: the line
- * a site's page gets with its first language (SWITCH in
- * src/i18n/languages.mjs) is written into the page on its way to the
- * browser. Without it a site is English only, whatever its list says.
- */
-export async function sayMoreLanguages(page) {
-  const withLine = (html) => html.replace("</head>", `<meta name="${SWITCH}" content="on"/></head>`);
+// The page's line that says the site has languages (SWITCH in
+// src/i18n/languages.mjs), as a page holds it, and the page without it and
+// with it.
+const LINE = new RegExp(`<meta\\s+name="${SWITCH}"[^>]*>`, "g");
+const withoutLine = (html) => html.replace(LINE, "");
+const withLine = (html) => withoutLine(html).replace("</head>", `<meta name="${SWITCH}" content="on"/></head>`);
+
+// The page is changed by `rewrite` on its way to the browser.
+async function pageRewritten(page, rewrite) {
   // Where the build is shown as the published site, the fixtures answer for
   // the page (serveBuildAt in e2e/fixtures.mjs).
-  page.context().rewritePage = withLine;
+  page.context().rewritePage = rewrite;
   await page.route(
     (url) => url.hostname === "127.0.0.1" && url.pathname.endsWith("/"),
     async (route) => {
       if (route.request().resourceType() !== "document") return route.fallback();
       const response = await route.fetch();
-      return route.fulfill({ response, body: withLine(await response.text()) });
+      return route.fulfill({ response, body: rewrite(await response.text()) });
     }
   );
 }
+
+/**
+ * Makes the page say that the site has languages besides English: the line
+ * a site's page gets with its first language is written into the page on
+ * its way to the browser, where the page does not have it already. Without
+ * it a site is English only, whatever its list says.
+ */
+export const sayMoreLanguages = (page) => pageRewritten(page, withLine);
+
+/**
+ * Makes the page say nothing of languages: the line is taken out of the
+ * page on its way to the browser, so a site that ships languages is shown
+ * as one that ships none.
+ */
+export const sayEnglishOnly = (page) => pageRewritten(page, withoutLine);
+
+/**
+ * What a visit in English asks for of the site's languages, by file name:
+ * the list, once for each page load, on a site whose page says that it has
+ * languages (e2e/languages.site.mjs), and nothing on any other. Never a
+ * language's own file.
+ */
+export const askedInEnglish = (loads = 1) => Array(loads).fill(ships.switch ? ["languages"] : []).flat();
 
 /** Makes the browser ask for `languages`, in that order (navigator.languages). */
 export const browserAsksFor = (page, languages) =>
@@ -300,7 +327,9 @@ export const ofTheLanguage = (sent) => sent.filter((text) => /qps|ploc|\blang=|[
  *   englishLeft), by name.
  */
 export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANALYTICS }, site) {
-  const allow = { selectors: site.allow?.selectors || [], texts: [...GAMES, ...(site.allow?.texts || [])] };
+  // The picker's button writes the language's code on a narrow window: a
+  // code is no word of the language.
+  const allow = { selectors: [".language-button-code", ...(site.allow?.selectors || [])], texts: [...GAMES, ...(site.allow?.texts || [])] };
   const speaking = (page, more) => speak(page, { file: site.file, rulings: site.rulings, ...more });
   const inTheLanguage = async (page, address) => {
     await page.goto(address);
@@ -315,7 +344,7 @@ export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANA
     await pageAtRest(page);
     await expectLanguage(expect, page, "en");
     await expect(page.locator("html")).not.toHaveAttribute("dir");
-    expect(asked).toEqual([]);
+    expect(asked).toEqual(askedInEnglish());
     expectHealthyPage(page);
   });
 
@@ -326,7 +355,7 @@ export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANA
     await pageAtRest(page);
     await expectLanguage(expect, page, "en");
     await expectParams(expect, page, { find: site.word });
-    expect(asked).toEqual([]);
+    expect(asked).toEqual(askedInEnglish());
   });
 
   for (const view of site.views) {
@@ -500,27 +529,32 @@ export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANA
     await expectParams(expect, page, { lang: CODE });
   });
 
-  test("an address that names English, or no language at all, is tidied", async ({ page }) => {
+  test("an address that names no language at all is tidied, and one that names English keeps it only on a site that has languages", async ({ page }) => {
     const asked = await speaking(page);
-    for (const [address, tidied] of [
-      ["./?lang=en", {}],
-      [`./?find=${site.word}&lang=en`, { find: site.word }],
+    // Where the page says that the site has languages, the language an
+    // address came with stays in it until the visitor has a choice kept in
+    // the browser (src/search/useViewInAddress.js), and English is one.
+    const english = ships.switch ? { lang: "en" } : {};
+    const addresses = [
+      ["./?lang=en", english],
+      [`./?find=${site.word}&lang=en`, { find: site.word, ...english }],
       ["./?lang=--", {}],
       ["./?lang=e&lang=", {}],
       ["./?utm_source=bgg&lang=english", { utm_source: "bgg" }],
-    ]) {
+    ];
+    for (const [address, tidied] of addresses) {
       await page.goto(address);
       await expect(site.ready(page)).toBeVisible();
       await expectParams(expect, page, tidied);
       await expectLanguage(expect, page, "en");
       await pageAtRest(page);
     }
-    expect(asked).toEqual([]);
+    expect(asked).toEqual(askedInEnglish(addresses.length));
     expectHealthyPage(page);
   });
 
   test("a language the site does not have is shown in English and taken out of the address", async ({ page }) => {
-    // As the site is built: its list of languages is empty.
+    // As the site is built: its list of languages does not have the made-up one.
     await page.goto(`./?lang=${CODE}&utm_source=bgg`);
     await expect(site.ready(page)).toBeVisible();
     await expectParams(expect, page, { utm_source: "bgg" });

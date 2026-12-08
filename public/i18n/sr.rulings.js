@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Ovaj simbol znači da odigraš jednu ribu iz ruke na prikazano mesto, plaćajući njenu cenu kao i obično. To je uvek samo jedna riba, i na kraju igre; samo simbol „bez cene“ ti dozvoljava da preskočiš cenu.",
+ "c-bottom-row": "Odigraj ribu iz ruke u donji red svoje okeanske table, plaćajući njenu cenu kao i obično.",
+ "c-under-this-one": "Ova sposobnost broji ribe ispod ove ribe na kraju igre; ona sama ne dozvoljava ovoj ribi da pojede ribe nakon što je odigrana. Ako je odigraš preko kraćih riba, one dolaze ispod nje (pokrivena krmna riba se računa): na primer, odigraj ribu preko druge, a zatim ovu ribu preko obe.",
+ "c-binocular-fish": "Na kraju igre stavi 1 jaje na svaku malu ribu u svom okeanu (samo 1 jaje po ribi). Pogodnosti na kraju igre izvršavaju se pre bodovanja na kraju igre.",
+ "c-cownose-any-legal": "Može bilo koja riba koja se po pravilima sme odigrati na tu ronilačku lokaciju; ne mora to biti riba koja može ići samo tamo. Plaćaš njenu cenu i poštuješ njena pravila postavljanja.",
+ "c-clown-anemonefish": "Broje se samo mlade ribe: ako su na ovoj ribi tačno 2 mlade ribe, ona donosi bodove, bez obzira na to koja jaja ili jato su takođe na njoj.",
+ "c-consume-from-hand": "Ova pogodnost pojede kraću ribu iz tvoje ruke: podvuci je ispod ove ribe. Ne može staviti ribu ispod neke druge ribe u tvom okeanu, a podvučena riba mora samo biti kraća; njene zone nisu bitne.",
+ "c-devil-ray-same-slot": "Obe mlade ribe mogu ići na isto mesto.",
+ "c-manta-instant-school": "Možeš staviti sve 3 mlade ribe na isto mesto i odmah napraviti jato, sve dok na tom mestu već nema jata.",
+ "c-grideye-bottom-row": "Stavi 1 jaje na svaku ribu u donjem redu svoje okeanske table na kojoj još nema jajeta.",
+ "c-sardine-order": "Ti biraš redosled pogodnosti jajeta i izleganja, i možeš izleći jaje koje si upravo položio ovom kartom.",
+ "c-sargassum-partial": "Možeš iskoristiti svu pogodnost ili njen deo, pa možeš pojesti samo 1 ribu iz ruke (ili nijednu).",
+ "c-snipe-eel-egg": "Jaje može ići na bilo koju ribu na tvojoj tabli na kojoj još nema jajeta, ne samo na ovu.",
+ "c-dwarf-lanternshark-only": "Možeš birati samo među bioluminescentnim ribama, ali riba koju odigraš može imati i druge oznake.",
+ "c-sixgill-sawshark": "Na kraju igre dobijaš 1 mladu ribu i podvlačiš 1 kartu iz ruke ispod bilo koje ribe u svom okeanu; ne dobija se po jedna mlada riba za svaku podvučenu kartu.",
+ "c-netdevil-any-site": "Koral može ići na bilo koju ronilačku lokaciju, i svaki igrač bira svoju.",
+ "m-forage-egg": "Krmna riba odštampana na okeanskoj tabli je riba, pa na njoj može biti 1 jaje kao i na bilo kojoj drugoj ribi.",
+ "m-forage-covered": "Možeš odigrati dužu ribu preko ove krmne ribe. Kada je pokrivena, računa se kao riba ispod ribe na vrhu, uključujući cene koje traže da se ribe pojedu i sposobnosti koje broje ribe ispod neke ribe."
+};
