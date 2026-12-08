@@ -276,6 +276,20 @@ const fitAbility = (column) => {
   if (letter < 1 && sticksOut(column)) column.style.setProperty("--ability-long-word", "anywhere");
 };
 
+// A font that comes late moves where a line breaks, so every column on the
+// page is fitted again when a font has come. Each font says so by itself; the
+// browser's own word for it, "loadingdone", waits until no font is on its way
+// any more, and is listened for as well, for a font the page gets later.
+const columns = new Set();
+const fitAll = () => columns.forEach(fitAbility);
+let watchingFonts = false;
+const watchFonts = () => {
+  if (watchingFonts || !document.fonts) return;
+  watchingFonts = true;
+  document.fonts.forEach((font) => font.loaded.then(fitAll, () => {}));
+  document.fonts.addEventListener("loadingdone", fitAll);
+};
+
 const diveSiteNames = (t) => ({
   left: t("left (blue)"),
   middle: t("middle (purple)"),
@@ -311,10 +325,11 @@ const Card = ({ data }) => {
     fit();
     const resizeObserver = new ResizeObserver(fit);
     resizeObserver.observe(column);
-    document.fonts?.addEventListener("loadingdone", fit);
+    columns.add(column);
+    watchFonts();
     return () => {
       resizeObserver.disconnect();
-      document.fonts?.removeEventListener("loadingdone", fit);
+      columns.delete(column);
     };
   }, [data, t]);
 

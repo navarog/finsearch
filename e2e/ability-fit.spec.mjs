@@ -225,14 +225,22 @@ test("in English every ability keeps its full letter and stands inside its box a
   expectHealthyPage(page);
 });
 
-test("a font that comes late leaves an English ability its full letter", async ({ page }) => {
+test("a font that comes late leaves an English ability its full letter, as soon as it has come", async ({ page }) => {
   // Until the card's font has come the browser lays the words out in another
   // one, which is wider: the column is too tall then and takes a smaller
-  // letter. When the font has come the words are measured again.
-  let letTheFontsCome;
-  const held = new Promise((resolve) => (letTheFontsCome = resolve));
+  // letter. When the ability's own font has come the words are measured
+  // again, also while the card's other fonts are still on their way.
+  const gate = () => {
+    let open;
+    const opened = new Promise((resolve) => (open = resolve));
+    return { open, opened, held: 0 };
+  };
+  const own = gate();
+  const others = gate();
   await page.route("**/*.woff2", async (route) => {
-    await held;
+    const font = /BarlowCondensed/.test(route.request().url()) ? own : others;
+    font.held += 1;
+    await font.opened;
     await route.continue();
   });
   const name = "Bluering Angelfish";
@@ -242,9 +250,44 @@ test("a font that comes late leaves an English ability its full letter", async (
   await expect(column).toBeVisible();
   const letter = () => column.evaluate((column) => column.style.getPropertyValue("--ability-letter"));
   // The control: in the other font this column does not fit.
-  await expect.poll(letter, { message: "the letter while the font is held back" }).not.toBe("");
-  letTheFontsCome();
-  await expect.poll(letter, { message: "the letter once the font has come" }).toBe("");
+  await expect.poll(letter, { message: "the letter while the fonts are held back" }).not.toBe("");
+  expect(own.held, "requests for the ability's font, held back").toBeGreaterThan(0);
+  expect(others.held, "requests for the card's other fonts, held back").toBeGreaterThan(0);
+  own.open();
+  await expect.poll(letter, { message: "the letter once the ability's font has come" }).toBe("");
+  // The control: the other fonts have not come yet.
+  expect(await page.evaluate(() => document.fonts.status), "the page's fonts").toBe("loading");
+  others.open();
+  await settled(page);
+  expect(await letter()).toBe("");
+  expect(outside(await abilityOf(cardNamed(page, name)))).toEqual(NOTHING_OUTSIDE);
+  expectHealthyPage(page);
+});
+
+test("a font the page gets after its cards are drawn moves the words too, and they are fitted again", async ({ page }) => {
+  // The page's own fonts each say when they have come. A font that is given
+  // to the page later does not, and the browser says for it that no font is
+  // on its way any more. Here the ability's font comes once more, half as
+  // wide again: at the full letter the column no longer fits.
+  const files = [];
+  page.on("request", (request) => {
+    if (/\.woff2$/.test(request.url())) files.push(request.url());
+  });
+  const name = "Bluering Angelfish";
+  await page.goto(`./?find=${encodeURIComponent(name)}`);
+  const column = cardNamed(page, name).locator(".ability-container");
+  await expect(column).toBeVisible();
+  await settled(page);
+  const letter = () => column.evaluate((column) => column.style.getPropertyValue("--ability-letter"));
+  expect(await letter(), "the letter in the page's own font").toBe("");
+  const file = files.find((address) => /BarlowCondensed/.test(address));
+  expect(file, "the file of the ability's font").toBeTruthy();
+  await page.evaluate(async (file) => {
+    const wider = new FontFace("Barlow Condensed", `url(${file})`, { sizeAdjust: "150%" });
+    document.fonts.add(wider);
+    await wider.load();
+  }, file);
+  await expect.poll(letter, { message: "the letter once the wider font has come" }).not.toBe("");
   await settled(page);
   expect(outside(await abilityOf(cardNamed(page, name)))).toEqual(NOTHING_OUTSIDE);
   expectHealthyPage(page);
