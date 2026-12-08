@@ -190,9 +190,13 @@ for (const size of [null, { width: 1000, height: 800 }])
     await expectOffer(page, whole);
     await expect(mark(page)).toHaveCount(0);
     expect(asked).toEqual(["languages.js"]);
-    // The picker and the line's button are what lies at their own middle,
-    // and the page is no wider than the window.
-    await middle(page, button(page));
+    // The picker's button takes a press at its middle, with the line and
+    // the question on the page, and so does the line's button below; the
+    // page is no wider than the window.
+    await press(page, button(page), testInfo);
+    await expect(panel(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
 
     // A press: the page is in the language, the line is gone, and the
