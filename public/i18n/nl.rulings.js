@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Dit icoon betekent: speel één vis uit je hand op de aangegeven plek en betaal de kosten zoals gewoonlijk. Het is altijd maar één vis, ook aan het einde van het spel; alleen het icoon \"geen kosten\" laat je de kosten overslaan.",
+ "c-bottom-row": "Speel een vis uit je hand in de onderste rij van je spelersbord en betaal de kosten zoals gewoonlijk.",
+ "c-under-this-one": "Deze vaardigheid telt aan het einde van het spel de vissen onder deze vis; ze laat deze vis zelf geen vissen opeten nadat hij gespeeld is. Als je hem bovenop kortere vissen speelt, komen die eronder (een bedekte prooivis telt mee): speel bijvoorbeeld een vis bovenop een andere, en daarna deze vis bovenop beide.",
+ "c-binocular-fish": "Leg aan het einde van het spel 1 ei op elke kleine vis in je oceaan (alleen 1 ei per vis). Voordelen aan het einde van het spel worden uitgevoerd vóór de puntentelling aan het einde van het spel.",
+ "c-cownose-any-legal": "Elke vis die volgens de regels op die duikplek gespeeld mag worden, is toegestaan; het hoeft geen vis te zijn die alleen daar kan. Je betaalt de kosten ervan en volgt de plaatsingsregels ervan.",
+ "c-clown-anemonefish": "Alleen de jongen tellen: met precies 2 jongen op deze vis levert hij punten op, ongeacht welke eieren of school er ook op liggen.",
+ "c-consume-from-hand": "Dit voordeel eet een kortere vis uit je hand op: leg die onder deze vis. Het kan de vis niet onder een andere vis in je oceaan leggen, en de ondergelegde vis hoeft alleen korter te zijn; de zones ervan maken niet uit.",
+ "c-devil-ray-same-slot": "Beide jongen mogen op hetzelfde vak.",
+ "c-manta-instant-school": "Je mag alle 3 jongen op hetzelfde vak leggen om meteen een school te vormen, zolang dat vak nog geen school heeft.",
+ "c-grideye-bottom-row": "Leg 1 ei op elke vis in de onderste rij van je spelersbord die nog geen ei heeft.",
+ "c-sardine-order": "Je kiest de volgorde van het ei-voordeel en het uitbroedvoordeel, en je mag een ei dat je net met deze kaart hebt gelegd uitbroeden.",
+ "c-sargassum-partial": "Je mag het voordeel helemaal of deels gebruiken, dus je mag ook maar 1 vis uit je hand opeten (of geen).",
+ "c-snipe-eel-egg": "Het ei mag op elke vis op je spelersbord die nog geen ei heeft, niet alleen op deze.",
+ "c-dwarf-lanternshark-only": "Je mag alleen uit bioluminescente vissen kiezen, maar de vis die je speelt mag ook andere kenmerken hebben.",
+ "c-sixgill-sawshark": "Aan het einde van het spel krijg je 1 jong en leg je 1 kaart uit je hand onder een willekeurige vis in je oceaan; het is niet één jong per ondergelegde kaart.",
+ "c-netdevil-any-site": "Het koraal mag op elke duikplek, en elke speler kiest zijn eigen duikplek.",
+ "m-forage-egg": "Een prooivis die op het spelersbord gedrukt staat, is een vis, dus er kan net als op elke andere vis 1 ei op.",
+ "m-forage-covered": "Je mag een langere vis bovenop deze prooivis spelen. Zodra hij bedekt is, telt hij als een vis onder de vis erbovenop, ook voor kosten voor opeten en voor vaardigheden die vissen onder een vis tellen."
+};

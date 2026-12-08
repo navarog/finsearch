@@ -2,11 +2,14 @@ The source code in this repository is released under the MIT licence (see LICENS
 
 Finspan, its card text, card names, icons and artwork belong to Stonemaier Games and are not covered by the MIT licence.
 In this repository that means the card data (src/assets/cards.json and scripts/cards.xlsx), the images in src/assets/, and the icons and link-preview image in public/, which scripts/make-icons.mjs makes from those images and from a screenshot of the site.
+It also means the card texts in the language files in public/i18n/ (cs.js, da.js, de.js, es.js, fi.js, fr.js, hu.js, it.js, nl.js, pl.js, pt-br.js, pt-pt.js, sr.js and sv.js). Each of those files holds the site's own interface texts and Stonemaier Games' card texts, both in a machine translation that no person has read; the wording is a machine's, not Stonemaier Games'.
+A fish's name that a language file marks with the credit "Wikidata" is not a translation: it is the species' usual name in that language as Wikidata held it on 5 December 2026 (an item's label, its "taxon common name", or the title of its Wikipedia article). Wikidata gives its structured data under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 This is an unofficial fan project.
 Stonemaier Games publishes its fan-content rules at https://stonemaiergames.com/games/wingspan/wingspan-fan-creations/
 This is not an official Stonemaier product.
 
 The rulings shown on the cards (src/assets/rulings.json) are short summaries of Stonemaier Games' answers, drafted with a language model for this site.
+Beside each language file is its rulings file (public/i18n/cs.rulings.js and so on, one for each language), which holds the same summaries in a machine translation that no person has read.
 The copies of the source pages in scripts/rulings/stonemaier-comments.json and scripts/rulings/stonemaier-faq.json,
 and the quotes from them in scripts/rulings/rulings.json, are (c) Stonemaier Games and the individual commenters.
 They are not covered by the MIT licence. scripts/rulings/README.md says where they come from and how the summaries were written.

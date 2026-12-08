@@ -1,8 +1,9 @@
 // Choosing a language (src/i18n/languages.mjs, visitor.js, README
 // "Languages"): which of the site's languages a browser asks for, what a
 // visitor is shown on a first visit, what the picker lists, how the
-// address is written for a visitor, and that the site as it ships has one
-// language and nothing of all this. Run with `npm run test:data`;
+// address is written for a visitor, and that the site ships the languages
+// its own file names (e2e/languages.site.mjs), a file for each, and nothing
+// of the tests' made-up ones. Run with `npm run test:data`;
 // e2e/language-choice.spec.mjs tries the same in a browser, with made-up
 // languages.
 //
@@ -13,10 +14,11 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ENGLISH } from "../src/i18n/i18n.mjs";
+import { ENGLISH, languageCode } from "../src/i18n/i18n.mjs";
 import { ENGLISH_ENTRY, SWITCH, allByName, entryOf, firstVisit, found, listOf, ofBrowser, visitorOf, yours } from "../src/i18n/languages.mjs";
 import { interfaceTexts } from "../scripts/i18n-texts.mjs";
 import { CODE, PARTLY, UNREAD, languageList } from "../e2e/made-up-language.mjs";
+import ships from "../e2e/languages.site.mjs";
 
 const url = (path) => new URL(`../${path}`, import.meta.url);
 const read = (path) => readFileSync(url(path), "utf8");
@@ -265,14 +267,35 @@ test("an address that names no language is read in the visitor's own, and with a
 const filesUnder = (folder) =>
   readdirSync(url(folder)).flatMap((name) => (statSync(url(`${folder}/${name}`)).isDirectory() ? filesUnder(`${folder}/${name}`) : [`${folder}/${name}`]));
 
-test("the site ships one language, English, and its page does not say that it has more", () => {
-  const shipped = read("public/i18n/languages.js").replace(/\/\/[^\n]*\n/g, "").trim();
-  assert.equal(shipped, "export default [];", "public/i18n/languages.js lists a language: see README, \"Languages\", for what a language needs");
-  assert.deepEqual(readdirSync(url("public/i18n")), ["languages.js"]);
+// What this site ships is in a file of its own, e2e/languages.site.mjs:
+// whether its page has the line, and each language's code, state and
+// whether it has a rulings file. A site that ships English only says
+// `switch: false` and no language there.
+test("the site ships the languages its own file names: the list says the same, each has its file, and the page has the line", async () => {
+  // The list as a browser reads it: what the file exports.
+  const list = (await import(`data:text/javascript,${encodeURIComponent(read("public/i18n/languages.js"))}`)).default;
+  assert.ok(Array.isArray(list), "public/i18n/languages.js exports a list");
+  assert.deepEqual(
+    list.map((entry) => ({ code: entry.code, state: entry.state, rulings: entry.rulings === true })),
+    ships.languages,
+    "public/i18n/languages.js and e2e/languages.site.mjs say the same of each language: see README, \"Languages\", for what a language needs"
+  );
+  // Each once, under the code an address names it by and its file is called
+  // by, in the order of the codes; never English, which is in no list.
+  const codes = ships.languages.map((language) => language.code);
+  assert.deepEqual(codes, [...new Set(codes.map(languageCode))].sort());
+  assert.deepEqual(codes, listOf(list).map((entry) => entry.code));
+  assert.ok(!codes.includes(ENGLISH));
+  for (const { code, state } of ships.languages) assert.ok(["shipped", "listed"].includes(state), `${code}: ${state}`);
+  // Beside the list there is a file for each language, a rulings file where
+  // the list says it has one, and nothing else.
+  const files = ["languages.js", ...ships.languages.flatMap(({ code, rulings }) => (rulings ? [`${code}.js`, `${code}.rulings.js`] : [`${code}.js`]))];
+  assert.deepEqual(readdirSync(url("public/i18n")).sort(), files.sort());
   // The page's line and the list go together: a site whose page says it
   // has languages asks for the list with every page load.
-  const line = new RegExp(`<meta\\s+name="${SWITCH}"`).test(read("public/index.html"));
-  assert.equal(line, shipped !== "export default [];", `public/index.html has the line "${SWITCH}" exactly when the list has a language`);
+  const line = new RegExp(`<meta\\s+name="${SWITCH}"\\s+content="on"`).test(read("public/index.html"));
+  assert.equal(line, ships.switch, `public/index.html has the line "${SWITCH}" exactly when e2e/languages.site.mjs says so`);
+  assert.equal(ships.switch, ships.languages.length > 0, `the page has the line "${SWITCH}" exactly when the list has a language`);
 });
 
 test("the page's line is the one the code looks for, and without it nothing of a language is asked, kept or read", () => {
@@ -298,6 +321,9 @@ test("no made-up language of the tests is in what the site ships", () => {
     if (!/\.(js|jsx|mjs|json|html|css|scss)$/.test(path)) continue;
     assert.doesNotMatch(read(path), madeUp, path);
   }
+  // No language the site ships has a code of theirs, or any other from the
+  // range kept for private use ("qaa" to "qtz").
+  for (const { code } of ships.languages) assert.doesNotMatch(code, /^q[a-t][a-z](-|$)/, code);
   // They live in the tests' own folder.
   assert.match(read("e2e/made-up-language.mjs"), madeUp);
   assert.ok(fileURLToPath(url("e2e/made-up-language.mjs")).endsWith(join("e2e", "made-up-language.mjs")));

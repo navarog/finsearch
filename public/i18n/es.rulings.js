@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Este icono significa jugar un pez de tu mano en el lugar indicado, pagando su coste de forma normal. Siempre es solo un pez, también al final de la partida; solo el icono «sin coste» te permite no pagar el coste.",
+ "c-bottom-row": "Juega un pez de tu mano, pagando su coste de forma normal, en la fila inferior de tu tablero de jugador.",
+ "c-under-this-one": "Esta habilidad cuenta los peces que hay debajo de este pez al final de la partida; no permite por sí misma que este pez consuma peces después de jugarlo. Jugarlo encima de peces más cortos los coloca debajo de él (un pez forrajero cubierto cuenta): por ejemplo, juega un pez encima de otro y luego este pez encima de ambos.",
+ "c-binocular-fish": "Al final de la partida, coloca 1 huevo sobre cada pez pequeño de tu océano (solo 1 huevo por pez). Los beneficios del final de la partida se aplican antes de la puntuación del final de la partida.",
+ "c-cownose-any-legal": "Sirve cualquier pez que se pueda jugar legalmente en ese punto de inmersión; no tiene que ser un pez que solo pueda ir allí. Pagas su coste y sigues sus reglas de colocación.",
+ "c-clown-anemonefish": "Solo cuentan las crías: con exactamente 2 crías sobre este pez, puntúa, independientemente de los huevos o el banco que también tenga.",
+ "c-consume-from-hand": "Este beneficio consume un pez más corto de tu mano: colócalo debajo de este pez. No puede colocar el pez debajo de otro pez de tu océano, y el pez colocado debajo solo tiene que ser más corto; sus zonas no importan.",
+ "c-devil-ray-same-slot": "Ambas crías pueden ir en la misma casilla.",
+ "c-manta-instant-school": "Puedes poner todas las 3 crías en la misma casilla para formar un banco de una vez, siempre que esa casilla no tenga ya un banco.",
+ "c-grideye-bottom-row": "Coloca 1 huevo sobre cada pez de la fila inferior de tu tablero de jugador que no tenga ya un huevo.",
+ "c-sardine-order": "Tú eliges el orden de los beneficios de huevo y de eclosión, y puedes eclosionar un huevo que acabas de poner con esta carta.",
+ "c-sargassum-partial": "Puedes usar todo el beneficio o parte de él, así que puedes consumir solo 1 pez de tu mano (o ninguno).",
+ "c-snipe-eel-egg": "El huevo puede ir sobre cualquier pez de tu tablero de jugador que no tenga ya un huevo, no solo sobre este.",
+ "c-dwarf-lanternshark-only": "Solo puedes elegir entre peces bioluminiscentes, pero el pez que juegues también puede tener otros rasgos.",
+ "c-sixgill-sawshark": "Al final de la partida ganas 1 cría y colocas 1 carta de tu mano debajo de cualquier pez de tu océano; no es una cría por cada carta colocada debajo.",
+ "c-netdevil-any-site": "El coral puede ir en cualquier punto de inmersión, y cada jugador elige el suyo.",
+ "m-forage-egg": "Un pez forrajero impreso en el tablero de jugador es un pez, así que puede tener 1 huevo como cualquier otro pez.",
+ "m-forage-covered": "Puedes jugar un pez más largo encima de este pez forrajero. Una vez cubierto, cuenta como un pez debajo del pez de encima, incluso para los costes de consumir y para las habilidades que cuentan los peces debajo de un pez."
+};
