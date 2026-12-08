@@ -1,5 +1,5 @@
 export default {
- "language": "sr",
+ "language": "sr-Latn",
  "texts": {
   "150 cm or more": "150 cm ili više",
   "50 to 149 cm": "od 50 do 149 cm",

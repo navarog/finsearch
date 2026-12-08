@@ -18,6 +18,6 @@ export default [
   { code: "pl", name: "polski", english: "Polish", rulings: true, state: "shipped", offer: "Ta strona jest także w języku polski, jako tłumaczenie maszynowe." },
   { code: "pt-br", name: "português (Brasil)", english: "Brazilian Portuguese", rulings: true, state: "shipped", offer: "Este site também está em português (Brasil), como tradução automática." },
   { code: "pt-pt", name: "português europeu", english: "European Portuguese", rulings: true, state: "shipped", offer: "Este site também está em português europeu, como tradução automática." },
-  { code: "sr", name: "српски", english: "Serbian", rulings: true, state: "shipped", offer: "Ovaj sajt je dostupan i na jeziku српски, kao mašinski prevod." },
+  { code: "sr", name: "srpski", english: "Serbian", rulings: true, state: "shipped", offer: "Ovaj sajt je takođe na srpskom, kao mašinski prevod." },
   { code: "sv", name: "svenska", english: "Swedish", rulings: true, state: "shipped", offer: "Den här webbplatsen finns också på svenska, som maskinöversättning." },
 ];

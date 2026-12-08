@@ -322,7 +322,7 @@ The site is in English and can be shown in fourteen more languages:
 | polski | Polish | `pl` | shipped | 0 of 284 | 71 |
 | português (Brasil) | Brazilian Portuguese | `pt-br` | shipped | 0 of 284 | 0 |
 | português europeu | European Portuguese | `pt-pt` | shipped | 0 of 284 | 38 |
-| српски | Serbian | `sr` | shipped | 0 of 284 | 1 |
+| srpski | Serbian | `sr` | shipped | 0 of 284 | 1 |
 | svenska | Swedish | `sv` | shipped | 0 of 284 | 92 |
 
 **Each is a machine translation that no person has read.** A script checked
@@ -337,6 +337,14 @@ usual name in the language, the file gives it, with the credit
 species' usual name in this language, from Wikidata". Every other fish keeps
 its English name, unmarked. The last column of the table counts the fish
 with such a name. The latin name is the same in every language.
+
+**Serbian is written in Latin letters.** Its file says
+`language: "sr-Latn"`, while its code, and so the file's name, stay `sr`.
+The page hands that tag to the browser's own rules, which then write in
+Latin letters too: a list of words is joined by "i", where the tag `sr`
+alone gives the Cyrillic "и". The language's name in the picker and the
+first visit's line are marked with the entry's code (`lang="sr"`); the
+page, once Serbian is shown, with the file's tag (`lang="sr-Latn"`).
 
 **The two states.** A language is `shipped` while its file leaves at most 2
 in 100 of the card texts in English, and `listed` over that. The count is of
