@@ -3,11 +3,12 @@
 // wide as it is in English, and the card cuts off what reaches outside it:
 // a long word ran out at the card's right edge, and a text that made the
 // column taller than the card lost its last symbol at the card's foot. The
-// column's words now take a smaller letter until everything is inside.
+// column's words now take a smaller letter until everything is inside, and
+// are measured again when the card's width changes or a font has come.
 //
 // The site ships English only, so the texts here are made up and live in
 // this file: a language (e2e/made-up-language.mjs answers for its file)
-// that says nothing but the abilities of four cards, in placeholder words.
+// that says nothing but the abilities of six cards, in placeholder words.
 // Runs at 1280x800 and 390x844.
 import { readFileSync } from "node:fs";
 import { test, expect, expectHealthyPage, pageAtRest } from "./fixtures.mjs";
@@ -20,6 +21,9 @@ const idOf = (name) => cards.find((card) => card.name === name).id;
 // letter and fits at a smaller one, and one that no letter holds.
 const LONG = "loremipsumdolorsit";
 const LONGER = "loremipsumdolorsitametconsecteturadipiscingelit";
+// One that is only a little wider than its place: how much smaller a letter
+// it needs changes with the card's width.
+const NEARLY = "loremipsumdolor";
 
 const ABILITIES = {
   // Two boxes: the second one starts at "also, if".
@@ -32,6 +36,12 @@ const ABILITIES = {
   // this card's column is exactly as tall as the card.
   "Bluering Angelfish":
     "[FishEgg] also, if lorem ipsum dolor sit [PurpleCoral][PurpleCoral][PurpleCoral] amet lorem ipsum dolor sit amet: [ConsumeFish1]",
+  // Two boxes, and a word that takes another letter in a window of another width.
+  Daggertooth: `[Discard] also, if ${NEARLY} [GreenCoral][GreenCoral][GreenCoral]: [DrawCard]`,
+  // Two boxes, and the first so tall that the two are taller than the column;
+  // the second holds little, so everything in it stays inside it.
+  "Atlantic Thornyhead":
+    "lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore [ConsumeFish1] also, if [FishEgg]",
 };
 
 const file = {
@@ -61,7 +71,8 @@ const inTheLanguage = async (page, name) => {
 /**
  * Where the ability of a card stands: every line of its texts that is not
  * inside its box (the `.ability` around it) or not inside the card, and
- * every symbol that is not inside the card. A line is as high as the text's
+ * every symbol that is not inside the card. The card is what it shows: it
+ * cuts at the inner edge of its border. A line is as high as the text's
  * line height: the box the browser gives a line of letters is a little
  * higher than that. With `word`: on how many lines that word stands, how
  * wide it is at the full letter and how wide its place is.
@@ -71,7 +82,10 @@ const abilityOf = (card, word = null) =>
     const column = card.querySelector(".ability-container");
     const inside = (piece, box) =>
       piece.left >= box.left - 0.5 && piece.right <= box.right + 0.5 && piece.top >= box.top - 0.5 && piece.bottom <= box.bottom + 0.5;
-    const whole = card.getBoundingClientRect();
+    const frame = card.getBoundingClientRect();
+    const whole = { left: frame.left + card.clientLeft, top: frame.top + card.clientTop };
+    whole.right = whole.left + card.clientWidth;
+    whole.bottom = whole.top + card.clientHeight;
     const found = { linesOutsideTheirBox: [], linesOutsideTheCard: [], symbolsOutsideTheCard: [], letter: column.style.getPropertyValue("--ability-letter") };
     const walker = document.createTreeWalker(column, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -143,6 +157,54 @@ test("an ability whose words take more lines than the English ones keeps every w
   expect(outside(ability)).toEqual(NOTHING_OUTSIDE);
   // The symbol after the colon is the last thing in the column: the one the card used to cut off.
   await expect(card.locator(".ability.also-if img").last()).toHaveAttribute("alt", "ConsumeFish1");
+  expectHealthyPage(page);
+});
+
+test("two boxes that are taller than the column together keep every word and symbol inside the card", async ({ page }) => {
+  const card = await inTheLanguage(page, "Atlantic Thornyhead");
+  const ability = await abilityOf(card);
+  expect(outside(ability)).toEqual(NOTHING_OUTSIDE);
+  // The test's own ground: at the full letter the two boxes are taller than the column.
+  expect(Number(ability.letter), "the letter the column took").toBeLessThan(1);
+  await expect(card.locator(".ability.also-if img").last()).toHaveAttribute("alt", "FishEgg");
+  expectHealthyPage(page);
+});
+
+test("the ability is fitted again when the window's width changes", async ({ page }) => {
+  // The letter a text takes depends on the card's width. The other width is
+  // one where this word needs another letter than at the first, and one that
+  // the browser does not answer by saying that its fonts have come: it does
+  // at some changes of width, and that alone fits the cards again.
+  const own = page.viewportSize();
+  const other = { width: own.width > 1000 ? 1366 : 480, height: own.height };
+  const name = "Daggertooth";
+  const fitted = async (letter) => {
+    await expect.poll(async () => (await abilityOf(cardNamed(page, name), NEARLY)).letter, { message: "the letter after the change of width" }).toBe(letter);
+    await settled(page);
+    return abilityOf(cardNamed(page, name), NEARLY);
+  };
+  // What a page loaded at each of the two widths takes.
+  const atOwn = await abilityOf(await inTheLanguage(page, name), NEARLY);
+  expect(atOwn.wordAtTheFullLetter, "the word at the full letter, against the room of a line").toBeGreaterThan(atOwn.placeOfALine);
+  await page.setViewportSize(other);
+  await page.reload();
+  await expect(cardNamed(page, name)).toBeVisible();
+  await settled(page);
+  const atOther = await abilityOf(cardNamed(page, name), NEARLY);
+  // The test's own ground: the two widths take different letters.
+  expect(atOther.letter, "the letter at the other width, against the one at the first").not.toBe(atOwn.letter);
+  expect(outside(atOther)).toEqual(NOTHING_OUTSIDE);
+  // The same page, taken to the first width and back with no reload.
+  await page.evaluate(() => {
+    window.fontsCame = 0;
+    document.fonts.addEventListener("loadingdone", () => (window.fontsCame += 1));
+  });
+  await page.setViewportSize(own);
+  expect(outside(await fitted(atOwn.letter))).toEqual(NOTHING_OUTSIDE);
+  await page.setViewportSize(other);
+  expect(outside(await fitted(atOther.letter))).toEqual(NOTHING_OUTSIDE);
+  // The test's own ground: it was the width that fitted the card again.
+  expect(await page.evaluate(() => window.fontsCame), "times the browser said its fonts had come").toBe(0);
   expectHealthyPage(page);
 });
 
