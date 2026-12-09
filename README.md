@@ -376,6 +376,12 @@ unmarked.
 translate, each with its entry of the list, and are not edited by hand: a
 file is replaced whole, and so is the list. A correction comes through the
 form (see "A better translation"), not as an edit of a file here.
+`test/language-files.sha256` holds the SHA-256 of every file under
+`public/i18n/`, and `test/language-sums.test.mjs` fails on a file that was
+changed, is gone or is not in that list, with a message that says where a
+correction goes. After the files were made again, a maintainer runs
+`node scripts/language-sums.mjs`, which writes the list anew (with `--check`
+it only compares), and commits the list with the files.
 
 The rest of this section says how it works: the lookup, the files, the
 picker, what is kept, a first visit, the note on a card that says which of
