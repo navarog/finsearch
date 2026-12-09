@@ -31,10 +31,10 @@ concurrency:
 # Expected since, and not measured on GitHub yet:
 #   build          about a minute and a half: everything else as above, with the upload
 #                  of the built site in the place of the browser's set-up
-#   browser-tests  about five minutes for the slowest shard (see the job)
+#   browser-tests  about five and a half minutes for the slowest shard (see the job)
 #   deploy         18s, as it took on 9 Dec 2026
-# so a push is expected to have its check about six and a half minutes later, when no
-# job has to wait for a runner.
+# so a push is expected to have its check about seven minutes later, when no job has to
+# wait for a runner.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -92,12 +92,13 @@ jobs:
   # test/ci-browser-shards.test.mjs holds the list to 1, 2, 3 and so on.
   #
   # Three, the fewest with which the slowest shard's job is expected to stay under six
-  # minutes. Timed on 9 Dec 2026 on another machine, which took 7m 31s over the tests the
-  # workflow's run of that day took 11m 10s over: the three shards, with the tests added
-  # since, took 2m 7s, 2m 28s and 2m 17s, two tests at a time as here. At the workflow's
-  # speed that is expected to be about three and three quarter minutes for the slowest,
-  # and its job about a minute more for its set-up, most of it npm ci. With two shards
-  # the slower one was expected to take six minutes of tests alone.
+  # minutes. Timed on 9 Dec 2026 on another machine, two tests at a time as here: the
+  # whole list took 7m 30s, and the three shards by themselves 2m 7s, 2m 28s and 2m 17s.
+  # Of the time of all the tests in the whole run, the second shard's took 39 hundredths.
+  # The workflow's run of 9 Dec took 11m 10s over the list as it was then, so the second
+  # shard is expected to take about four and a half minutes, and its job about a minute
+  # more for its set-up, most of it npm ci. With two shards the slower one was expected
+  # to take over six minutes of tests alone.
   #
   # GitHub's machines differ (the run of 8 Dec had 18 tests fewer than the one of 9 Dec
   # and took 6m 34s where that one took 11m 10s), and every pull request adds tests.
