@@ -180,6 +180,28 @@
     min-width: 28cqw;
     gap: 2cqw;
 
+    // The symbol for "all players" stands at the column's foot (.AllPlayers below), and
+    // the box of the ability in the column's middle. A box with a line more than the
+    // English ones is taller, and its last line came to lie under the symbol.
+    // fitAbility() in Card.jsx marks a column whose box reaches under the symbol, and
+    // the box then stands over the symbol's room: the 4cqw to the foot and the
+    // symbol's 9cqw, less the 5cqw the box leaves free at its own foot, and half a cqw
+    // more for a letter that reaches under its line. A box too tall for the column and
+    // that room keeps its height and reaches out at the column's top, where
+    // fitAbility() finds it and gives its words a smaller letter; it does the same
+    // for a box that comes to lie on the card's name up there.
+    &[data-players-room] {
+        justify-content: flex-end;
+
+        .ability {
+            flex-shrink: 0;
+
+            &:last-child {
+                margin-bottom: 8.5cqw;
+            }
+        }
+    }
+
     .ability {
         width: 100%;
         background-size: cover;
