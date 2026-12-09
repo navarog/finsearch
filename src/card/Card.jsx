@@ -285,7 +285,10 @@ const thingsOf = (part) => {
   const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
   for (let text = texts.nextNode(); text; text = texts.nextNode()) {
     const lineHeight = parseFloat(getComputedStyle(text.parentElement).lineHeight);
-    range.selectNodeContents(text);
+    // The whole text, by the two calls the title's measure above makes: the
+    // stand-in for a Range in the unit tests, which have no layout, has no others.
+    range.setStart(text, 0);
+    range.setEnd(text, text.length);
     for (const line of range.getClientRects()) {
       const higher = lineHeight ? Math.max(0, line.height - lineHeight) / 2 : 0;
       things.push({ left: line.left, right: line.right, top: line.top + higher, bottom: line.bottom - higher });
