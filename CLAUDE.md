@@ -150,7 +150,7 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 
 ## Footer
 
-- `src/footer/Footer.jsx` renders `SiteNote` (the links to the sister sites above the cards, visible at once) and `Footer` (after the last card, only once the whole list is shown, so infinite scroll does not push it away)
+- `src/footer/Footer.jsx` renders `SiteNote` (the links to the sister sites above the cards, visible at once) and `Footer` (after the last card, only once the whole list is shown, so infinite scroll does not push it away). A link of `SiteNote` stays whole where the row wraps (`.page-bar .site-note a` in `src/App.scss`): a link broken in two is not what lies at its own middle. `e2e/footer.spec.mjs` reads every link's box from 320 px wide to a desk, in English and in the tests' made-up language; try a change to the row at those widths
 - The notice "This is not an official Stonemaier Games app and has no official connection to Finspan" stands in the footer only, in the words of Wingsearch's footer: a plain line of its own, the last one before the "Analytics choice" link (on the published site the count's line stands between the two; see "Counting visits"). `e2e/footer.spec.mjs` checks that nothing above the cards says it
 - `src/footer/sites.json` is the shared list of the four card searches; keep it identical in wyrmsearch, finsearch and expeditions (`test/footer.test.mjs` pins it)
 - `e2e/footer.spec.mjs` checks the footer in the browser (`npm run build && npm run test:e2e`)

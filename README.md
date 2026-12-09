@@ -776,7 +776,12 @@ This section has moved here: [https://facebook.github.io/create-react-app/docs/t
 A short row of links above the cards and the footer after the last card link
 the other card searches. The footer also says that this is not an official
 Stonemaier Games app, in the words of Wingsearch's footer; nothing above the
-cards says it (`e2e/footer.spec.mjs` checks both).
+cards says it (`e2e/footer.spec.mjs` checks both). A link of the row above
+the cards stays whole where the row wraps (`.page-bar .site-note a` in
+`src/App.scss`): a link broken in two is not what lies at the middle of its
+own box, so a press there misses it. The same test file reads every link's
+box from 320 px wide to a desk, on a first visit, in English and in the
+tests' made-up language.
 `src/footer/sites.json` lists the four card searches (Wingspan, Wyrmspan,
 Finspan, Expeditions) with their addresses. The same file is in the
 wyrmsearch, finsearch and expeditions repos, and `test/footer.test.mjs`, also

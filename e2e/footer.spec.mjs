@@ -4,7 +4,10 @@
 // loaded) and the accessibility basics. Runs at 1280x800 and 390x844; see
 // playwright.config.mjs.
 import { existsSync, readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { test, expect, expectHealthyPage } from "./fixtures.mjs";
+import ships from "./languages.site.mjs";
+import { CODE, languageFile, madeUp, speak } from "./made-up-language.mjs";
 
 const SITE = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name;
 const SITES = JSON.parse(readFileSync(new URL("../src/footer/sites.json", import.meta.url), "utf8"));
@@ -138,6 +141,72 @@ test("footer links show a visible focus ring", async ({ page }) => {
   expect(outline.style).not.toBe("none");
   expect(outline.width).toBeGreaterThanOrEqual(2);
 });
+
+// ---- A sister link stays whole where the row wraps
+
+// The row above the cards holds the links to the sister sites and, at its
+// far end, the language picker, and it wraps on a phone. A link that is
+// broken between its words is not what lies at the middle of its own box,
+// so a press there misses it; the site's stylesheet keeps each link on one
+// line. Tried from the narrowest phone to a desk, on a first visit, with the
+// question about analytics still on the page, in English and in the tests'
+// made-up language, whose letters are wide and may be parted anywhere
+// (e2e/made-up-language.mjs).
+const WIDTHS = [320, 340, 360, 375, 390, 412, 430, 1280];
+
+/** The row above the cards: of each sister link its text, the lines it
+ * takes, whether its box is one line high, whether the link is what lies at
+ * the middle of that box and whether it lies on the picker; and whether the
+ * page scrolls sideways. */
+const rowAbove = (page) =>
+  page.evaluate(() => {
+    const picker = document.querySelector(".page-bar .language-button")?.getBoundingClientRect();
+    const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    return {
+      links: [...document.querySelectorAll(".page-bar .site-note a")].map((link) => {
+        const box = link.getBoundingClientRect();
+        // A link's pieces (the game's name, the words after it) have a box
+        // each: on one line they stand at one height.
+        const parts = [...link.getClientRects()].filter((part) => part.width > 0);
+        const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return {
+          text: link.textContent,
+          lines: new Set(parts.map((part) => Math.round(part.top))).size,
+          oneLineHigh: box.height < 1.5 * Math.max(...parts.map((part) => part.height)),
+          atItsMiddle: top === link || link.contains(top),
+          onThePicker: !!picker && parts.some((part) => meet(part, picker)),
+        };
+      }),
+      sideways: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+
+for (const language of [null, CODE]) {
+  test(`a sister link above the cards is one line high and lies at its own middle from 320 px wide to a desk, in ${language ? "a language with long words" : "English"}`, async ({ page }) => {
+    if (language) {
+      await speak(page, { file: languageFile() });
+      await page.goto(`./?lang=${language}`);
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+    }
+    const words = language ? madeUp("{game} cards") : "{game} cards";
+    const whole = SISTERS.map((s) => ({ text: words.replace("{game}", s.game), lines: 1, oneLineHigh: true, atItsMiddle: true, onThePicker: false }));
+    const { height } = page.viewportSize();
+    const seen = {};
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height });
+      // A first visit: the question is on the page, and the picker in the row.
+      await expect(page.locator(".consent-banner")).toBeVisible();
+      await expect(page.locator(".page-bar .language-button")).toHaveCount(ships.switch ? 1 : 0);
+      await page.locator(".page-bar").scrollIntoViewIfNeeded();
+      seen[`${width} px`] = await rowAbove(page);
+    }
+    // Every width at once: a failure shows each width at which something
+    // was wrong, by name, with what was read there.
+    const wrong = Object.entries(seen).filter(([, row]) => !isDeepStrictEqual(row, { links: whole, sideways: false }));
+    expect(Object.fromEntries(wrong)).toEqual({});
+    expectHealthyPage(page);
+  });
+}
 
 // WCAG relative luminance and contrast ratio.
 const luminance = ([r, g, b]) => {
