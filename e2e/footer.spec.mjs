@@ -314,6 +314,13 @@ test("what the footer says of a kept language is so: one name in this browser's 
   await expect(page.locator(".consent-banner")).toBeVisible();
   expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
   expectHealthyPage(page);
+  // A control for "nothing was asked of another host": a request that does
+  // carry the language to another host is stopped by this suite and is on
+  // that list. So the list was empty above because the page asked nothing,
+  // and it has stayed empty through the clearing and the reload.
+  const told = `https://elsewhere.example/?lang=${UNREAD}`;
+  await page.evaluate((address) => fetch(address, { mode: "no-cors" }).catch(() => {}), told);
+  await expect.poll(() => context.elsewhere).toEqual([told]);
 });
 
 test("in a browser that refuses to keep anything a choice lasts for the visit, and the footer's line is still so", async ({ page }) => {
