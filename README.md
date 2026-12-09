@@ -369,7 +369,10 @@ words, and one button. A press on it, a pick in the picker or an address
 that names the language (`?lang=fr`) shows the page in it. Three sentences
 of the interface stay English in every language: that the site is not an
 official app, whose the game is, and the line under the rulings, which says
-whose words they rest on. A card text that a file lacks is shown in English,
+whose words they rest on. One more is English for now, the footer's sentence
+on what is kept for a language (see "What is kept"): it was written after
+the files were made, and no file has it yet (`NOT_YET` in
+`test/language-files.test.mjs`). A card text that a file lacks is shown in English,
 as the English page draws it and with no mark to see (see "A text left in
 English").
 
@@ -541,6 +544,22 @@ choice like any other. A pick made before the answer is held in the address
 comes; the address then goes plain again. A language the site showed by
 itself is not a choice and is not kept, and neither is one that a link
 names. No cookie is written (`src/i18n/visitor.js`).
+
+The footer says it to the visitor in one sentence, after the notice and
+before the link to the settings, on a site whose page says that it has
+languages: "A language you choose is kept nowhere but in this browser, and
+the site sends it to no one else. Clearing this site's data in the browser
+removes what was kept." It holds in each case above: with the one name in
+`localStorage`, with the pick in the address before an answer, and in a
+browser that refuses to keep anything, where a choice lasts for the page
+view. The site has no code that takes the name out again; the browser's own
+clearing of the site's data does. Two things the sentence does not speak of:
+the page asks the site's own host for the files of the language it shows, as
+it asks for every other part of the page, and "Suggest a better translation"
+opens GitHub's form with the language in its address, at the visitor's own
+press. A change of what is kept or sent for a language is a change of this
+sentence, and the reverse; `e2e/footer.spec.mjs` holds its place and each of
+its three statements.
 
 **A first visit.** Without a choice the site looks at the browser's
 languages (`navigator.languages`), in the browser's order

@@ -5,9 +5,10 @@
 // playwright.config.mjs.
 import { existsSync, readFileSync } from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { test, expect, expectHealthyPage } from "./fixtures.mjs";
+import { test, expect, expectHealthyPage, keptInBrowser, KEPT_LANGUAGE, NOTHING_KEPT } from "./fixtures.mjs";
+import count from "./count.site.mjs";
 import ships from "./languages.site.mjs";
-import { CODE, languageFile, madeUp, speak } from "./made-up-language.mjs";
+import { CODE, UNREAD, languageFile, languageList, madeUp, sayEnglishOnly, sayMoreLanguages, speak } from "./made-up-language.mjs";
 
 const SITE = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name;
 const SITES = JSON.parse(readFileSync(new URL("../src/footer/sites.json", import.meta.url), "utf8"));
@@ -70,9 +71,10 @@ test("the notice stands in the footer and nowhere above the cards", async ({ pag
   const line = await notice.boundingBox();
   expect(line.y).toBeGreaterThan(last.y + last.height);
   // As on Wingsearch: a plain line of its own in the footer's own type, the
-  // last one before the link to the settings. (On the published site, where
-  // visits are counted without cookies, the count's line stands between the
-  // two: e2e/count.spec.mjs.)
+  // last one before what the site keeps for a language, where it has
+  // languages, and the link to the settings. (On the published site, where
+  // visits are counted without cookies, the count's line stands right after
+  // the notice: e2e/count.spec.mjs.)
   const style = await notice.evaluate((el) => {
     const own = getComputedStyle(el);
     const foot = getComputedStyle(el.closest("footer"));
@@ -85,9 +87,9 @@ test("the notice stands in the footer and nowhere above the cards", async ({ pag
     };
   });
   expect(style).toEqual({ display: "block", weight: "400", decoration: "none", likeTheFooter: true, emphasis: 0 });
-  const next = notice.locator("xpath=following-sibling::*[1]");
-  await expect(next.getByRole("button", { name: "Analytics choice" })).toBeVisible();
-  await expect(notice.locator("xpath=following-sibling::*")).toHaveCount(1);
+  const after = notice.locator("xpath=following-sibling::*");
+  await expect(after).toHaveText([...(ships.switch ? [KEPT_LANGUAGE] : []), /Analytics choice$/]);
+  await expect(after.last().getByRole("button", { name: "Analytics choice" })).toBeVisible();
   expectHealthyPage(page);
 });
 
@@ -207,6 +209,132 @@ for (const language of [null, CODE]) {
     expectHealthyPage(page);
   });
 }
+
+// ---- What is kept for a language
+
+// On a site that has languages besides English a visitor's choice of one is
+// kept in the browser (src/i18n/visitor.js), and the footer says so in one
+// line, where it speaks of counting and of the settings. These tests run
+// with the tests' made-up languages, whatever the site ships.
+const SITE_ANSWER = `${SITE}.analytics-choice`;
+const SITE_LANGUAGE = `${SITE}.language`;
+const keptLine = (page, text = KEPT_LANGUAGE) => footer(page).getByText(text, { exact: true });
+const withLanguages = async (page) => {
+  await sayMoreLanguages(page);
+  await speak(page, { file: languageFile(), languages: languageList() });
+};
+// A view whose list is short, so the footer is on the page at once.
+const shortList = async (page) => {
+  await page.goto(`./?${count.short}`);
+  await expect(footer(page)).toBeVisible();
+};
+const pickInPicker = async (page, code) => {
+  await expect(page.locator(".language-button")).toHaveCount(1);
+  await page.locator(".language-button").click();
+  const row = page.locator(`.language-panel .language-all .language-row[data-code="${code}"]`);
+  await expect(row).toHaveCount(1);
+  await row.click();
+  await expect(page.locator("html")).toHaveAttribute("lang", code);
+};
+
+test("on a first visit to a site with languages the footer says what is kept for one, in a line of its own that nothing covers", async ({ page }) => {
+  await withLanguages(page);
+  for (const size of [{ width: 1280, height: 800 }, { width: 1000, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size);
+    await shortList(page);
+    const where = `at ${size.width}x${size.height}`;
+    // The question about analytics is unanswered and on the page.
+    await expect(page.locator(".consent-banner")).toBeVisible();
+    const line = keptLine(page);
+    await expect(line, where).toHaveCount(1);
+    // After the notice, before the line with the links, as the count's line is.
+    await expect(footer(page).locator(".site-notice ~ *"), where).toHaveText([KEPT_LANGUAGE, /Analytics choice$/]);
+    await line.scrollIntoViewIfNeeded();
+    const seen = await line.evaluate((p) => {
+      const box = p.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      const [own, foot] = [getComputedStyle(p), getComputedStyle(p.closest("footer"))];
+      return {
+        tag: p.tagName,
+        atItsMiddle: top === p,
+        inTheWindow: box.left >= 0 && box.right <= window.innerWidth,
+        likeTheFooter: own.fontSize === foot.fontSize && own.color === foot.color && own.fontWeight === "400",
+        sideways: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    });
+    expect(seen, where).toEqual({ tag: "P", atItsMiddle: true, inTheWindow: true, likeTheFooter: true, sideways: false });
+  }
+  expectHealthyPage(page);
+});
+
+test("a site whose page does not say it has languages keeps nothing for one, and its footer has no such line", async ({ page }) => {
+  await sayEnglishOnly(page);
+  await shortList(page);
+  await expect(footer(page).getByText(NOTICE, { exact: true })).toBeVisible();
+  await expect(keptLine(page)).toHaveCount(0);
+  await expect(footer(page).getByText(/language/i)).toHaveCount(0);
+  // Control: the same page with the line that says it has languages.
+  await withLanguages(page);
+  await shortList(page);
+  await expect(keptLine(page)).toHaveCount(1);
+});
+
+test("what the footer says of a kept language is so: one name in this browser's storage, nothing asked of another host, gone with the site's data", async ({ page, context }) => {
+  await withLanguages(page);
+  await shortList(page);
+  await expect(keptLine(page)).toHaveCount(1);
+  expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
+  // A choice, and then an answer to the question: until the answer nothing
+  // is kept, and the address holds the choice.
+  await pickInPicker(page, UNREAD);
+  expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
+  expect(new URL(page.url()).searchParams.get("lang")).toBe(UNREAD);
+  await page.locator(".consent-banner .consent-choice").nth(1).click();
+  await expect(page.locator(".consent-banner")).toHaveCount(0);
+  // "Kept nowhere but in this browser": one name beside the answer's, no cookie, no other store.
+  await expect.poll(async () => (await keptInBrowser(page)).localStorage.length).toBe(2);
+  const kept = await keptInBrowser(page);
+  expect({ ...kept, localStorage: [...kept.localStorage].sort() }).toEqual({ ...NOTHING_KEPT, localStorage: [SITE_ANSWER, SITE_LANGUAGE].sort() });
+  expect(await page.evaluate((name) => localStorage.getItem(name), SITE_LANGUAGE)).toBe(UNREAD);
+  await expect.poll(() => new URL(page.url()).searchParams.get("lang")).toBe(null);
+  // The line is still there, in the language chosen.
+  await expect(keptLine(page, madeUp(KEPT_LANGUAGE))).toHaveCount(1);
+  // The choice holds through a reload.
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("lang", UNREAD);
+  // "The site sends it to no one else": nothing was asked of another host.
+  expect(context.elsewhere).toEqual([]);
+  // "Clearing this site's data in the browser removes what was kept": the
+  // browser's own clearing, and the site is English again and asks again.
+  const { origin } = new URL(page.url());
+  await (await context.newCDPSession(page)).send("Storage.clearDataForOrigin", { origin, storageTypes: "all" });
+  await page.reload();
+  await expect(footer(page)).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator(".consent-banner")).toBeVisible();
+  expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
+  expectHealthyPage(page);
+});
+
+test("in a browser that refuses to keep anything a choice lasts for the visit, and the footer's line is still so", async ({ page }) => {
+  // As a private window or a full store does: writing throws.
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("refused", "QuotaExceededError");
+    };
+  });
+  await withLanguages(page);
+  await shortList(page);
+  await page.locator(".consent-banner .consent-choice").nth(1).click();
+  await pickInPicker(page, UNREAD);
+  // Shown, and kept nowhere: not in this browser either.
+  await expect(keptLine(page, madeUp(KEPT_LANGUAGE))).toHaveCount(1);
+  expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
+  await page.reload();
+  await expect(footer(page)).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
+});
 
 // WCAG relative luminance and contrast ratio.
 const luminance = ([r, g, b]) => {
