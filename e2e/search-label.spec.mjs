@@ -17,10 +17,11 @@ import { test, expect, expectHealthyPage, pageAtRest } from "./fixtures.mjs";
 import ships from "./languages.site.mjs";
 
 // The widths of phones, both sides of every line that a stylesheet of the
-// three sites draws for the header (at 360, 390, 600, 700 and 750 px), and
-// tablets and small desks up to a desk: from 700 or 750 px a site draws the
-// panel narrower than the window, and the field beside the chips with it.
-const WIDTHS = [320, 340, 359, 360, 375, 389, 390, 412, 430, 480, 599, 600, 699, 700, 749, 750, 768, 820, 900, 1000, 1024, 1100, 1200, 1280];
+// three sites draws for the header (at 360, 390, 481, 600, 700, 750 and
+// 800 px), and tablets and small desks up to a desk: from 700 or 750 px a
+// site draws the panel narrower than the window, and the field beside the
+// chips with it.
+const WIDTHS = [320, 340, 359, 360, 375, 389, 390, 412, 430, 480, 481, 599, 600, 699, 700, 749, 750, 768, 799, 800, 820, 900, 1000, 1024, 1100, 1200, 1280];
 
 /** The header of the search panel, once the page has been drawn again: of
  * the label the lines it takes, how many px of its words are not shown,

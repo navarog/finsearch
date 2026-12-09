@@ -19,7 +19,7 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(new URL(`../${
 const SHARED = {
   "src/footer/Footer.css": "839748edfd6869139aed45a620dbc5d4ac9da437b211502778e65d2d113c6e50",
   "src/footer/Footer.jsx": "86c7c834b4a4dae8eeeefd8e35b6b24bbbbb6cffc38cd279e806ef3b37f12526",
-  "e2e/search-label.spec.mjs": "ad7b7543f255f6253b70080ab86b295e80cabfff5137239e451e4ed4b0248f44",
+  "e2e/search-label.spec.mjs": "85114090fca04b8d9a222e765af10b6ab9b61168412fcac545619209ccfbd63b",
 };
 
 // A test for each file, so that a run names every file that differs.
