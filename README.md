@@ -240,6 +240,12 @@ card's name, its latin name or a tag behind the name, and none is outside its
 box or the card, also when a tag's picture comes after everything else. Both
 checks read the cards with `e2e/standing.mjs`.
 
+`e2e/long-name.spec.mjs` checks every entry's name, in English and in every
+language the site ships: no name sets the latin name further down onto the
+fish's picture than an English name of two lines does, no line of a name
+reaches out of the name's place, and the tags stand behind its first line.
+It reads the cards with `e2e/standing.mjs` as well.
+
 **Visual comparison** of two builds, for example `main` and your branch.
 It takes the same screenshots of both, then writes
 `visual-diff-report/index.html` with the images side by side and the share
