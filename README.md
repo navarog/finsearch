@@ -82,7 +82,7 @@ after a reload, the footer link that asks again, the keyboard, and that the
 banner covers neither the search box nor the first row of cards. It runs a
 second time with the build shown as the published site, where every visit is
 counted without cookies and the question says so: there each page load sends
-the counter's stand-in the same request whatever the answer, and in both runs
+the counter's stand-in the same requests whatever the answer, and in both runs
 the browser keeps no cookie of any host and no name in any storage but the
 one the answer is kept under.
 `src/consent/` and that spec are the same in the three React repos;
@@ -101,7 +101,7 @@ nothing else is collected, or that nothing is sent after "Decline": a later
 
 `test/count.test.mjs` and `e2e/count.spec.mjs` check the count without
 cookies ("Counting visits" below). The data test runs the sender with
-stand-ins for the browser: the one request a page load sends, letter for
+stand-ins for the browser: the request for the visit, letter for
 letter; the host alone of the page a visitor came from; nothing on a local
 build, on a copy under another host name, inside a frame or without a count
 address; and that the count address stands in one place. The browser test
@@ -282,17 +282,22 @@ account of the site's owner. `src/count/count.mjs` is the whole of it; no
 script of the counter's is loaded.
 
 What the site sends, once for each page load, when the page is first seen:
+two requests, the visit and the page view.
 
 | | |
 |---|---|
-| To | `https://navarog-finsearch.goatcounter.com/count`, as a `POST` without a body |
+| The visit, to | `https://navarog-finsearch.goatcounter.com/count`, as a `POST` without a body |
 | `p=/` | that the site was opened; the same fixed word for every visitor |
 | `r=<host>` | only for a visitor who came from another site: that site's host and nothing after it (`https://boardgamegeek.com`). A sister card search is named by its address without its view |
 | `b=153` | only from an automated browser, which says that it is one; the counter does not count it |
+| The page view, to | `https://navarog.goatcounter.com/count`, a counter that the card searches share, as a `POST` without a body and without `r` |
+| `p=finsearch-view-list` | that the list of cards was opened; the same fixed words for every visitor, with the site's name in front because the counter is shared |
+| `e=true` | the counter's mark of an event |
+| `b=153` | only from an automated browser, as with the visit |
 
 Never sent: the page's address, the search, the filters, the fragment, the
 page's title, the screen size, and anything about what a visitor does on the
-page. The request is made so that the browser sends no cookie with it, keeps
+page. Each request is made so that the browser sends no cookie with it, keeps
 none from the answer, and names no referring page in its headers. The count
 sets no cookie and writes nothing to any storage of the browser.
 
@@ -314,13 +319,14 @@ preview and a copy of this repository published elsewhere count nothing.
 counted, and nothing else has to change: the tests pass with it and
 without it.
 
-**Page views are not counted today.** The line under it,
-`<meta name="count-views" content="" />`, is empty, and while it is empty
-nothing is sent for a page view. It is the place for the address of a second
-counter, one that keeps no sessions and is shared by the card searches. The
-day it holds that address, every page load also sends
+**Page views are counted too.** The line under it,
+`<meta name="count-views" content="https://navarog.goatcounter.com/count" />`,
+holds the address of a second counter, one that keeps no sessions and is
+shared by the card searches. So every page load also sends
 `p=finsearch-view-list&e=true` there. The name begins with the site's own
-because the counter is shared.
+because the counter is shared. Emptying the line (`content=""`) switches
+page views off: nothing is sent for one, the page no longer names a page
+view, and the tests pass either way.
 
 **What the page says** follows what is sent, and nothing else
 (`counting()` and `countLine()` in `src/count/count.mjs`). Where a count is
