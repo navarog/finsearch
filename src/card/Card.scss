@@ -201,6 +201,11 @@
             font-weight: normal;
             padding-left: 4cqw;
             text-wrap: balance;
+            // A text that is too long for its place takes a smaller letter, and at the
+            // smallest a word may break: fitAbility() in Card.jsx sets both.
+            font-size: calc(1em * var(--ability-letter, 1));
+            line-height: 1em;
+            overflow-wrap: var(--ability-long-word, normal);
         }
 
         .ability-text.bold {
