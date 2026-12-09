@@ -1,17 +1,19 @@
 // Choosing a language (README, "Languages"): the picker, what is kept of a
-// choice and when, and what a first visit is shown. The site ships English
-// only, and such a site has none of this: the first tests hold that. The
-// others make the page say that it has languages and answer the browser's
-// requests with made-up ones (e2e/made-up-language.mjs): one that was read,
-// which a site shows by itself to a browser that asks for it, one that has
-// shipped unread, which is offered in a line, one that is partly there, and
-// seventy more to fill the picker. Runs at 1280x800 and 390x844; what a
+// choice and when, and what a first visit is shown. The first tests hold
+// the build against what the site says it ships (e2e/languages.site.mjs),
+// and that a site whose page does not say it has languages has none of
+// this. The others make the page say that it has languages and answer the
+// browser's requests with made-up ones (e2e/made-up-language.mjs), whatever
+// languages the site has of its own: one that was read, which a site shows
+// by itself to a browser that asks for it, one that has shipped unread,
+// which is offered in a line, one that is partly there, and seventy more
+// to fill the picker. Runs at 1280x800 and 390x844; what a
 // first visit shows is tried at 1000x800, 768x1024 and 1280x720 as well,
 // and the panel is opened at the widths where the row it stands in wraps.
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import * as fixtures from "./fixtures.mjs";
 import {
   CODE,
@@ -24,11 +26,13 @@ import {
   languageList,
   madeUp,
   ofTheLanguage,
+  sayEnglishOnly,
   sayMoreLanguages,
   speak,
   watchingTag,
 } from "./made-up-language.mjs";
 import countSite from "./count.site.mjs";
+import ships from "./languages.site.mjs";
 import { SWITCH } from "../src/i18n/languages.mjs";
 
 const { test, expect, expectHealthyPage, pageAtRest, countRequests, ANALYTICS } = fixtures;
@@ -158,15 +162,25 @@ async function expectPanelAtButton(page, where) {
 }
 
 // ---------------------------------------------------------------------------
-// As the site ships: English only.
+// As the site ships: what its own file says (e2e/languages.site.mjs).
 
-test("the build ships without the line that says the site has languages, and with an empty list", async () => {
-  for (const page of ["public/index.html", "build/index.html"]) expect(read(page), page).not.toContain(SWITCH);
-  expect(read("build/i18n/languages.js").replace(/\/\/[^\n]*\n/g, "").trim()).toBe("export default [];");
+test("the build ships what the site says it ships: the line that says it has languages, the list, a file for each language, and no made-up one", async ({ page }) => {
+  const line = new RegExp(`<meta\\s+name="${SWITCH}"\\s+content="on"`);
+  for (const path of ["public/index.html", "build/index.html"]) expect(line.test(read(path)), path).toBe(ships.switch);
+  // The list as a browser reads it, by its own import() from the build, and
+  // the files beside it.
+  await open(page);
+  const list = await page.evaluate(async () => (await import(new URL("i18n/languages.js", document.baseURI).href)).default);
+  expect(list.map((entry) => ({ code: entry.code, state: entry.state, rulings: entry.rulings === true }))).toEqual(ships.languages);
+  expect(ships.switch).toBe(ships.languages.length > 0);
+  const files = ["languages.js", ...ships.languages.flatMap(({ code, rulings }) => (rulings ? [`${code}.js`, `${code}.rulings.js`] : [`${code}.js`]))];
+  expect(readdirSync(new URL("../build/i18n", import.meta.url)).sort()).toEqual(files.sort());
   for (const code of [CODE, UNREAD, PARTLY]) expect(existsSync(new URL(`../build/i18n/${code}.js`, import.meta.url)), code).toBe(false);
 });
 
 test("a site whose page does not say it has languages draws no picker and no line, keeps nothing and looks at no list", async ({ page }) => {
+  // The page as a site that ships English only has it: without the line.
+  await sayEnglishOnly(page);
   // The browser asks for a language, and a list that has it would be
   // answered: the page asks for neither.
   await browserAsksFor(page, [CODE, "en"]);
@@ -196,7 +210,9 @@ test("no made-up language can be reached on the build as it ships", async ({ pag
     await expectParams(page, {});
     await expectLanguage(page, "en");
     await expect(page.locator("body")).not.toContainText(/[Ａ-ｚ]/);
-    await expect(button(page)).toHaveCount(0);
+    // The picker is there on a site that has languages, and does not name it.
+    await expect(button(page)).toHaveCount(ships.switch ? 1 : 0);
+    if (ships.switch) await expect(button(page)).toHaveAccessibleName("Language: English");
     await pageAtRest(page);
   }
   expectHealthyPage(page);

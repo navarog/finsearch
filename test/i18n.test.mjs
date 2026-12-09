@@ -2,7 +2,7 @@
 // "Languages"): the lookup every text of the interface goes through, the
 // rules for `lang` in the address, the laying of a language's card texts
 // over the English ones, and the places that used to read English as a
-// pattern. The site itself ships English only; the browser tests
+// pattern. Whatever languages the site ships, the browser tests
 // (e2e/i18n.spec.mjs) run it in a made-up language.
 //
 // The same file in wyrmsearch, finsearch and expeditions. The shared files
@@ -41,14 +41,14 @@ const SHARED = {
   "src/i18n/files.js": "1e7db630236ee0b05aac5651c1c167d751d454ceb3901b3c76619d34a1e8ac41",
   "src/i18n/language.js": "51a9739897c6ac7556ff0a9e5807cdb912ad2c0559344e11370d6042fc30051c",
   "scripts/i18n-texts.mjs": "08f39bfa7eed2edd92bb2020568a58d59c85a0d253798e5325f8aa3ffaf6b217",
-  "e2e/made-up-language.mjs": "853810668d334deadeb62f5b0c74ad91ed7a0271aefba2ad69b3d5d4f465728a",
+  "e2e/made-up-language.mjs": "417399295c184a36f90005b3770c1d263a949758827f899fbe3262e7c7054fed",
   "src/i18n/languages.mjs": "54a2d85e8ecf9d2999a55481daf28aefdba72bd189d757ef654c129f4ef765c2",
   "src/i18n/visitor.js": "6aaf73a87937d47800ba8c78d0a8984561ee86885f7405054bff99257d0c134f",
   "src/i18n/LanguagePicker.jsx": "666a28ec1ab3269140b2f644cc2559dbc8bb61e20ae8da1f0f5ed22b2583520a",
   "src/i18n/FirstVisit.jsx": "ae2b6cfe6e8a1542def79a4e9e79ca1933a34be90fb36d3ac2309afbd236e3d4",
   "src/i18n/Languages.css": "b3eab5dfed283982d792c37a1806c4bed00c7e8e816eb35cd2fb73fa89ce75b6",
-  "e2e/language-choice.spec.mjs": "8520d7b830a21b1ddfc08ad07c40e8e38df90a801a3214076149a6ea28c0c62f",
-  "test/languages.test.mjs": "bc8e2644d575e67d2a57543cb23339d419cf7e8e7dead719fe1d4943db48ab56",
+  "e2e/language-choice.spec.mjs": "ca4ffa1d5415190c8c8ebf019899136e78c805388c0295d1710275bfcaaee893",
+  "test/languages.test.mjs": "ddfdbdac9de09b8260f48c869295b57b8f345be17f403519561e04a535890e7e",
   "src/note/note.mjs": "43631b15fa5f3a889dd1852c2a1c99e15fac5e4f618788e786e872836c5498c8",
   "src/note/useNote.js": "f6133c31821d72e740f832dec9f0b5a87033ae1035978bd1c6dc49c88f6d7e58",
   "src/i18n/provenance.mjs": "7a4ea68565fdb7928aa295c284d7f46ef8146bcc07415f31e8331ea8ebe9cb16",
@@ -56,7 +56,7 @@ const SHARED = {
   "src/i18n/Correction.jsx": "76156a44de5f5045da381fed32dc444c25bf32edc79384b01732d0689b2f6164",
   "src/i18n/TranslationNote.jsx": "b87aebd63df96cafbd5954e7f4c4ae93a90fc36b0d5b56db3e076a4f63601041",
   "src/i18n/TranslationNote.css": "ed2d466662dbb20f6c8ff6f3e6458b74227840b1215e436c1f8221e9e9929b13",
-  "e2e/translation-note.spec.mjs": "818a2acb0eb00630a614b0cde3900b603c2142dd143b2e3892f38da59700ada2",
+  "e2e/translation-note.spec.mjs": "8182aeca03e5437a579b64cd8b7c3c33c8290cc64b3c6540b26786923d87de99",
   "test/translation-note.test.mjs": "56cf9b84d237b4da35b8acdc7648d8b68ededd94387004d9e7b451bf9cee5a37",
   ".github/ISSUE_TEMPLATE/translation.yml": "31073dd8d366ff1cbb406ba3ef3c4d7bf9241003c1ffc0ede95e34057c8623d1",
 };
@@ -425,11 +425,17 @@ test("the page's title is nobody's to change: Google's tag reads it", () => {
   for (const { text } of texts) assert.notEqual(text, title);
 });
 
-test("the site ships no language but English", () => {
-  // The list of languages a visit can ask for (src/i18n/language.js).
-  const list = read("public/i18n/languages.js").replace(/^\s*\/\/.*$/gm, "").trim();
-  assert.equal(list, "export default [];");
-  assert.deepEqual(readdirSync(url("public/i18n")), ["languages.js"]);
+test("the site ships no language but those of its list, each in a file the browser can ask for", async () => {
+  // The list of languages a visit can ask for (src/i18n/language.js), and
+  // the files beside it; test/languages.test.mjs holds both against what
+  // the site says it ships.
+  const list = (await import(`data:text/javascript,${encodeURIComponent(read("public/i18n/languages.js"))}`)).default;
+  const codes = list.map((entry) => languageCode(entry.code));
+  assert.ok(codes.every(Boolean) && new Set(codes).size === codes.length, "each entry has a code of its own");
+  const languageFiles = readdirSync(url("public/i18n")).filter((name) => name !== "languages.js" && !name.endsWith(".rulings.js"));
+  assert.deepEqual(languageFiles.sort(), codes.map((code) => `${code}.js`).sort());
+  // Each file is one default export, as the browser's import() reads it.
+  for (const name of languageFiles) assert.equal(typeof (await import(`data:text/javascript,${encodeURIComponent(read(`public/i18n/${name}`))}`)).default, "object", name);
 });
 
 // ---- The count chips beside the search field (src/kinds/)

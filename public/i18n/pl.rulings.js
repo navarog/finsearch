@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Ta ikona oznacza: zagraj jedną rybę z ręki w pokazane miejsce, płacąc jej koszt jak zwykle. Zawsze jest to tylko jedna ryba, także na koniec gry; tylko ikona „bez kosztu” pozwala pominąć koszt.",
+ "c-bottom-row": "Zagraj rybę z ręki do dolnego rzędu swojej planszy oceanu, płacąc jej koszt jak zwykle.",
+ "c-under-this-one": "Ta zdolność liczy ryby pod tą rybą na koniec gry; sama nie pozwala tej rybie pożerać ryb po jej zagraniu. Zagranie jej na krótszych rybach umieszcza je pod nią (zakryta ryba pastewna się liczy): na przykład zagraj rybę na innej, a potem tę rybę na obu.",
+ "c-binocular-fish": "Na koniec gry połóż 1 jajo na każdej małej rybie w swoim oceanie (tylko 1 jajo na rybę). Korzyści na koniec gry rozpatruje się przed punktacją końcową.",
+ "c-cownose-any-legal": "Pasuje dowolna ryba, którą można zgodnie z zasadami zagrać w tym miejscu nurkowym; nie musi to być ryba, która może trafić tylko tam. Płacisz jej koszt i przestrzegasz jej zasad umieszczania.",
+ "c-clown-anemonefish": "Liczą się tylko młode: gdy na tej rybie są dokładnie 2 młode, ta ryba punktuje, niezależnie od tego, jakie jaja lub ławica również na niej są.",
+ "c-consume-from-hand": "Ta korzyść pożera krótszą rybę z twojej ręki: wsuń ją pod tę rybę. Nie może umieścić ryby pod inną rybą w twoim oceanie, a wsunięta ryba musi być tylko krótsza; jej strefy nie mają znaczenia.",
+ "c-devil-ray-same-slot": "Oba młode mogą trafić na to samo pole.",
+ "c-manta-instant-school": "Możesz położyć wszystkie 3 młode na tym samym polu, by od razu utworzyć ławicę, o ile na tym polu nie ma jeszcze ławicy.",
+ "c-grideye-bottom-row": "Połóż 1 jajo na każdej rybie w dolnym rzędzie swojej planszy oceanu, na której nie ma jeszcze jaja.",
+ "c-sardine-order": "Sam wybierasz kolejność korzyści jaja i wyklucia, i możesz wykluć jajo, które właśnie złożyłeś dzięki tej karcie.",
+ "c-sargassum-partial": "Możesz wykorzystać całą korzyść lub jej część, więc możesz pożreć tylko 1 rybę z ręki (lub żadnej).",
+ "c-snipe-eel-egg": "Jajo może trafić na dowolną rybę na twojej planszy, na której nie ma jeszcze jaja, nie tylko na tę.",
+ "c-dwarf-lanternshark-only": "Możesz wybierać tylko spośród ryb bioluminescencyjnych, ale zagrana ryba może mieć też inne cechy.",
+ "c-sixgill-sawshark": "Na koniec gry zdobywasz 1 młode i wsuwasz 1 kartę z ręki pod dowolną rybę w swoim oceanie; nie jest to jedno młode za każdą wsuniętą kartę.",
+ "c-netdevil-any-site": "Koral może trafić do dowolnego miejsca nurkowego, a każdy gracz wybiera własne.",
+ "m-forage-egg": "Ryba pastewna nadrukowana na planszy oceanu jest rybą, więc może mieć na sobie 1 jajo jak każda inna ryba.",
+ "m-forage-covered": "Możesz zagrać dłuższą rybę na tej rybie pastewnej. Po zakryciu liczy się ona jako ryba pod rybą leżącą na niej, także w przypadku kosztów pożarcia i zdolności liczących ryby pod rybą."
+};

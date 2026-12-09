@@ -1,12 +1,13 @@
-// The site in another language (src/i18n, README "Languages"). The site
-// ships English only, so the language here is made up and lives in the
-// tests: e2e/made-up-language.mjs builds it from the site's own texts and
-// cards and answers the browser's requests for its files. What is tested is
-// the plumbing: every text of the interface goes through the lookup, the
-// cards' texts are laid over the English ones, `lang` in the address follows
-// the rules, Google's tag learns nothing of the language, and the English
-// site asks for nothing new. Runs at 1280x800 and 390x844; the count chips
-// are tried at 1000x800 as well.
+// The site in another language (src/i18n, README "Languages"). The language
+// here is made up and lives in the tests, whatever languages the site ships
+// (e2e/languages.spec.mjs tries those): e2e/made-up-language.mjs builds it
+// from the site's own texts and cards and answers the browser's requests
+// for its files. What is tested is the plumbing: every text of the
+// interface goes through the lookup, the cards' texts are laid over the
+// English ones, `lang` in the address follows the rules, Google's tag
+// learns nothing of the language, and a visit in English asks for no
+// language's file. Runs at 1280x800 and 390x844; the count chips are tried
+// at 1000x800 as well.
 import { readdirSync, readFileSync } from "node:fs";
 import * as fixtures from "./fixtures.mjs";
 import { CODE, languageFile, languageTests, madeUp, madeUpCardText, rulingTexts, speak } from "./made-up-language.mjs";

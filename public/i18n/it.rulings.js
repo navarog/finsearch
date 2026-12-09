@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Questa icona significa giocare un pesce dalla tua mano nel posto indicato, pagandone normalmente il costo. È sempre un solo pesce, anche a fine partita; solo l'icona \"nessun costo\" ti permette di saltare il costo.",
+ "c-bottom-row": "Gioca un pesce dalla tua mano nella fila inferiore della tua plancia oceano, pagandone normalmente il costo.",
+ "c-under-this-one": "Questa abilità conta i pesci sotto questo pesce a fine partita; di per sé non permette a questo pesce di divorare pesci dopo che è stato giocato. Giocarlo sopra pesci più corti li mette sotto di esso (un pesce foraggio coperto conta): per esempio, gioca un pesce sopra un altro, poi questo pesce sopra entrambi.",
+ "c-binocular-fish": "A fine partita, metti 1 uovo su ciascun pesce piccolo del tuo oceano (solo 1 uovo per pesce). I benefici di fine partita avvengono prima del punteggio di fine partita.",
+ "c-cownose-any-legal": "Va bene qualsiasi pesce che possa essere giocato legalmente in quel sito d'immersione; non deve per forza essere un pesce che può andare solo lì. Paghi il suo costo e segui le sue regole di piazzamento.",
+ "c-clown-anemonefish": "Contano solo gli avannotti: con esattamente 2 avannotti su questo pesce, ottiene punti, qualunque uovo o banco ci sia anche sopra.",
+ "c-consume-from-hand": "Questo beneficio divora un pesce più corto dalla tua mano: mettilo sotto questo pesce. Non può mettere il pesce sotto un altro pesce del tuo oceano, e il pesce messo sotto deve solo essere più corto; le sue zone non contano.",
+ "c-devil-ray-same-slot": "Entrambi gli avannotti possono andare sullo stesso spazio.",
+ "c-manta-instant-school": "Puoi mettere tutti e 3 gli avannotti sullo stesso spazio per formare subito un banco, purché quello spazio non abbia già un banco.",
+ "c-grideye-bottom-row": "Metti 1 uovo su ciascun pesce nella fila inferiore della tua plancia oceano che non abbia già un uovo.",
+ "c-sardine-order": "Scegli tu l'ordine dei benefici uovo e schiusa, e puoi far schiudere un uovo che hai appena deposto con questa carta.",
+ "c-sargassum-partial": "Puoi usare tutto il beneficio o solo una parte, quindi puoi divorare anche solo 1 pesce dalla tua mano (o nessuno).",
+ "c-snipe-eel-egg": "L'uovo può andare su qualsiasi pesce della tua plancia che non abbia già un uovo, non solo su questo.",
+ "c-dwarf-lanternshark-only": "Puoi scegliere solo tra pesci bioluminescenti, ma il pesce che giochi può avere anche altri tratti.",
+ "c-sixgill-sawshark": "A fine partita ottieni 1 avannotto e metti 1 carta dalla tua mano sotto un pesce qualsiasi del tuo oceano; non è un avannotto per ogni carta messa sotto.",
+ "c-netdevil-any-site": "Il corallo può andare in qualsiasi sito d'immersione, e ogni giocatore sceglie il proprio.",
+ "m-forage-egg": "Un pesce foraggio stampato sulla plancia oceano è un pesce, quindi può ospitare 1 uovo come qualsiasi altro pesce.",
+ "m-forage-covered": "Puoi giocare un pesce più lungo sopra questo pesce foraggio. Una volta coperto, conta come un pesce sotto il pesce sopra di esso, anche per i costi di divorare e per le abilità che contano i pesci sotto un pesce."
+};

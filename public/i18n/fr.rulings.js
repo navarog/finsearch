@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Cette icône signifie : jouez un poisson de votre main à l'emplacement indiqué, en payant son coût normalement. Il s'agit toujours d'un seul poisson, y compris en fin de partie ; seule l'icône « sans coût » vous permet de ne pas payer le coût.",
+ "c-bottom-row": "Jouez un poisson de votre main dans la rangée inférieure de votre plateau océan, en payant son coût normalement.",
+ "c-under-this-one": "Ce pouvoir compte les poissons sous ce poisson en fin de partie ; il ne permet pas en lui-même à ce poisson de dévorer des poissons après avoir été joué. Le jouer par-dessus des poissons plus courts les place sous lui (un poisson fourrage recouvert compte) : par exemple, jouez un poisson par-dessus un autre, puis ce poisson par-dessus les deux.",
+ "c-binocular-fish": "En fin de partie, placez 1 œuf sur chaque petit poisson de votre océan (seulement 1 œuf par poisson). Les bonus de fin de partie s'appliquent avant le décompte de fin de partie.",
+ "c-cownose-any-legal": "N'importe quel poisson pouvant légalement être joué dans ce site de plongée convient ; il ne doit pas nécessairement s'agir d'un poisson qui peut uniquement aller là. Vous payez son coût et respectez ses règles de placement.",
+ "c-clown-anemonefish": "Seuls les alevins comptent : avec exactement 2 alevins sur ce poisson, il rapporte des points, quels que soient les œufs ou le banc également présents sur celui-ci.",
+ "c-consume-from-hand": "Ce bonus dévore un poisson plus court de votre main : glissez-le sous ce poisson. Il ne peut pas placer le poisson sous un autre poisson de votre océan, et le poisson glissé doit seulement être plus court ; ses zones n'ont pas d'importance.",
+ "c-devil-ray-same-slot": "Les deux alevins peuvent aller sur le même emplacement.",
+ "c-manta-instant-school": "Vous pouvez placer les 3 alevins tous sur le même emplacement pour former immédiatement un banc, à condition que cet emplacement n'ait pas déjà de banc.",
+ "c-grideye-bottom-row": "Placez 1 œuf sur chaque poisson de la rangée inférieure de votre plateau océan qui n'a pas déjà d'œuf.",
+ "c-sardine-order": "Vous choisissez l'ordre des bonus d'œuf et d'éclosion, et vous pouvez faire éclore un œuf que vous venez de pondre avec cette carte.",
+ "c-sargassum-partial": "Vous pouvez utiliser tout ou partie du bonus ; vous pouvez donc dévorer seulement 1 poisson de votre main (ou aucun).",
+ "c-snipe-eel-egg": "L'œuf peut aller sur n'importe quel poisson de votre plateau qui n'a pas déjà d'œuf, pas uniquement sur celui-ci.",
+ "c-dwarf-lanternshark-only": "Vous pouvez choisir uniquement parmi les poissons bioluminescents, mais le poisson que vous jouez peut aussi avoir d'autres attributs.",
+ "c-sixgill-sawshark": "En fin de partie, vous gagnez 1 alevin et glissez 1 carte de votre main sous n'importe quel poisson de votre océan ; il ne s'agit pas d'un alevin par carte glissée.",
+ "c-netdevil-any-site": "Le corail peut aller dans n'importe quel site de plongée, et chaque joueur choisit le sien.",
+ "m-forage-egg": "Un poisson fourrage imprimé sur le plateau océan est un poisson ; il peut donc accueillir 1 œuf comme n'importe quel autre poisson.",
+ "m-forage-covered": "Vous pouvez jouer un poisson plus long par-dessus ce poisson fourrage. Une fois recouvert, il compte comme un poisson sous le poisson du dessus, y compris pour les coûts pour dévorer et pour les pouvoirs qui comptent les poissons sous un poisson."
+};

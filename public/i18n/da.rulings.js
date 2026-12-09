@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Dette symbol betyder, at du spiller én fisk fra din hånd på det viste sted og betaler dens pris som normalt. Det er altid kun én fisk, også ved spillets slutning; kun symbolet \"ingen pris\" lader dig springe prisen over.",
+ "c-bottom-row": "Spil en fisk fra din hånd i den nederste række på din spillerplade, og betal dens pris som normalt.",
+ "c-under-this-one": "Denne evne tæller fiskene under denne fisk ved spillets slutning; den lader ikke i sig selv denne fisk æde fisk, efter at den er spillet. Når du spiller den oven på kortere fisk, kommer de under den (en dækket byttefisk tæller med): spil for eksempel en fisk oven på en anden, og spil derefter denne fisk oven på dem begge.",
+ "c-binocular-fish": "Læg ved spillets slutning 1 æg på hver lille fisk i dit hav (kun 1 æg på hver fisk). Fordele ved spillets slutning udløses før pointtællingen ved spillets slutning.",
+ "c-cownose-any-legal": "Enhver fisk, der lovligt må spilles på det dykkersted, kan bruges; det behøver ikke at være en fisk, der kun kan placeres der. Du betaler dens pris og følger dens placeringsregler.",
+ "c-clown-anemonefish": "Kun ungerne tæller: med præcis 2 unger på denne fisk giver den point, uanset hvilke æg eller hvilken stime der også er på den.",
+ "c-consume-from-hand": "Denne fordel æder en kortere fisk fra din hånd: læg den under denne fisk. Den kan ikke lægge fisken under en anden fisk i dit hav, og den fisk, der lægges under, skal kun være kortere; dens zoner er uden betydning.",
+ "c-devil-ray-same-slot": "Begge unger må placeres på samme plads.",
+ "c-manta-instant-school": "Du må placere alle 3 unger på samme plads for at danne en stime med det samme, så længe den plads ikke allerede har en stime.",
+ "c-grideye-bottom-row": "Læg 1 æg på hver fisk i den nederste række på din spillerplade, som ikke allerede har et æg.",
+ "c-sardine-order": "Du vælger rækkefølgen af æg- og udklækningsfordelene, og du må klække et æg, du lige har lagt med dette kort.",
+ "c-sargassum-partial": "Du må bruge alt eller en del af fordelen, så du må æde kun 1 fisk fra din hånd (eller ingen).",
+ "c-snipe-eel-egg": "Ægget kan lægges på en hvilken som helst fisk på din spillerplade, som ikke allerede har et æg, ikke kun på denne.",
+ "c-dwarf-lanternshark-only": "Du må kun vælge blandt selvlysende fisk, men den fisk, du spiller, må også have andre kendetegn.",
+ "c-sixgill-sawshark": "Ved spillets slutning får du 1 unge og lægger 1 kort fra din hånd under en hvilken som helst fisk i dit hav; det er ikke én unge for hvert kort, der lægges under.",
+ "c-netdevil-any-site": "Koralen kan placeres på et hvilket som helst dykkersted, og hver spiller vælger sit eget.",
+ "m-forage-egg": "En byttefisk, der er trykt på spillerpladen, er en fisk, så den kan have 1 æg ligesom enhver anden fisk.",
+ "m-forage-covered": "Du må spille en længere fisk oven på denne byttefisk. Når den er dækket, tæller den som en fisk under den øverste fisk, også i forhold til priser for at æde og evner, der tæller fisk under en fisk."
+};

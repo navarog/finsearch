@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Ez az ikon azt jelenti, hogy egy halat kijátszol a kezedből a jelzett helyre, a szokásos módon kifizetve a költségét. Mindig csak egy halról van szó, a játék végén is; csak a „nincs költség” ikon teszi lehetővé, hogy kihagyd a költséget.",
+ "c-bottom-row": "Játssz ki egy halat a kezedből az óceán-játékostáblád alsó sorába, a szokásos módon kifizetve a költségét.",
+ "c-under-this-one": "Ez a képesség a játék végén az e hal alatt lévő halakat számolja; önmagában nem teszi lehetővé, hogy ez a hal a kijátszása után halakat egyen meg. Ha rövidebb halakra játszod ki, azok alá kerülnek (a lefedett zsákmányhal is számít): például játssz ki egy halat egy másikra, majd ezt a halat mindkettőre.",
+ "c-binocular-fish": "A játék végén tegyél 1 ikrát az óceánod minden egyes kis halára (halanként csak 1 ikrát). A játék végi előnyök a játék végi pontozás előtt történnek.",
+ "c-cownose-any-legal": "Bármelyik hal megfelel, amelyet szabályosan ki lehet játszani arra a merülőhelyre; nem kell olyan halnak lennie, amely csak oda kerülhet. Kifizeted a költségét, és követed az elhelyezési szabályait.",
+ "c-clown-anemonefish": "Csak az ivadékok számítanak: ha pontosan 2 ivadék van ezen a halon, akkor pontot ér, függetlenül attól, milyen ikrák vagy raj van még rajta.",
+ "c-consume-from-hand": "Ez az előny egy rövidebb halat eszik meg a kezedből: csúsztasd be ez alá a hal alá. A halat nem teheti az óceánod egy másik hala alá, és a becsúsztatott halnak csak rövidebbnek kell lennie; a zónái nem számítanak.",
+ "c-devil-ray-same-slot": "Mindkét ivadék ugyanarra a helyre kerülhet.",
+ "c-manta-instant-school": "Mind a 3 ivadékot ugyanarra a helyre teheted, hogy egyszerre rajt alkoss, feltéve, hogy azon a helyen még nincs raj.",
+ "c-grideye-bottom-row": "Tegyél 1 ikrát az óceán-játékostáblád alsó sorában lévő minden egyes olyan halra, amelyen még nincs ikra.",
+ "c-sardine-order": "Te választod meg az ikra- és a kikelési előny sorrendjét, és kikeltheted azt az ikrát is, amelyet épp ezzel a kártyával raktál le.",
+ "c-sargassum-partial": "Az előnyt teljes egészében vagy részben is felhasználhatod, így akár csak 1 halat is megehetsz a kezedből (vagy egyet sem).",
+ "c-snipe-eel-egg": "Az ikrát a játékostábládon bármelyik olyan halra teheted, amelyen még nincs ikra, nem csak erre.",
+ "c-dwarf-lanternshark-only": "Csak biolumineszcens halak közül választhatsz, de a kijátszott halnak más jellemzői is lehetnek.",
+ "c-sixgill-sawshark": "A játék végén kapsz 1 ivadékot, és a kezedből 1 kártyát becsúsztatsz az óceánod bármelyik hala alá; nem minden egyes becsúsztatott kártyáért kapsz egy ivadékot.",
+ "c-netdevil-any-site": "A korall bármelyik merülőhelyre kerülhet, és mindegyik játékos maga választja ki a sajátját.",
+ "m-forage-egg": "Az óceán-játékostáblára nyomtatott zsákmányhal is hal, így bármelyik más halhoz hasonlóan 1 ikrát tarthat.",
+ "m-forage-covered": "Erre a zsákmányhalra kijátszhatsz egy hosszabb halat. Lefedés után a rajta lévő hal alatti halnak számít, a megevési költségek és a hal alatti halakat számoló képességek szempontjából is."
+};

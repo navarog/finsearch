@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Dieses Symbol bedeutet: Spiele einen Fisch aus deiner Hand an der gezeigten Stelle aus und bezahle wie üblich seine Kosten. Es ist immer nur ein Fisch, auch bei Spielende; nur das Symbol „kostenlos“ erlaubt dir, die Kosten zu überspringen.",
+ "c-bottom-row": "Spiele einen Fisch aus deiner Hand in die unterste Reihe deines Ozean-Spielertableaus aus und bezahle wie üblich seine Kosten.",
+ "c-under-this-one": "Diese Fähigkeit zählt bei Spielende die Fische unter diesem Fisch; sie selbst erlaubt diesem Fisch nicht, nach dem Ausspielen Fische zu fressen. Spielst du ihn auf kürzere Fische, kommen diese unter ihn (ein bedeckter Futterfisch zählt): Spiele zum Beispiel einen Fisch auf einen anderen und dann diesen Fisch auf beide.",
+ "c-binocular-fish": "Lege bei Spielende 1 Ei auf jeden kleinen Fisch in deinem Ozean (nur 1 Ei pro Fisch). Vorteile bei Spielende werden vor der Wertung bei Spielende abgehandelt.",
+ "c-cownose-any-legal": "Jeder Fisch, der regelgerecht an diesem Tauchplatz ausgespielt werden darf, ist erlaubt; es muss kein Fisch sein, der nur dort ausgespielt werden kann. Du bezahlst seine Kosten und befolgst seine Platzierungsregeln.",
+ "c-clown-anemonefish": "Nur die Jungfische zählen: Liegen genau 2 Jungfische auf diesem Fisch, bringt er Punkte, unabhängig davon, welche Eier oder welcher Schwarm ebenfalls auf ihm liegen.",
+ "c-consume-from-hand": "Dieser Vorteil frisst einen kürzeren Fisch aus deiner Hand: Schiebe ihn unter diesen Fisch. Er kann den Fisch nicht unter einen anderen Fisch in deinem Ozean legen, und der daruntergeschobene Fisch muss nur kürzer sein; seine Zonen spielen keine Rolle.",
+ "c-devil-ray-same-slot": "Beide Jungfische dürfen auf dasselbe Feld gelegt werden.",
+ "c-manta-instant-school": "Du darfst alle 3 Jungfische auf dasselbe Feld legen, um sofort einen Schwarm zu bilden, sofern auf diesem Feld noch kein Schwarm liegt.",
+ "c-grideye-bottom-row": "Lege 1 Ei auf jeden Fisch in der untersten Reihe deines Ozean-Spielertableaus, der noch kein Ei hat.",
+ "c-sardine-order": "Du wählst die Reihenfolge der Ei- und Schlüpf-Vorteile, und du darfst ein Ei schlüpfen lassen, das du gerade mit dieser Karte gelegt hast.",
+ "c-sargassum-partial": "Du darfst den Vorteil ganz oder teilweise nutzen, du darfst also auch nur 1 Fisch aus deiner Hand fressen (oder keinen).",
+ "c-snipe-eel-egg": "Das Ei kann auf einen beliebigen Fisch auf deinem Spielertableau gelegt werden, der noch kein Ei hat, nicht nur auf diesen.",
+ "c-dwarf-lanternshark-only": "Du darfst nur aus biolumineszenten Fischen wählen, aber der ausgespielte Fisch darf auch andere Merkmale haben.",
+ "c-sixgill-sawshark": "Bei Spielende erhältst du 1 Jungfisch und schiebst 1 Karte aus deiner Hand unter einen beliebigen Fisch in deinem Ozean; es gibt nicht je daruntergeschobener Karte einen Jungfisch.",
+ "c-netdevil-any-site": "Die Koralle kann an einen beliebigen Tauchplatz gelegt werden, und jeder Spieler wählt seinen eigenen.",
+ "m-forage-egg": "Ein auf dem Ozean-Spielertableau aufgedruckter Futterfisch ist ein Fisch, daher kann er wie jeder andere Fisch 1 Ei tragen.",
+ "m-forage-covered": "Du darfst einen längeren Fisch auf diesen Futterfisch spielen. Sobald er bedeckt ist, zählt er als Fisch unter dem oberen Fisch, auch für die Kosten zum Fressen und für Fähigkeiten, die Fische unter einem Fisch zählen."
+};
