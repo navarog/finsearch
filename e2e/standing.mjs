@@ -75,7 +75,7 @@ const look = (cards, { atTheFullLetter, whereItStood, nearer }) => {
     const marks = [...partsOf(".expansion-logo", "the expansion's mark"), ...partsOf(".corner-overlay.bottom-right", "the starter's corner")];
     const beside = [...partsOf(".cost", "the cost"), ...partsOf(".zones", "the zones")];
     const symbol = players?.getBoundingClientRect();
-    const found = { latin: card.querySelector(".latin").textContent.trim(), under: [], onTheName: [], outside: [], onAMark: [], nameOn: [], letter, lower, aside, brokeAWord: !!column.style.getPropertyValue("--ability-long-word") };
+    const found = { latin: card.querySelector(".latin").textContent.trim(), under: [], onTheName: [], outside: [], onAMark: [], nameOn: [], leftOfTheName: 100, letter, lower, aside, brokeAWord: !!column.style.getPropertyValue("--ability-long-word") };
     const lines = linesOf(column);
     const pictures = picturesOf(column);
     for (const piece of [...lines, ...pictures]) {
@@ -88,6 +88,9 @@ const look = (cards, { atTheFullLetter, whereItStood, nearer }) => {
     for (const piece of named) {
       for (const part of beside) if (into(piece, part)) found.nameOn.push(`${piece.what} on ${part.what} by ${into(piece, part)} px`);
       if (!inside(piece, whole)) found.nameOn.push(`${piece.what} outside the card`);
+      // What stands left of the piece in its rows, or the card's edge: how far from it.
+      const left = Math.max(whole.left, ...beside.filter((part) => Math.min(piece.bottom, part.bottom) - Math.max(piece.top, part.top) > 0.5 && part.right <= piece.left).map((part) => part.right));
+      found.leftOfTheName = Math.min(found.leftOfTheName, Math.round(((piece.left - left) / card.clientWidth) * 10000) / 100);
     }
     if (players) {
       // The box in the middle of the column's own room, as it stood before.
@@ -120,7 +123,10 @@ const asked = ({ atTheFullLetter = false, whereItStood = false, nearer = 0 } = {
  *   foot: the expansion's mark, or a starter card's corner.
  * - `nameOn`: every line of the name and of the latin name, and every tag,
  *   that lies on the card's cost or zones or is not inside the card: where
- *   a name that gave way to the ability must not come.
+ *   a name that gave way to the ability must not come. `leftOfTheName`: how
+ *   much is free between the name and what stands left of it in its rows
+ *   (the cost, the zones, else the card's edge), in hundredths of the
+ *   card's width.
  * - `letter`: the smaller letter the column took, "" for the full one, and
  *   `brokeAWord`: whether a word of it had to be broken.
  * - `lower`: how far the column came down to stand clear of the name, and

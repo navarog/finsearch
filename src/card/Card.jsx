@@ -335,8 +335,10 @@ const overTheName = (column) => {
 // that the tags end before the heading begins. Not where it would come onto
 // what stands left of it: the cost, say, or the card's edge. A hundredth of
 // the card's width stays free between the column and the name: a letter with
-// a mark above it is higher than its line. Says whether the column stands
-// clear of the name now; where it does not, nothing has moved.
+// a mark above it is higher than its line. And as much between a name that
+// gave way and what stands left of it: it is not to end at the cost's edge.
+// Says whether the column stands clear of the name now; where it does not,
+// nothing has moved.
 const LOWER = "--ability-lower";
 const ASIDE = "--name-aside";
 const hundredth = (px) => Math.ceil(px * 100) / 100;
@@ -345,6 +347,11 @@ const clearOfTheName = (column) => {
   if (!over) return true;
   const card = column.parentElement;
   const air = card.clientWidth / 100;
+  // No look at the symbol for all players here. As the cards are drawn, a
+  // box that reaches up to the tags also reaches under the symbol where it
+  // stands in the column's middle: its column is marked with ROOM and does
+  // not come this way (fitAbility). The tests of every entry hold that
+  // nothing ends under the symbol.
   const comesDown = () => {
     const boxes = column.querySelectorAll(".ability");
     const under = column.getBoundingClientRect().bottom - boxes[boxes.length - 1].getBoundingClientRect().bottom;
@@ -362,7 +369,7 @@ const clearOfTheName = (column) => {
     const parts = [...card.children].filter((part) => part !== over.name && part !== column).map((part) => part.getBoundingClientRect());
     const beside = (line) => parts.filter((part) => down(line, part) > 0.5 && part.right <= line.left).map((part) => part.right);
     const room = Math.min(...thingsOf(over.name).map((line) => line.left - Math.max(edge, ...beside(line))));
-    if (over.aside + air > room) return false;
+    if (over.aside + 2 * air > room) return false;
     over.name.style.setProperty(ASIDE, `${hundredth(over.aside + air)}px`);
     return true;
   };
@@ -440,13 +447,17 @@ const Card = ({ data }) => {
   // Before the card is painted, and again when its width changes or a font
   // has come: both move where a line breaks. And when the tags behind the
   // name have found their place (firstLineWidth): the column is fitted
-  // against them.
+  // against them. A picture whose file has not come yet is no wider than
+  // nothing: a tag behind the name, a symbol of the cost or of the ability.
+  // The column is fitted again when such a picture gets its size, so that it
+  // ends the same whichever file comes last.
   useLayoutEffect(() => {
     const column = abilityRef.current;
     const fit = () => fitAbility(column);
     fit();
     const resizeObserver = new ResizeObserver(fit);
     resizeObserver.observe(column);
+    for (const picture of column.parentElement.querySelectorAll("img")) if (!picture.complete) resizeObserver.observe(picture);
     columns.add(column);
     watchFonts();
     return () => {
