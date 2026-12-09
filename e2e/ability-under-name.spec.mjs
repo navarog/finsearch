@@ -23,7 +23,7 @@ import { test, expect, expectHealthyPage } from "./fixtures.mjs";
 import ships from "./languages.site.mjs";
 import { CODE, speak } from "./made-up-language.mjs";
 // How an ability stands to the card's name and to the rest of its card, by the layout.
-import { settled, standing, standingOfEach } from "./standing.mjs";
+import { settled, standing, standingOfEveryEntry as everyEntry } from "./standing.mjs";
 
 const cards = JSON.parse(readFileSync(new URL("../src/assets/cards.json", import.meta.url), "utf8"));
 // A card on the page is told by its latin name, which no language changes.
@@ -32,21 +32,6 @@ const entryNamed = (name) => cards.find((card) => card.name === name);
 const TAGS = ["Predator", "Bioluminescent", "Camouflage", "Electric", "Venomous"];
 const tagsOf = (card) => TAGS.reduce((sum, tag) => sum + (card[tag] || 0), 0);
 const MOST_TAGS = Math.max(...cards.map(tagsOf));
-
-/** Every entry, in the language of `lang` ("" is English), all drawn and at rest. */
-const everyEntry = async (page, lang) => {
-  await page.goto(lang ? `./?lang=${lang}` : "./");
-  const shown = page.locator(".cards-container .card");
-  await expect(shown.first()).toBeVisible();
-  // The list shows thirty entries more each time its end is reached.
-  const toTheEnd = async () => {
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    return shown.count();
-  };
-  await expect.poll(toTheEnd, { intervals: [100], timeout: 30_000, message: "the entries drawn" }).toBe(cards.length);
-  await settled(page);
-  return standingOfEach(shown);
-};
 
 /** What `all` says of `what`, by the card's English name. Nothing: {}. */
 const onTheCards = (all, what) => Object.fromEntries(all.filter((one) => one[what].length).map((one) => [nameOf[one.latin], one[what]]));

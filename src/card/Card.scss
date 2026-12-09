@@ -30,7 +30,10 @@
     .title {
         font-family: "Barlow Condensed";
         font-weight: 600;
-        font-size: 5.8cqw;
+        // A name too long for its place takes a smaller letter, and at the smallest a
+        // word may break: fitName() in Card.jsx sets both.
+        font-size: calc(5.8cqw * var(--name-letter, 1));
+        overflow-wrap: var(--name-long-word, normal);
         text-transform: uppercase;
         // Barlow Condensed in capitals runs a little wider than Panforte Pro did; without this,
         // names such as "Atlantic Bluefin Tuna" broke onto a second line under their icons.
