@@ -370,7 +370,8 @@ that names the language (`?lang=fr`) shows the page in it. Three sentences
 of the interface stay English in every language: that the site is not an
 official app, whose the game is, and the line under the rulings, which says
 whose words they rest on. A card text that a file lacks is shown in English,
-unmarked.
+as the English page draws it and with no mark to see (see "A text left in
+English").
 
 **The files are made outside this repository**, by the tools that
 translate, each with its entry of the list, and are not edited by hand: a
@@ -589,6 +590,25 @@ the English text" puts those texts, and no others, into English, marked
 is no room below, else at its right or its left. On a window with room on no
 side it lies over a part of its own card.
 
+**A text left in English.** A text of a card that the language's file does
+not carry is the English one. The page draws it as the English page does and
+says on its element that it is English, with `lang="en"` and `dir="ltr"`: a
+screen reader reads it as English, and a language written from right to left
+does not turn it. On this site that is an ability or a description. An "if
+activated" ability then stands under the English heading, in the two boxes
+English cuts it into, with its symbols named in English; under the
+language's heading it stood in one box, which was too tall for some cards.
+The catalogue tells it once, when it lays the language over the English card
+(`leftInEnglish` in `src/i18n/provenance.mjs`), and `textMarks` and
+`lookupFor` hand it to the card. Such a text has no note and no mark of one:
+the note names translations, and this is none. Three things are as they
+were: a text of symbols only, which is no language's and stands under the
+language's heading; a fish's English name (`NAMES` in
+`src/search/catalogue.js`), whose element holds the fish's symbols too, named
+in the language shown; and every element of the English page.
+`test/translation-note.test.mjs` holds the rule, and `e2e/i18n.spec.mjs`
+draws an ability with and without the language's text.
+
 A translated ruling says so in the note it already had ("Translated from the
 English ruling. The English text is the official one."), with one button for
 a better translation, and has "English original" under it, which shows the
@@ -708,10 +728,11 @@ German, which is listed, goes its own (no line, the tag in the picker, shown
 when picked); every other language is offered or picked, shown and read
 once.
 
-**Not here yet:** a mark on a text that is still English (a text a
-language's file lacks is shown in English, unmarked); and the layout for a
-language written from right to left (`dir` is set on `<html>`, and `ltr` on
-a text that is shown in English on purpose; nothing more). The line that names a ruling's source is put
+**Not here yet:** a mark to see on a text that is still English (a text a
+language's file lacks says that it is English to a screen reader, and shows
+nothing to the eye); and the layout for a language written from right to
+left (`dir` is set on `<html>`, and `ltr` on a text that is shown in English,
+on purpose or because the file lacks it; nothing more). The line that names a ruling's source is put
 together in `src/rulings/RulingItem.jsx` as it was (`Source`, a colon, the
 name, the date), with only the label looked up, so that the line under the
 link is drawn to the pixel as before; a language that writes another colon

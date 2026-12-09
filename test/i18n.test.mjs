@@ -51,13 +51,13 @@ const SHARED = {
   "test/languages.test.mjs": "ddfdbdac9de09b8260f48c869295b57b8f345be17f403519561e04a535890e7e",
   "src/note/note.mjs": "43631b15fa5f3a889dd1852c2a1c99e15fac5e4f618788e786e872836c5498c8",
   "src/note/useNote.js": "f6133c31821d72e740f832dec9f0b5a87033ae1035978bd1c6dc49c88f6d7e58",
-  "src/i18n/provenance.mjs": "7a4ea68565fdb7928aa295c284d7f46ef8146bcc07415f31e8331ea8ebe9cb16",
+  "src/i18n/provenance.mjs": "3571c9c00b70843a5d3a8c001f790ef95d4da3d9c139379569facd3ce4242357",
   "src/i18n/correction.mjs": "81180eba37372dab2b2267cd68b922d1b680a83189b3a0ebe7facf7f0859022f",
   "src/i18n/Correction.jsx": "76156a44de5f5045da381fed32dc444c25bf32edc79384b01732d0689b2f6164",
   "src/i18n/TranslationNote.jsx": "b87aebd63df96cafbd5954e7f4c4ae93a90fc36b0d5b56db3e076a4f63601041",
   "src/i18n/TranslationNote.css": "ed2d466662dbb20f6c8ff6f3e6458b74227840b1215e436c1f8221e9e9929b13",
   "e2e/translation-note.spec.mjs": "8182aeca03e5437a579b64cd8b7c3c33c8290cc64b3c6540b26786923d87de99",
-  "test/translation-note.test.mjs": "56cf9b84d237b4da35b8acdc7648d8b68ededd94387004d9e7b451bf9cee5a37",
+  "test/translation-note.test.mjs": "0737892a680d5f3b46b4ca77e4ba8da64996862c45075702d72792cf68333ce1",
   ".github/ISSUE_TEMPLATE/translation.yml": "31073dd8d366ff1cbb406ba3ef3c4d7bf9241003c1ffc0ede95e34057c8623d1",
 };
 

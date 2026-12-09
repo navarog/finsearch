@@ -12,7 +12,9 @@
 //       players' own wording, { ability: "the group's name" }
 // A text of the file that is in neither is the printed edition's, and
 // is never named. A text the file does not have is shown in English and
-// is not the note's business.
+// is not the note's business: it has no row in the note and no mark of
+// one. The page draws it as the English page does and says on its element
+// that it is English (`leftInEnglish`, `textMarks`, `lookupFor`).
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).
@@ -54,9 +56,28 @@ export function provenanceOf(over, kinds, also = {}) {
   return { named, printed };
 }
 
+// A text has a word when something of it is left without its symbols
+// ([Egg], [VP-2]): a text of symbols only is no language's, and no file
+// has one.
+const hasAWord = (text) => /\p{L}/u.test(String(text ?? "").replace(/\[[^[\]]{1,30}\]/g, " "));
+
+/**
+ * The texts of the entry `english` that a language's part for it (`over`)
+ * does not carry, so that the page shows the English words: the keys of
+ * `kinds` that `over` has no text for, under the key or under one that
+ * holds the same text (`also`), and whose English text (`text(english,
+ * key)`) has a word. `names` are the keys that are left out of it: a name
+ * that stays English is a name, and nothing says of it that it is English.
+ */
+export function leftInEnglish(english, over, { kinds, also = {}, text, names = [] }) {
+  return Object.keys(kinds).filter((key) => !names.includes(key) && !fieldsOf(key, also).some((field) => given(over, field)) && hasAWord(text(english, key)));
+}
+
 // What is known of an entry as it is shown, by the entry itself: the
 // catalogue of a language tells it once, and the page asks when it draws.
 const told = new WeakMap();
+// And its texts that are the English ones because the language has none.
+const leftOf = new WeakMap();
 
 /**
  * For a site's catalogue: `shown`, the entry `english` in a language, with
@@ -67,13 +88,21 @@ const told = new WeakMap();
  *   title         what the card is called in English, for the form
  *   lay(over)     the English entry with `over` laid over it, as the
  *                 catalogue does it
- * An entry none of whose texts is named is handed back as it is.
+ *   names         the keys of its names that stay English unsaid (see
+ *                 leftInEnglish)
+ * The texts the language does not carry are kept for the page too. An
+ * entry none of whose texts is named, and none of whose texts is left in
+ * English, is handed back as it is.
  */
-export function withNote(english, shown, over, { kinds, also = {}, text, title, lay }) {
+export function withNote(english, shown, over, { kinds, also = {}, text, title, lay, names = [] }) {
   const { named, printed } = provenanceOf(over, kinds, also);
-  if (!named.length) return shown;
-  // Never the English entry itself: English has no note.
+  const left = leftInEnglish(english, over, { kinds, also, text, names });
+  if (!named.length && !left.length) return shown;
+  // Never the English entry itself: English has no note, and nothing on
+  // the English page says that a text is English.
   const entry = shown === english ? { ...shown } : shown;
+  if (left.length) leftOf.set(entry, left);
+  if (!named.length) return entry;
   const record = {
     id: english.id,
     title,
@@ -92,6 +121,7 @@ export function withNote(english, shown, over, { kinds, also = {}, text, title, 
       for (const { key } of named) for (const field of fieldsOf(key, also)) delete rest[field];
       other = { ...lay(rest) };
       told.set(other, { ...record, english: true });
+      if (left.length) leftOf.set(other, left);
     }
     return other;
   };
@@ -103,24 +133,33 @@ export function withNote(english, shown, over, { kinds, also = {}, text, title, 
  * that has no note. */
 export const noteOf = (entry) => (entry && told.get(entry)) || null;
 
+// What an element says of a text that is English on a page in another
+// language: a screen reader reads it as English, and a language written
+// from right to left does not turn it.
+const ENGLISH = Object.freeze({ lang: "en", dir: "ltr" });
+
 /**
  * What the element that draws the text `key` of `entry` carries, to spread
- * on it: a mark by which the open note tints it, and, where the text is
- * shown in English on the visitor's wish, the language and direction of
- * English. Null for a text the note does not name.
+ * on it. For a text the note names: a mark by which the open note tints
+ * it, and, where the text is shown in English on the visitor's wish, the
+ * language and direction of English. For a text that is English because
+ * the language does not carry it: the language and direction of English,
+ * and no mark of the note, which does not name it. Null for every other
+ * text, and for every text of the English page.
  */
 export function textMarks(entry, key) {
   const record = noteOf(entry);
-  if (!record || !record.named.some((row) => row.key === key)) return null;
-  return record.english ? { "data-translation": key, lang: "en", dir: "ltr" } : { "data-translation": key };
+  if (record && record.named.some((row) => row.key === key)) return record.english ? { "data-translation": key, ...ENGLISH } : { "data-translation": key };
+  return entry && typeof entry === "object" && leftOf.get(entry)?.includes(key) ? ENGLISH : null;
 }
 
 const english = translator(null);
 
 /** The lookup to draw the text `key` of `entry` with: `t`, the one of the
- * language shown, unless the text is shown in English on the visitor's
- * wish. English words are found, split into sentences and named by
- * English rules. */
+ * language shown, unless the text is English on that page, on the
+ * visitor's wish or because the language does not carry it. English words
+ * are found, split into sentences and named by English rules, as on the
+ * English page. */
 export const lookupFor = (entry, key, t) => (textMarks(entry, key)?.lang ? english : t);
 
 // What a language's file as a whole says, worked out once for each file.
