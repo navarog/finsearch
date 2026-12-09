@@ -21,7 +21,7 @@ const SHARED = {
   "src/consent/Consent.css": "b366344a29f5c6d141d6a3e54c70184438d258d709d92d8a3533aa320c1a1dd2",
   "src/count/count.mjs": "5d917c65aa68c2daac1cca3115b6dc4db10eed80bbf94dbea2dd5ae0fd2ec5bf",
   "e2e/consent.spec.mjs": "c17aa159bbc22eb05052e7c461af45d835debd3ff35296f7af3ae5f387ff8a3d",
-  "e2e/count.spec.mjs": "2e221525d6a5c70bf3e2da6c496f9bc13b75631d99558e1d053773248dcc47cc",
+  "e2e/count.spec.mjs": "a4341916421b502fb55b64e01684499425a614af0325fd128b708cda15e3681b",
 };
 
 // Each site's Google Analytics measurement id, as public/index.html loaded it

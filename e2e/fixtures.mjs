@@ -81,6 +81,10 @@ export const SAID = {
   "no address": null,
 };
 
+/** What the footer says of a visitor's choice of a language, on a site whose page says that it has languages (src/footer/Footer.jsx). */
+export const KEPT_LANGUAGE =
+  "A language you choose is kept nowhere but in this browser, and the site sends it to no one else. Clearing this site's data in the browser removes what was kept.";
+
 /** The question's heading, where visits are counted without cookies and where they are not. */
 export const heading = (site) => (counts(site) === "no address" ? "May we count your visit?" : "May Google Analytics count your visit too?");
 
