@@ -345,7 +345,7 @@ const clearOfTheName = (column) => {
   const comesDown = () => {
     const boxes = column.querySelectorAll(".ability");
     const under = column.getBoundingClientRect().bottom - boxes[boxes.length - 1].getBoundingClientRect().bottom;
-    if (over.lower + air > under + 0.5) return false;
+    if (over.lower + air > under) return false;
     column.style.setProperty(LOWER, `${hundredth(over.lower + air)}px`);
     const marks = [...card.querySelectorAll(".expansion-logo, .corner-overlay.bottom-right")].map((mark) => mark.getBoundingClientRect());
     if (!marks.length || !thingsOf(column).some((thing) => marks.some((mark) => meet(thing, mark)))) return true;

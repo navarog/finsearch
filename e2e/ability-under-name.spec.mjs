@@ -139,10 +139,10 @@ test("a heading with more lines than any language has comes down under the tags,
 
 test("a second box with a line more than any language has keeps clear of the name", async ({ page }) => {
   // An ability of two boxes whose column is as tall as the card in English,
-  // on a card with two tags behind its name; the words of its second box
-  // take a line more than those of any language.
+  // on a card with two tags behind its name. Its second box has five lines
+  // at the full letter; no language's has more than four.
   const card = await inMadeUpWords(page, "Prickly Anglerfish", {
-    ability: "[FishEgg] also, if [PurpleCoral][PurpleCoral][PurpleCoral] lorem ipsum dolor sit amet lorem ipsum: [DrawCard]",
+    ability: "[FishEgg] also, if [PurpleCoral][PurpleCoral][PurpleCoral] lorem ipsum dolor sit amet lorem ipsum dolor sit amet: [DrawCard]",
   });
   // The test's own ground: at the full letter the column is taller than the card, and its heading lies on a tag.
   const atTheFullLetter = await standing(card, { atTheFullLetter: true, whereItStood: true });
@@ -195,12 +195,12 @@ test("a column that would come down onto a mark at the card's foot stays, and th
   expectHealthyPage(page);
 });
 
+// The shape of the four English cards that move: two boxes that fill the
+// card from its top to its foot, and two tags behind the name.
+const AS_TALL_AS_THE_CARD = ["Prickly Anglerfish", { ability: "[FishEgg] also, if [PurpleCoral][PurpleCoral][PurpleCoral] lorem ipsum dolor: [DrawCard]" }];
+
 test("a column as tall as the card cannot come down: the name gives way, at the full letter", async ({ page }) => {
-  // The shape of the four English cards that move: two boxes that fill the
-  // card from its top to its foot, and two tags behind the name.
-  const card = await inMadeUpWords(page, "Prickly Anglerfish", {
-    ability: "[FishEgg] also, if [PurpleCoral][PurpleCoral][PurpleCoral] lorem ipsum dolor: [DrawCard]",
-  });
+  const card = await inMadeUpWords(page, ...AS_TALL_AS_THE_CARD);
   // The test's own ground: where the name stood, the heading lies on a tag.
   expect((await standing(card, { whereItStood: true })).onTheName, "on the name where the name stood").not.toEqual([]);
   const ability = await standing(card);
@@ -240,5 +240,32 @@ test("a column whose long word had to be broken comes clear of the name like any
   expect(stood.brokeAWord, "a word of the column was broken").toBe(true);
   expect(stood.onTheName, "on the name where the name stood").not.toEqual([]);
   expectClear(await standing(card));
+  expectHealthyPage(page);
+});
+
+test("after a change of the window's width the column and the name stand as on a page opened at that width", async ({ page }) => {
+  // How far either moved is measured in pixels of the card as wide as it
+  // was: a card of another width needs another measure.
+  for (const [moved, name, words] of [
+    ["lower", ...WITH_ROOM_UNDER],
+    ["aside", ...AS_TALL_AS_THE_CARD],
+  ]) {
+    const { width, height } = page.viewportSize();
+    const card = await inMadeUpWords(page, name, words);
+    const before = parseFloat((await standing(card))[moved]);
+    await page.setViewportSize({ width: width - 60, height });
+    await settled(page);
+    const changed = await standing(card);
+    expectClear(changed);
+    // The test's own ground: the narrower card needs another measure.
+    expect(Math.abs(parseFloat(changed[moved]) - before), `pixels between the two widths' ${moved}`).toBeGreaterThan(0.1);
+    await page.reload();
+    await expect(card).toBeVisible();
+    await settled(page);
+    const opened = await standing(card);
+    expectClear(opened);
+    expect(Math.abs(parseFloat(changed[moved]) - parseFloat(opened[moved])), `pixels between ${moved} after the change and on a page opened so`).toBeLessThan(0.05);
+    await page.setViewportSize({ width, height });
+  }
   expectHealthyPage(page);
 });
