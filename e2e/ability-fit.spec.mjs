@@ -6,8 +6,9 @@
 // column's words now take a smaller letter until everything is inside, and
 // are measured again when the card's width changes or a font has come.
 //
-// The site ships English only, so the texts here are made up and live in
-// this file: a language (e2e/made-up-language.mjs answers for its file)
+// The texts here are made up and live in this file: none of them is a line
+// of a translation the site ships, so the test holds whatever the languages
+// say. They are a language (e2e/made-up-language.mjs answers for its file)
 // that says nothing but the abilities of six cards, in placeholder words.
 // Runs at 1280x800 and 390x844.
 import { readFileSync } from "node:fs";
