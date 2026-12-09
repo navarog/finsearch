@@ -789,13 +789,21 @@ test("the areas of the chips leave the search field, the arrow, Show all and the
   const [first, last] = [await areaOf(page, FIRST), await areaOf(page, LAST)];
   const [field, arrowBox] = [await searchBox(page).boundingBox(), await arrow.boundingBox()];
 
+  // The chips stand beside the field or, where a site gives the field a line
+  // of its own in a narrow window, under it.
+  const under = first.top > field.y + field.height - 0.5;
+
   // No chip is on top at the end of the field or at the edge of the arrow,
-  // over the whole height of the areas.
+  // over the whole height of the areas; under the field, none is on top
+  // along the field's foot, over the whole width of the areas.
   for (const y of [first.top + INSIDE, first.y, first.bottom - INSIDE]) {
-    expect(await chipAt(page, field.x + field.width - 1, y), `a chip at the end of the search field (y ${Math.round(y)})`).toBeNull();
+    if (!under) expect(await chipAt(page, field.x + field.width - 1, y), `a chip at the end of the search field (y ${Math.round(y)})`).toBeNull();
     expect(await chipAt(page, arrowBox.x + 1, y), `a chip at the edge of the arrow (y ${Math.round(y)})`).toBeNull();
   }
-  expect(first.left, "the first area begins after the search field").toBeGreaterThanOrEqual(field.x + field.width);
+  if (under)
+    for (const x of [first.left + INSIDE, first.x, last.x, Math.min(last.right, field.x + field.width) - INSIDE])
+      expect(await chipAt(page, x, field.y + field.height - 1), `a chip at the foot of the search field (x ${Math.round(x)})`).toBeNull();
+  else expect(first.left, "the first area begins after the search field").toBeGreaterThanOrEqual(field.x + field.width);
   expect(last.right, "the last area ends before the arrow").toBeLessThanOrEqual(arrowBox.x);
 
   // The question lies under the panel, clear of every area.
