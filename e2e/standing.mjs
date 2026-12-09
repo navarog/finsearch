@@ -27,7 +27,8 @@ export const settled = async (page) => {
  * - `nameOn`: every line of the name and of the latin name, and every tag,
  *   that lies on the card's cost or zones or is not inside the card: where
  *   a name that gave way to the ability must not come.
- * - `letter`: the smaller letter the column took, "" for the full one.
+ * - `letter`: the smaller letter the column took, "" for the full one, and
+ *   `brokeAWord`: whether a word of it had to be broken.
  * - `lower`: how far the column came down to stand clear of the name, and
  *   `aside`: how far the name went left for it; "" where they did not.
  * - With the symbol for "all players": `inTheMiddle`, how far the box's last
@@ -105,7 +106,7 @@ export const standing = (card, { atTheFullLetter = false, whereItStood = false, 
       const marks = [...partsOf(".expansion-logo", "the expansion's mark"), ...partsOf(".corner-overlay.bottom-right", "the starter's corner")];
       const beside = [...partsOf(".cost", "the cost"), ...partsOf(".zones", "the zones")];
       const symbol = players?.getBoundingClientRect();
-      const found = { latin: card.querySelector(".latin").textContent.trim(), under: [], onTheName: [], outside: [], onAMark: [], nameOn: [], letter, lower, aside };
+      const found = { latin: card.querySelector(".latin").textContent.trim(), under: [], onTheName: [], outside: [], onAMark: [], nameOn: [], letter, lower, aside, brokeAWord: !!column.style.getPropertyValue("--ability-long-word") };
       const lines = linesOf(column);
       const pictures = picturesOf(column);
       for (const piece of [...lines, ...pictures]) {

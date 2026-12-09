@@ -322,18 +322,18 @@ const overTheName = (column) => {
 };
 
 // A column that lies on the name comes clear of it without a smaller letter
-// where the card has the room, by one of two moves, the smaller one first.
-// The column comes down: its boxes stand in the middle of its room, and the
-// first one's margin (LOWER, Card.scss) sets them lower, so that the heading
-// stands under the tags. Not where a box would then reach out of the column
-// or under the players symbol, or a line come to lie on a mark at the card's
-// foot; a column as tall as the card has no room under it. Or the name gives
-// way, with its tags and the latin name: it stands left of the card's middle
-// (ASIDE), so that the tags end before the heading begins. Not where the
-// cost, the zones, the silhouette or the card's edge leave it too little
-// room for that. A hundredth of the card's width stays free between the two:
-// a letter with a mark above it is higher than its line. Says whether the
-// column stands clear of the name now; where it does not, nothing has moved.
+// where the card has the room. First the column comes down: its boxes stand
+// in the middle of its room, and the first one's margin (LOWER, Card.scss)
+// sets them lower, so that the heading stands under the tags. Only as far as
+// the column has room under its boxes, so that none is squeezed, and not
+// where a line would come to lie on a mark at the card's foot. A column as
+// tall as the card has no room under it. There the name gives way, with its
+// tags and the latin name: it stands left of the card's middle (ASIDE), so
+// that the tags end before the heading begins. Not where it would come onto
+// what stands left of it: the cost, say, or the card's edge. A hundredth of
+// the card's width stays free between the column and the name: a letter with
+// a mark above it is higher than its line. Says whether the column stands
+// clear of the name now; where it does not, nothing has moved.
 const LOWER = "--ability-lower";
 const ASIDE = "--name-aside";
 const hundredth = (px) => Math.ceil(px * 100) / 100;
@@ -343,27 +343,27 @@ const clearOfTheName = (column) => {
   const card = column.parentElement;
   const air = card.clientWidth / 100;
   const comesDown = () => {
+    const boxes = column.querySelectorAll(".ability");
+    const under = column.getBoundingClientRect().bottom - boxes[boxes.length - 1].getBoundingClientRect().bottom;
+    if (over.lower + air > under + 0.5) return false;
     column.style.setProperty(LOWER, `${hundredth(over.lower + air)}px`);
     const marks = [...card.querySelectorAll(".expansion-logo, .corner-overlay.bottom-right")].map((mark) => mark.getBoundingClientRect());
-    const onAMark = () => thingsOf(column).some((thing) => marks.some((mark) => meet(thing, mark)));
-    if (!sticksOut(column) && ![...column.querySelectorAll(".ability")].some(underPlayers) && !(marks.length && onAMark())) return true;
+    if (!marks.length || !thingsOf(column).some((thing) => marks.some((mark) => meet(thing, mark)))) return true;
     column.style.removeProperty(LOWER);
     return false;
   };
   const givesWay = () => {
-    // What the name may come up to on its left: the card's edge, or the
-    // cost, the zones or the silhouette where one stands left of a line of
-    // it. A hundredth of the card's width stays free there too, and comes
-    // before the one between the tags and the heading.
+    // What a line of the name may come up to on its left: the card's edge,
+    // or a part of the card that stands left of it in its rows.
     const edge = card.getBoundingClientRect().left + card.clientLeft;
-    const parts = [...card.querySelectorAll(".cost, .zones, .silhouette")].map((part) => part.getBoundingClientRect());
+    const parts = [...card.children].filter((part) => part !== over.name && part !== column).map((part) => part.getBoundingClientRect());
     const beside = (line) => parts.filter((part) => down(line, part) > 0.5 && part.right <= line.left).map((part) => part.right);
-    const room = Math.min(...thingsOf(over.name).map((line) => line.left - Math.max(edge, ...beside(line)) - air));
-    if (over.aside > room) return false;
-    over.name.style.setProperty(ASIDE, `${hundredth(Math.min(over.aside + air, room))}px`);
+    const room = Math.min(...thingsOf(over.name).map((line) => line.left - Math.max(edge, ...beside(line))));
+    if (over.aside + air > room) return false;
+    over.name.style.setProperty(ASIDE, `${hundredth(over.aside + air)}px`);
     return true;
   };
-  return over.lower <= over.aside ? comesDown() || givesWay() : givesWay() || comesDown();
+  return comesDown() || givesWay();
 };
 
 const fitAbility = (column) => {
