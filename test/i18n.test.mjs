@@ -38,7 +38,7 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).di
 
 const SHARED = {
   "src/i18n/i18n.mjs": "3f6489b6fb9c919ae68c1936c6cab45759647252b918473516b8b7ae8cb41a8e",
-  "src/i18n/files.js": "1e7db630236ee0b05aac5651c1c167d751d454ceb3901b3c76619d34a1e8ac41",
+  "src/i18n/files.js": "9f3f346ecf7853d2ceeeb39cda36aaa945dbc0e5c4639601978cb6ce41c6aa5a",
   "src/i18n/language.js": "51a9739897c6ac7556ff0a9e5807cdb912ad2c0559344e11370d6042fc30051c",
   "scripts/i18n-texts.mjs": "08f39bfa7eed2edd92bb2020568a58d59c85a0d253798e5325f8aa3ffaf6b217",
   "e2e/made-up-language.mjs": "417399295c184a36f90005b3770c1d263a949758827f899fbe3262e7c7054fed",
