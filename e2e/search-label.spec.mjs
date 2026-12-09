@@ -2,20 +2,25 @@
 // whole in every language the site has, from 320 px wide to a desk. A label
 // longer than its field ends in "…", and the field is as wide as the count
 // chips leave it; so in a narrow window the site gives the field a line of
-// its own, with the chips under it (src/search/Search.css or Search.scss).
+// its own, with the chips under it, and in a wider one a panel wide enough
+// for the label beside them (src/search/Search.css or Search.scss).
 //
 // Read in English and in every language of languages.site.mjs, not in the
 // tests' made-up language: in its wide letters a label is longer than a
 // phone's window, whatever the stylesheet does.
 //
 // Runs at 1280x800 and 390x844, with a mouse and with a finger, under which
-// the chips are larger; each test makes the window each of the eight widths
+// the chips are larger; each test makes the window each of the widths below
 // in turn. The same file in wyrmsearch, finsearch and expeditions.
 import { isDeepStrictEqual } from "node:util";
 import { test, expect, expectHealthyPage, pageAtRest } from "./fixtures.mjs";
 import ships from "./languages.site.mjs";
 
-const WIDTHS = [320, 340, 360, 375, 390, 412, 430, 1280];
+// The widths of phones, both sides of every line that a stylesheet of the
+// three sites draws for the header (at 360, 390, 600, 700 and 750 px), and
+// tablets and small desks up to a desk: from 700 or 750 px a site draws the
+// panel narrower than the window, and the field beside the chips with it.
+const WIDTHS = [320, 340, 359, 360, 375, 389, 390, 412, 430, 480, 599, 600, 699, 700, 749, 750, 768, 820, 900, 1000, 1024, 1100, 1200, 1280];
 
 /** The header of the search panel, once the page has been drawn again: of
  * the label the lines it takes, how many px of its words are not shown,
@@ -30,6 +35,10 @@ const header = (page) =>
     const input = head.querySelector(".search-summary input");
     const arrow = head.querySelector(".MuiAccordionSummary-expandIconWrapper");
     const chips = [...head.querySelectorAll(".kind-chip")];
+    // A window that has just changed its width can set the label moving (a
+    // site may animate what it changes there): it is read where it comes to
+    // rest.
+    await Promise.all(label.getAnimations().map((moving) => moving.finished.catch(() => {})));
     const words = document.createRange();
     words.selectNodeContents(label);
     const lines = [...words.getClientRects()].filter((line) => line.width > 0);
