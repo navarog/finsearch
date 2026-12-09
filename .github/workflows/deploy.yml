@@ -23,18 +23,18 @@ concurrency:
 # are about three times what the job is expected to take at its slowest, and no less
 # than ten minutes; the deploy job's has its reason beside it.
 #
-# Measured on 9 Dec 2026, in the two latest runs on main, when the browser tests were
-# still a step of the build job: that job took 12m 50s and 7m 37s, the browser tests
-# 11m 10s and 6m 34s of it (568 and 550 tests, two at a time) and everything else
+# Measured on 9 Dec 2026, in the runs on main of 9 and 8 Dec, when the browser tests
+# were still a step of the build job: that job took 12m 50s and 7m 37s, the browser
+# tests 11m 10s and 6m 34s of it (568 and 550 tests, two at a time) and everything else
 # 1m 40s and 1m 3s.
 #
 # Expected since, and not measured on GitHub yet:
 #   build          about a minute and a half: everything else as above, with the upload
 #                  of the built site in the place of the browser's set-up
-#   browser-tests  about five and a quarter minutes for the slowest shard (see the job)
+#   browser-tests  about five minutes for the slowest shard (see the job)
 #   deploy         18s, as it took on 9 Dec 2026
-# so a push is expected to have its check about seven minutes later, when no job has to
-# wait for a runner.
+# so a push is expected to have its check about six and a half minutes later, when no
+# job has to wait for a runner.
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -92,16 +92,16 @@ jobs:
   # test/ci-browser-shards.test.mjs holds the list to 1, 2, 3 and so on.
   #
   # Three, the fewest with which the slowest shard's job is expected to stay under six
-  # minutes. Timed on 9 Dec 2026 on another machine, which took 7m 31s over the whole
-  # list where the workflow's run of that day took 11m 10s: the three shards took 2m 32s,
-  # 2m 51s and 2m 16s, two tests at a time as here. At the workflow's speed that is
-  # expected to be about four and a quarter minutes for the slowest, and its job about a
-  # minute more for its set-up, most of it npm ci. With two shards the slower one was
-  # expected to take six minutes of tests.
+  # minutes. Timed on 9 Dec 2026 on another machine, which took 7m 31s over the tests the
+  # workflow's run of that day took 11m 10s over: the three shards, with the tests added
+  # since, took 2m 7s, 2m 28s and 2m 17s, two tests at a time as here. At the workflow's
+  # speed that is expected to be about three and three quarter minutes for the slowest,
+  # and its job about a minute more for its set-up, most of it npm ci. With two shards
+  # the slower one was expected to take six minutes of tests alone.
   #
-  # GitHub's machines differ (the run of the day before took 6m 34s over 550 of these
-  # 568 tests), and every pull request adds tests. When a shard's job takes much over six
-  # minutes, add a shard to the list.
+  # GitHub's machines differ (the run of 8 Dec had 18 tests fewer than the one of 9 Dec
+  # and took 6m 34s where that one took 11m 10s), and every pull request adds tests.
+  # When a shard's job takes much over six minutes, add a shard to the list.
   browser-tests:
     needs: build
     runs-on: ubuntu-latest
