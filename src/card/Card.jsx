@@ -263,11 +263,53 @@ const sticksOut = (column) => {
   });
 };
 
+// The symbol for "all players" stands at the column's foot, and the box that
+// holds it in the column's middle. What a box holds ends where the room at its
+// own foot begins. In a box with a line more than the English ones that is
+// under the symbol's top: the box's last line lies under the symbol. A column
+// marked with ROOM lets its box stand over the symbol's room (Card.scss).
+const ROOM = "data-players-room";
+const underPlayers = (box) => {
+  const players = box.querySelector(".AllPlayers");
+  return !!players && box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).paddingBottom) > players.getBoundingClientRect().top + 0.5;
+};
+
+// A box that stands over the symbol's room stands higher than in the column's
+// middle, and a tall one comes up beside the card's name: its first line would
+// lie on the tags that stand behind the name, or on a long latin name. The
+// words of such a column take a smaller letter too. A line is as high as its
+// line height; the box a browser gives a line of letters is a little higher.
+const thingsOf = (part) => {
+  const things = [...part.querySelectorAll("img")].map((picture) => picture.getBoundingClientRect());
+  const range = document.createRange();
+  const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+  for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+    const lineHeight = parseFloat(getComputedStyle(text.parentElement).lineHeight);
+    range.selectNodeContents(text);
+    for (const line of range.getClientRects()) {
+      const higher = lineHeight ? Math.max(0, line.height - lineHeight) / 2 : 0;
+      things.push({ left: line.left, right: line.right, top: line.top + higher, bottom: line.bottom - higher });
+    }
+  }
+  return things;
+};
+const onTheName = (column) => {
+  const name = column.parentElement.querySelector(".name");
+  if (!name || !column.hasAttribute(ROOM)) return false;
+  const named = thingsOf(name);
+  const meet = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+  return thingsOf(column).some((thing) => named.some((other) => meet(thing, other)));
+};
+
 const fitAbility = (column) => {
   column.style.removeProperty("--ability-letter");
   column.style.removeProperty("--ability-long-word");
+  // In the column's middle first: only a box that reaches under the symbol
+  // there is moved, so a box that stands clear of it stays where it was.
+  column.removeAttribute(ROOM);
+  if ([...column.querySelectorAll(".ability")].some(underPlayers)) column.setAttribute(ROOM, "");
   let letter = 1;
-  while (sticksOut(column) && letter > SMALLEST_LETTER) {
+  while ((sticksOut(column) || onTheName(column)) && letter > SMALLEST_LETTER) {
     letter = Math.round((letter - LETTER_STEP) * 100) / 100;
     column.style.setProperty("--ability-letter", letter);
   }
@@ -318,7 +360,9 @@ const Card = ({ data }) => {
   const [firstLineWidth, setFirstLineWidth] = useState(0);
 
   // Before the card is painted, and again when its width changes or a font
-  // has come: both move where a line breaks.
+  // has come: both move where a line breaks. And when the tags behind the
+  // name have found their place (firstLineWidth): a box that stands over the
+  // players symbol's room is fitted against them.
   useLayoutEffect(() => {
     const column = abilityRef.current;
     const fit = () => fitAbility(column);
@@ -331,7 +375,7 @@ const Card = ({ data }) => {
       resizeObserver.disconnect();
       columns.delete(column);
     };
-  }, [data, t]);
+  }, [data, t, firstLineWidth]);
 
   useEffect(() => {
     const updateWidth = () => {
