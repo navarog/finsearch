@@ -234,6 +234,12 @@ repos and pinned by `test/readable-text.test.mjs`.
 no other symbol of the ability lies under that symbol, which stands at the
 foot of the ability's column, and none lies on the card's name.
 
+`e2e/ability-under-name.spec.mjs` checks every entry, in English and in every
+language the site ships: no line and no symbol of an ability lies on the
+card's name, its latin name or a tag behind the name, and none is outside its
+box or the card, also when a tag's picture comes after everything else. Both
+checks read the cards with `e2e/standing.mjs`.
+
 **Visual comparison** of two builds, for example `main` and your branch.
 It takes the same screenshots of both, then writes
 `visual-diff-report/index.html` with the images side by side and the share
