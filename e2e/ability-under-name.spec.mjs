@@ -142,12 +142,14 @@ test("a second box with a line more than any language has keeps clear of the nam
   // on a card with two tags behind its name. Its second box has five lines
   // at the full letter; no language's has more than four.
   const card = await inMadeUpWords(page, "Prickly Anglerfish", {
-    ability: "[FishEgg] also, if [PurpleCoral][PurpleCoral][PurpleCoral] lorem ipsum dolor sit amet lorem ipsum dolor sit amet: [DrawCard]",
+    ability: "[FishEgg] also, if [PurpleCoral][PurpleCoral][PurpleCoral] lorem ipsum dolor sit amet lorem ipsum dolor sit: [DrawCard]",
   });
   // The test's own ground: at the full letter the column is taller than the card, and its heading lies on a tag.
   const atTheFullLetter = await standing(card, { atTheFullLetter: true, whereItStood: true });
   expect(atTheFullLetter.outside, "outside at the full letter").not.toEqual([]);
   expect(atTheFullLetter.onTheName, "on the name at the full letter").not.toEqual([]);
+  // And at the letter that holds the column inside the card, the heading still lies on the tag where the name stood.
+  expect((await standing(card, { whereItStood: true })).onTheName, "on the name where the name stood").not.toEqual([]);
   const ability = await standing(card);
   expectClear(ability);
   expect(Number(ability.letter), "the letter the column took").toBeGreaterThan(0);
