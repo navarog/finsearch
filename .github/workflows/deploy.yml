@@ -18,15 +18,27 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Every job has a time limit. GitHub's default is six hours, and because deploys queue one
-# after another (above), a single hung step would hold every later deploy that long. The
-# build job's limit is about twice its longest healthy run measured on 9 Dec 2026 (12m 50s,
-# of which the browser tests took 11m 10s), and the deploy job's is many times its own
-# (18s), so only a stuck run reaches them. Most of the build job's time is the browser
-# tests, so look at its limit again when they grow.
+# after another (above), a single hung step would hold every later deploy that long. A
+# limit is for a stuck run, not for a slow one. The build job's and the browser tests'
+# are about three times what the job is expected to take at its slowest, and no less
+# than ten minutes; the deploy job's has its reason beside it.
+#
+# Measured on 9 Dec 2026, in the runs on main of 9 and 8 Dec, when the browser tests
+# were still a step of the build job: that job took 12m 50s and 7m 37s, the browser
+# tests 11m 10s and 6m 34s of it (568 and 550 tests, two at a time) and everything else
+# 1m 40s and 1m 3s.
+#
+# Expected since, and not measured on GitHub yet:
+#   build          about a minute and a half: everything else as above, with the upload
+#                  of the built site in the place of the browser's set-up
+#   browser-tests  about five and a half minutes for the slowest shard (see the job)
+#   deploy         18s, as it took on 9 Dec 2026
+# so a push is expected to have its check about seven minutes later, when no job has to
+# wait for a runner.
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
@@ -49,6 +61,73 @@ jobs:
 
       - name: Run unit tests
         run: CI=true npx react-scripts test --watchAll=false
+
+      # The build as a file of the run. The browser-tests job below downloads it, so every
+      # shard tests the build this job made, which is the one the deploy publishes, and not
+      # a build of its own. With hidden files, which the action leaves out unless told.
+      - name: Upload the built site
+        uses: actions/upload-artifact@v7
+        with:
+          name: finsearch-site
+          path: ./build
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+      # Uploaded here and published by the deploy job, which waits for the browser tests.
+      - name: Upload artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./build
+
+  # The browser tests: Chromium loads the site the build job built, served the way Pages
+  # serves it. A failed test fails its shard, and with it the deploy, which needs every
+  # shard.
+  #
+  # The tests are split over the shards below, which run side by side. Playwright cuts the
+  # list of tests into as many parts of the same number of tests, to one, as there are
+  # shards, so each test is in one shard. For another number of shards change the list
+  # and nothing else: the command takes the number from it.
+  # test/ci-browser-shards.test.mjs holds the list to 1, 2, 3 and so on.
+  #
+  # Three, the fewest with which the slowest shard's job is expected to stay under six
+  # minutes. Timed on 9 Dec 2026 on another machine, two tests at a time as here: the
+  # whole list took 7m 30s, and the three shards by themselves 2m 7s, 2m 28s and 2m 17s.
+  # Of the time of all the tests in the whole run, the second shard's took 39 hundredths.
+  # The workflow's run of 9 Dec took 11m 10s over the list as it was then, so the second
+  # shard is expected to take about four and a half minutes, and its job about a minute
+  # more for its set-up, most of it npm ci. With two shards the slower one was expected
+  # to take over six minutes of tests alone.
+  #
+  # GitHub's machines differ (the run of 8 Dec had 18 tests fewer than the one of 9 Dec
+  # and took 6m 34s where that one took 11m 10s), and every pull request adds tests.
+  # When a shard's job takes much over six minutes, add a shard to the list.
+  browser-tests:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    # It runs the pull request's own tests, and only needs to read the repository.
+    permissions:
+      contents: read
+    strategy:
+      # A red shard does not stop the others: one run shows every failing test.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        timeout-minutes: 10
+        run: npm ci
 
       - name: Check for end-to-end tests
         id: e2e
@@ -89,18 +168,29 @@ jobs:
             exit 1
           fi
 
-      - name: Run end-to-end tests
-        run: npm run test:e2e --if-present
-
-      - name: Upload artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
+      # Into the folder the tests serve (playwright.config.mjs), so they run as they do after
+      # a local build.
+      - name: Download the built site
+        uses: actions/download-artifact@v8
         with:
-          path: ./build
+          name: finsearch-site
+          path: build
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+
+      # The traces of the tests that failed (playwright.config.mjs keeps them).
+      - name: Upload the test results of a failed shard
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-shard-${{ matrix.shard }}
+          path: test-results
+          retention-days: 7
 
   deploy:
     if: github.event_name != 'pull_request'
-    needs: build
+    needs: [build, browser-tests]
     permissions:
       pages: write
       id-token: write
