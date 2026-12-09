@@ -159,6 +159,9 @@ is whole, in English and in every language the site ships, from 320 px wide
 to a desk: under 390 px the field has the first line of the panel's header
 to itself and the chips stand under it (`src/search/Search.scss`), where
 beside the chips it was shorter than its label, which then ended in "…".
+`e2e/search-label.spec.mjs`, `src/footer/Footer.jsx` and `src/footer/Footer.css`
+are the same in the three React repos; `test/shared-files.test.mjs` pins their
+checksums.
 
 `test/ruling-note.test.mjs`, `src/rulings/RulingItem.test.js` and
 `e2e/ruling-note.spec.mjs` check the note beside each ruling. A small ⓘ at
