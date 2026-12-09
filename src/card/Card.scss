@@ -21,6 +21,11 @@
     min-width: 100%;
     margin-top: 3.5cqw;
     height: fit-content;
+    // Where the tags behind the name would lie under the heading of an ability, the
+    // name can stand left of the card's middle, with its tags and the latin name
+    // (--name-aside, which fitAbility() in Card.jsx sets).
+    position: relative;
+    right: var(--name-aside, 0px);
     
     .title {
         font-family: "Barlow Condensed";
@@ -215,6 +220,14 @@
         line-height: 1em;
         justify-content: space-around;
 
+        // A column whose heading would lie on the tags behind the card's name comes
+        // down where the card has room under it (--ability-lower, which fitAbility()
+        // in Card.jsx sets). The boxes stand in the middle of the column, so the first
+        // one's margin is twice what they are to come down.
+        &:first-child {
+            margin-top: calc(2 * var(--ability-lower, 0px));
+        }
+
         img {
             height: 9cqw;
         }
@@ -303,7 +316,7 @@
         &.squished {
             padding: 2cqw 0;
             min-height: unset;
-            margin-top: 4cqw;
+            margin-top: calc(4cqw + 2 * var(--ability-lower, 0px));
         }
 
         .ability-row {
