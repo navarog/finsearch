@@ -177,6 +177,11 @@ test("after a change of the window's width the name and its tags stand as on a p
   const { width, height } = page.viewportSize();
   const card = await namedInMadeUpWords(page, "Tasseled Scorpionfish", MANY_LINES);
   const before = await standing(card);
+  // A fit begins at the full letter. The test's own ground: the name needs a
+  // letter over the smallest, and the smallest is written onto it, as a fit
+  // at a width where it was needed would have left it. It must not stay.
+  expect(Number(before.nameLetter), "the letter the name took").toBeGreaterThan(SMALLEST);
+  await card.locator(".title").evaluate((title, letter) => title.style.setProperty("--name-letter", letter), SMALLEST);
   await page.setViewportSize({ width: width - 60, height });
   await settled(page);
   const changed = await standing(card);
