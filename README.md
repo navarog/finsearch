@@ -229,6 +229,11 @@ or one whose colour is written in a way it does not read (`oklch()`, for one).
 against colours whose contrast is known; both are the same in the three React
 repos and pinned by `test/readable-text.test.mjs`.
 
+`e2e/all-players.spec.mjs` checks every card whose ability has the symbol for
+"all players", in English and in every language the site ships: no line and
+no other symbol of the ability lies under that symbol, which stands at the
+foot of the ability's column, and none lies on the card's name.
+
 **Visual comparison** of two builds, for example `main` and your branch.
 It takes the same screenshots of both, then writes
 `visual-diff-report/index.html` with the images side by side and the share
