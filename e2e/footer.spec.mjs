@@ -210,6 +210,94 @@ for (const language of [null, CODE]) {
   });
 }
 
+// ---- A link of the footer stays whole where its line wraps
+
+// The footer links the sister sites once more, and its last line holds two
+// links and the button that asks about analytics again. Each of them stays
+// whole where its line wraps, as in the row above the cards and for the same
+// reason; in the footer each is a box of its own, which goes to the next
+// line as a whole (src/footer/Footer.css). One that is longer than the
+// footer's line cannot be whole: it breaks inside its box, is still what
+// lies at the middle of it, and the page does not scroll sideways for it.
+// A link inside a sentence wraps with the sentence and is not read here.
+// Tried at the same widths, on a first visit, under a short list, so that
+// the footer is on the page at once.
+
+/** The footer: of each link to a sister site and of each link or button of
+ * the last line its text, the lines its words take, whether its box is one
+ * line high, whether it is what lies at the middle of that box and whether
+ * its words fit the footer's line at all; and whether the page scrolls
+ * sideways. */
+const footerLinks = (page) =>
+  page.evaluate(() => {
+    const foot = document.querySelector("footer.site-footer");
+    const style = getComputedStyle(foot);
+    // The footer's room for a line of text.
+    const line = foot.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const read = (link) => {
+      // Read at the middle of the window's height: a point outside the
+      // window has nothing on top of it.
+      link.scrollIntoView({ block: "center" });
+      const box = link.getBoundingClientRect();
+      // The lines of the words, not of the link's box: a box of its own
+      // with two lines in it is one box.
+      const words = document.createRange();
+      words.selectNodeContents(link);
+      const parts = [...words.getClientRects()].filter((part) => part.width > 0);
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      // The words on one line: a copy that may not wrap, beside the link.
+      const copy = link.cloneNode(true);
+      copy.style.cssText = "position: absolute; visibility: hidden; display: inline-block; white-space: nowrap";
+      link.parentElement.append(copy);
+      const onOneLine = copy.getBoundingClientRect().width;
+      copy.remove();
+      return {
+        text: link.textContent,
+        lines: new Set(parts.map((part) => Math.round(part.top))).size,
+        oneLineHigh: box.height < 1.5 * Math.max(...parts.map((part) => part.height)),
+        atItsMiddle: top === link || link.contains(top),
+        fitsTheLine: onOneLine <= line,
+      };
+    };
+    return {
+      sisters: [...foot.querySelectorAll("nav a")].map(read),
+      lastLine: [...foot.querySelectorAll(":scope > p:last-child > a, :scope > p:last-child > button")].map(read),
+      sideways: document.documentElement.scrollWidth > window.innerWidth,
+    };
+  });
+
+for (const language of [null, CODE]) {
+  test(`a link to a sister site in the footer and a link of its last line are one line high and lie at their own middle from 320 px wide to a desk, in ${language ? "a language with long words" : "English"}`, async ({ page }) => {
+    if (language) await speak(page, { file: languageFile() });
+    await page.goto(`./?${count.short}${language ? `&lang=${language}` : ""}`);
+    if (language) await expect(page.locator("html")).toHaveAttribute("lang", language);
+    await expect(footer(page)).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const say = (text) => (language ? madeUp(text) : text);
+    const whole = (text) => ({ text, lines: 1, oneLineHigh: true, atItsMiddle: true, fitsTheLine: true });
+    const sisters = SISTERS.map((s) => whole(say("{game} cards").replace("{game}", s.game)));
+    const lastLine = ["Source code on GitHub", "Report a wrong card", "Analytics choice"].map(say);
+    const { height } = page.viewportSize();
+    const seen = {};
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height });
+      // A first visit: the question is on the page.
+      await expect(page.locator(".consent-banner")).toBeVisible();
+      seen[`${width} px`] = await footerLinks(page);
+    }
+    // Every width at once, as above. A link of the last line that is longer
+    // than the footer's line is asked only to lie at its own middle.
+    const right = (read) => ({
+      sisters,
+      lastLine: lastLine.map((text, i) => (read.lastLine[i]?.fitsTheLine === false ? { ...read.lastLine[i], text, atItsMiddle: true } : whole(text))),
+      sideways: false,
+    });
+    const wrong = Object.entries(seen).filter(([, read]) => !isDeepStrictEqual(read, right(read)));
+    expect(Object.fromEntries(wrong)).toEqual({});
+    expectHealthyPage(page);
+  });
+}
+
 // ---- What is kept for a language
 
 // On a site that has languages besides English a visitor's choice of one is

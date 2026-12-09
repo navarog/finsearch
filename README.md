@@ -807,6 +807,9 @@ the cards stays whole where the row wraps (`.page-bar .site-note a` in
 own box, so a press there misses it. The same test file reads every link's
 box from 320 px wide to a desk, on a first visit, in English and in the
 tests' made-up language.
+A link to a sister site in the footer and a link of the footer's last line
+stay whole in the same way, each as a box of its own
+(`src/footer/Footer.css`); the same test file reads them, under a short list.
 `src/footer/sites.json` lists the four card searches (Wingspan, Wyrmspan,
 Finspan, Expeditions) with their addresses. The same file is in the
 wyrmsearch, finsearch and expeditions repos, and `test/footer.test.mjs`, also
