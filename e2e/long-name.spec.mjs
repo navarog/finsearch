@@ -14,12 +14,14 @@
 // that live in this file, each a language (e2e/made-up-language.mjs answers
 // for its file) that says nothing but one card's name: a name of more lines
 // than any language has, with as many tags behind it as any card has and
-// with none, and a name of one word wider than its place.
+// with none, and a name of one word wider than its place. A name is fitted
+// on a page opened in its language, after a change of the window's width,
+// and when its language is picked on the page.
 // Runs at 1280x800 and 390x844.
 import { readFileSync } from "node:fs";
 import { test, expect, expectHealthyPage } from "./fixtures.mjs";
 import ships from "./languages.site.mjs";
-import { CODE, speak } from "./made-up-language.mjs";
+import { CODE, sayMoreLanguages, speak } from "./made-up-language.mjs";
 // How a name stands to its place, to the fish's picture and to the rest of its card, by the layout.
 import { settled, standing, standingOfEveryEntry } from "./standing.mjs";
 
@@ -194,5 +196,42 @@ test("after a change of the window's width the name and its tags stand as on a p
   expect(changed.nameLetter, "the letter after the change and on a page opened so").toBe(opened.nameLetter);
   expect(changed.nameLetter, "the letter before the change and after it").toBe(before.nameLetter);
   expect(Math.abs(changed.tagsBehind - opened.tagsBehind), "hundredths between the tags' place after the change and on a page opened so").toBeLessThan(0.05);
+  expectHealthyPage(page);
+});
+
+/** Picks `code` in the page's language picker; the page is not loaded again for it. */
+const pickLanguage = async (page, code) => {
+  await page.locator(".language-button").click();
+  const row = page.locator(`.language-panel .language-all .language-row[data-code="${code}"]`);
+  await expect(row).toHaveCount(1);
+  await row.click();
+  await expect(page.locator("html")).toHaveAttribute("lang", code);
+  await settled(page);
+};
+
+test("a name is fitted when its language is picked on the page, and has the full letter again when English is picked", async ({ page }) => {
+  const entry = entryNamed("Tomato Clownfish");
+  await sayMoreLanguages(page);
+  await speak(page, { file: { language: CODE, texts: {}, cards: { [entry.id]: { name: MANY_LINES } } } });
+  await page.goto(`./?find=${encodeURIComponent(entry.latin)}`);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const card = page.locator(".cards-container .card").filter({ has: page.locator(".latin", { hasText: exactly(entry.latin) }) });
+  await expect(card).toHaveCount(1);
+  await settled(page);
+  const english = await standing(card);
+  expect(english.nameLetter, "the English name's letter").toBe("");
+  // The card that stands there gets the made-up words: it is the same card, and it is fitted.
+  await pickLanguage(page, CODE);
+  await expect(card.locator(".title")).toContainText(MANY_LINES);
+  const picked = await standing(card);
+  expectFitted(picked);
+  expect(Number(picked.nameLetter), "the letter the name took").toBeGreaterThanOrEqual(SMALLEST);
+  expect(Number(picked.nameLetter), "the letter the name took").toBeLessThan(1);
+  // And the English name after it stands as it stood: no letter is left on it.
+  await pickLanguage(page, "en");
+  await expect(card.locator(".title")).toContainText(entry.name);
+  const again = await standing(card);
+  expect(again.nameLetter, "the English name's letter after the pick").toBe("");
+  expect([again.nameLines, again.latinUnder, again.tagsBehind], "the English name's lines and where the latin name ends").toEqual([english.nameLines, english.latinUnder, english.tagsBehind]);
   expectHealthyPage(page);
 });
