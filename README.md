@@ -156,9 +156,9 @@ holds what differs between them.
 
 `e2e/search-label.spec.mjs` checks that the label of the empty search field
 is whole, in English and in every language the site ships, from 320 px wide
-to a desk. Under 390 px the field has the first line of the panel's header
-to itself and the chips stand under it (`src/search/Search.scss`): beside the
-chips the field was shorter than its label there, which then ended in "…".
+to a desk: under 390 px the field has the first line of the panel's header
+to itself and the chips stand under it (`src/search/Search.scss`), where
+beside the chips it was shorter than its label, which then ended in "…".
 
 `test/ruling-note.test.mjs`, `src/rulings/RulingItem.test.js` and
 `e2e/ruling-note.spec.mjs` check the note beside each ruling. A small ⓘ at
