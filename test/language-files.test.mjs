@@ -59,6 +59,14 @@ const STAY_ENGLISH = [
   "This is not an official Stonemaier Games app and has no official connection to {game}",
   "This site is a fan-made card search for {game}. {game} and its card names, text and art belong to Stonemaier Games; see the <page>{game} page on stonemaiergames.com</page>.",
 ];
+// The texts of the interface that no file has yet: each was written after
+// the files were made, and is shown in English until they are made again
+// (the files are not edited here). A file that has one fails the test below
+// until the text is taken off this list.
+const NOT_YET = [
+  // The footer, on what is kept for a language (src/footer/Footer.jsx).
+  "A language you choose is kept nowhere but in this browser, and the site sends it to no one else. Clearing this site's data in the browser removes what was kept.",
+];
 
 // ---- The list and the files
 
@@ -105,9 +113,10 @@ test("every text of the interface in a file is one the site's code asks for, and
       } else assert.ok(has(value), `${code}: "${key}"`);
     }
     // What the site asks for and the file leaves out is shown in English:
-    // the sentences that stay English on purpose, and no other.
+    // the sentences that stay English on purpose and the ones no file has
+    // yet, and no other.
     const left = [...plain, ...counted.keys(), ...ones].filter((key) => file.texts[key] === undefined);
-    assert.deepEqual(left.sort(), [...STAY_ENGLISH].sort(), `${code}: texts of the interface without a translation`);
+    assert.deepEqual(left.sort(), [...STAY_ENGLISH, ...NOT_YET].sort(), `${code}: texts of the interface without a translation`);
     // A symbol is named by its picture's file.
     const icons = new Set(readdirSync(url("src/assets/icons")).map((name) => name.replace(/\.\w+$/, "")));
     for (const [name, word] of Object.entries(file.symbols)) assert.ok(icons.has(name) && has(word), `${code}: the symbol ${name}`);
