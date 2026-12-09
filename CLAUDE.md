@@ -159,6 +159,7 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 - A link to a sister site in the footer and a link of the footer's last line stay whole where their line wraps, each as a box of its own (`display: inline-block` in `src/footer/Footer.css`), while a link inside a sentence wraps with the sentence; `e2e/footer.spec.mjs` reads them from 320 px wide to a desk, under a short list
 - The notice "This is not an official Stonemaier Games app and has no official connection to Finspan" stands in the footer only, in the words of Wingsearch's footer: a plain line of its own. Between it and the "Analytics choice" link stand the count's line, on the published site (see "Counting visits"), and the line about a kept language (see "Languages"). `e2e/footer.spec.mjs` checks that nothing above the cards says it
 - `src/footer/sites.json` is the shared list of the four card searches; keep it identical in wyrmsearch, finsearch and expeditions (`test/footer.test.mjs` pins it)
+- `src/footer/Footer.jsx`, `src/footer/Footer.css` and `e2e/search-label.spec.mjs` are the same in wyrmsearch, finsearch and expeditions; `test/shared-files.test.mjs` pins their checksums
 - `e2e/footer.spec.mjs` checks the footer in the browser (`npm run build && npm run test:e2e`)
 
 ## Name suggestions
