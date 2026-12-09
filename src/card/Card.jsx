@@ -386,7 +386,7 @@ const clearOfTheName = (column) => {
 // the latin name, and no word of it is wider than its place; a word that the
 // smallest letter does not hold either is broken. The tags behind the name
 // are as high as its letter (Card.scss), so they stay behind its first line.
-// English names fit as they are, so nothing changes there.
+// English names fit as they are in the site's own font, so nothing changes there.
 const NAME_LETTER = "--name-letter";
 const NAME_LONG_WORD = "--name-long-word";
 const fitName = (title) => {

@@ -57,6 +57,10 @@ to an existing id is intended (a corrected name, say), update it with
 no update. Known data problems are listed at the top of
 `test/data-contract.test.mjs`; delete an entry once the card is fixed.
 
+`test/stylesheets.test.mjs` passes every stylesheet under `src/` through the
+CSS minimizer of the production build and fails on a rule it cannot read, so
+that `npm run build` goes on ending with "Compiled successfully".
+
 **Browser smoke tests** (`e2e/`, Playwright) against the production build,
 served locally under `/finsearch/`, at 1280×800 and 390×844:
 
