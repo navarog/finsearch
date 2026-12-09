@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Este ícone significa jogar um peixe da tua mão no local indicado, pagando o seu custo normalmente. É sempre apenas um peixe, também no fim do jogo; apenas o ícone \"sem custo\" te permite não pagar o custo.",
+ "c-bottom-row": "Joga um peixe da tua mão, pagando o seu custo normalmente, na fila inferior do teu tabuleiro do oceano.",
+ "c-under-this-one": "Esta habilidade conta os peixes por baixo deste peixe no fim do jogo; por si só, não permite que este peixe consuma peixes depois de ser jogado. Jogá-lo por cima de peixes mais curtos coloca-os por baixo dele (um peixe forrageiro coberto conta): por exemplo, joga um peixe por cima de outro e, depois, este peixe por cima de ambos.",
+ "c-binocular-fish": "No fim do jogo, coloca 1 ovo em cada peixe pequeno do teu oceano (apenas 1 ovo por peixe). Os benefícios de fim do jogo acontecem antes da pontuação de fim do jogo.",
+ "c-cownose-any-legal": "Serve qualquer peixe que possa ser jogado legalmente nesse local de mergulho; não tem de ser um peixe que apenas possa ir para lá. Pagas o seu custo e segues as suas regras de colocação.",
+ "c-clown-anemonefish": "Apenas os juvenis contam: com exatamente 2 juvenis sobre este peixe, ele pontua, independentemente dos ovos ou do cardume que também estejam sobre ele.",
+ "c-consume-from-hand": "Este benefício consome um peixe mais curto da tua mão: coloca-o por baixo deste peixe. Não pode colocar o peixe por baixo de outro peixe do teu oceano, e o peixe colocado por baixo apenas tem de ser mais curto; as suas zonas não importam.",
+ "c-devil-ray-same-slot": "Ambos os juvenis podem ir para o mesmo espaço.",
+ "c-manta-instant-school": "Podes colocar todos os 3 juvenis no mesmo espaço para formar um cardume de uma só vez, desde que esse espaço ainda não tenha um cardume.",
+ "c-grideye-bottom-row": "Coloca 1 ovo em cada peixe da fila inferior do teu tabuleiro do oceano que ainda não tenha um ovo.",
+ "c-sardine-order": "Escolhes a ordem dos benefícios de ovo e de eclosão, e podes fazer eclodir um ovo que acabaste de pôr com esta carta.",
+ "c-sargassum-partial": "Podes usar todo o benefício ou parte dele, por isso podes consumir apenas 1 peixe da tua mão (ou nenhum).",
+ "c-snipe-eel-egg": "O ovo pode ir para qualquer peixe do teu tabuleiro que ainda não tenha um ovo, não apenas para este.",
+ "c-dwarf-lanternshark-only": "Podes escolher apenas entre peixes bioluminescentes, mas o peixe que jogas também pode ter outros atributos.",
+ "c-sixgill-sawshark": "No fim do jogo, ganhas 1 juvenil e colocas 1 carta da tua mão por baixo de qualquer peixe do teu oceano; não é um juvenil por cada carta colocada por baixo.",
+ "c-netdevil-any-site": "O coral pode ir para qualquer local de mergulho, e cada jogador escolhe o seu.",
+ "m-forage-egg": "Um peixe forrageiro impresso no tabuleiro do oceano é um peixe, por isso pode ter 1 ovo como qualquer outro peixe.",
+ "m-forage-covered": "Podes jogar um peixe mais comprido por cima deste peixe forrageiro. Depois de coberto, conta como um peixe por baixo do peixe de cima, incluindo para custos de consumo e para habilidades que contam peixes por baixo de um peixe."
+};

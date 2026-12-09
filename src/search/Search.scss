@@ -55,6 +55,31 @@
   opacity: 0.5;
 }
 
+// Under 390 px the search field has the first line of the header to itself
+// and the chips stand under it, at the right, where they stood. Beside the
+// chips the field was too short for its label in such a window: 58 px of
+// 320 for 116 px of Dutch, and the label ended in "…". From 390 px the
+// label fits beside the chips in every language the site has.
+//
+// The 4 px between the two lines are for the button that clears the field:
+// its box reaches 1 px under the field, and with no room between them a
+// finger's press on the top edge of the chips' row, between two chips,
+// went to that button and cleared the search.
+@media (max-width: 389px) {
+  .search-summary {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .emoji-textfield-container {
+    flex: 1 0 100%;
+  }
+
+  .search-count-container {
+    margin-left: auto;
+  }
+}
+
 @media (min-width: 750px) {
   .search-container {
     width: 750px;

@@ -23,14 +23,23 @@ const TEXTS = ["name", "ability", "description", "keywords"];
 // The keywords are never shown, so the note never names them.
 const NOTE_TEXTS = { name: "name", ability: "ability", description: "text" };
 
+// A fish without a name in the language keeps its English name, and
+// nothing says of the name that it is English: the name's element holds the
+// fish's symbols too, which are named in the language shown. An ability or
+// a description the language does not carry is another matter: the page
+// draws it as the English page does and says that it is English
+// (src/i18n/provenance.mjs).
+const NAMES = ["name"];
+
 // The card in a language, with what the language says of where its texts
-// came from kept for the note.
+// came from kept for the note, and which of them it left in English.
 const withItsNote = (card, over) =>
   withNote(card, layOver(card, over, TEXTS), over, {
     kinds: NOTE_TEXTS,
     text: (entry, key) => entry[key],
     title: card.name,
     lay: (rest) => layOver(card, rest, TEXTS),
+    names: NAMES,
   });
 
 const made = new WeakMap();

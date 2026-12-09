@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useLayoutEffect, useState } from "react";
 import "./Card.scss";
 import WaveIcon from "../assets/icons/Wave.svg";
 import FishEggIcon from "../assets/icons/FishEgg.svg";
@@ -240,6 +240,183 @@ const measureFirstLineWidth = (element) => {
   return rects.length > 0 ? rects[0].width : 0;
 };
 
+// An ability's words in a language other than English can be too long for
+// their place: a word wider than its box, or a text that makes the column
+// taller than the card, which cuts off what does not fit. The column's
+// words then take a smaller letter, a step at a time, until every piece of
+// the column is inside its box and every box inside the column. English fits
+// as it is, so nothing changes there.
+const SMALLEST_LETTER = 0.6; // of the full size: about the letter of the card's description
+const LETTER_STEP = 0.05;
+
+const sticksOut = (column) => {
+  const outside = (piece, box) =>
+    piece.left < box.left - 0.5 || piece.right > box.right + 0.5 || piece.top < box.top - 0.5 || piece.bottom > box.bottom + 0.5;
+  const whole = column.getBoundingClientRect();
+  return [...column.querySelectorAll(".ability")].some((box) => {
+    const edge = box.getBoundingClientRect();
+    // The symbol for "all players" is placed at the column's foot, not in its box.
+    const pieces = [...box.querySelectorAll(":not(.AllPlayers)")];
+    // A word wider than its line makes its text wider than the text's own place.
+    const tooWide = (piece) => piece.matches(".ability-text") && piece.scrollWidth > piece.clientWidth;
+    return outside(edge, whole) || pieces.some((piece) => tooWide(piece) || outside(piece.getBoundingClientRect(), edge));
+  });
+};
+
+// The symbol for "all players" stands at the column's foot, and the box that
+// holds it in the column's middle. What a box holds ends where the room at its
+// own foot begins. In a box with a line more than the English ones that is
+// under the symbol's top: the box's last line lies under the symbol. A column
+// marked with ROOM lets its box stand over the symbol's room (Card.scss).
+const ROOM = "data-players-room";
+const underPlayers = (box) => {
+  const players = box.querySelector(".AllPlayers");
+  return !!players && box.getBoundingClientRect().bottom - parseFloat(getComputedStyle(box).paddingBottom) > players.getBoundingClientRect().top + 0.5;
+};
+
+// The tags behind the card's name reach over the ability's column, and a
+// tall column begins beside them: its first line, the heading, came to lie
+// on a tag. What a part of the card holds: its pictures and the lines of its
+// texts. A line is as high as its line height; the box a browser gives a
+// line of letters is a little higher.
+const thingsOf = (part) => {
+  const things = [...part.querySelectorAll("img")].map((picture) => picture.getBoundingClientRect());
+  const range = document.createRange();
+  const texts = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
+  for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+    const lineHeight = parseFloat(getComputedStyle(text.parentElement).lineHeight);
+    // The whole text, by the two calls the title's measure above makes: the
+    // stand-in for a Range in the unit tests, which have no layout, has no others.
+    range.setStart(text, 0);
+    range.setEnd(text, text.length);
+    for (const line of range.getClientRects()) {
+      const higher = lineHeight ? Math.max(0, line.height - lineHeight) / 2 : 0;
+      things.push({ left: line.left, right: line.right, top: line.top + higher, bottom: line.bottom - higher });
+    }
+  }
+  return things;
+};
+const across = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+const down = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+const meet = (a, b) => across(a, b) > 0.5 && down(a, b) > 0.5;
+
+// What of the column lies on the name: nothing (null) where no line or
+// symbol of it does. Else `lower`, how far the column would have to come
+// down for each of them to stand under what it stands across from, and
+// `aside`, how far the name would have to go left for each of its things to
+// stand left of what it stands beside.
+const overTheName = (column) => {
+  const name = column.parentElement.querySelector(".name");
+  const first = column.querySelector(".ability");
+  if (!name || !first) return null;
+  const named = thingsOf(name);
+  // On most cards nothing of the name reaches over the column's first box.
+  const box = first.getBoundingClientRect();
+  if (named.every((other) => other.right <= box.left || other.bottom <= box.top)) return null;
+  const things = thingsOf(column);
+  if (!things.some((thing) => named.some((other) => meet(thing, other)))) return null;
+  const over = { name, lower: 0, aside: 0 };
+  for (const thing of things)
+    for (const other of named) {
+      if (across(thing, other) > 0.5) over.lower = Math.max(over.lower, other.bottom - thing.top);
+      if (down(thing, other) > 0.5) over.aside = Math.max(over.aside, other.right - thing.left);
+    }
+  return over;
+};
+
+// A column that lies on the name comes clear of it without a smaller letter
+// where the card has the room. First the column comes down: its boxes stand
+// in the middle of its room, and the first one's margin (LOWER, Card.scss)
+// sets them lower, so that the heading stands under the tags. Only as far as
+// the column has room under its boxes, so that none is squeezed, and not
+// where a line would come to lie on a mark at the card's foot. A column as
+// tall as the card has no room under it. There the name gives way, with its
+// tags and the latin name: it stands left of the card's middle (ASIDE), so
+// that the tags end before the heading begins. Not where it would come onto
+// what stands left of it: the cost, say, or the card's edge. A hundredth of
+// the card's width stays free between the column and the name: a letter with
+// a mark above it is higher than its line. And as much between a name that
+// gave way and what stands left of it: it is not to end at the cost's edge.
+// Says whether the column stands clear of the name now; where it does not,
+// nothing has moved.
+const LOWER = "--ability-lower";
+const ASIDE = "--name-aside";
+const hundredth = (px) => Math.ceil(px * 100) / 100;
+const clearOfTheName = (column) => {
+  const over = overTheName(column);
+  if (!over) return true;
+  const card = column.parentElement;
+  const air = card.clientWidth / 100;
+  // No look at the symbol for all players here. As the cards are drawn, a
+  // box that reaches up to the tags also reaches under the symbol where it
+  // stands in the column's middle: its column is marked with ROOM and does
+  // not come this way (fitAbility). The tests of every entry hold that
+  // nothing ends under the symbol.
+  const comesDown = () => {
+    const boxes = column.querySelectorAll(".ability");
+    const under = column.getBoundingClientRect().bottom - boxes[boxes.length - 1].getBoundingClientRect().bottom;
+    if (over.lower + air > under) return false;
+    column.style.setProperty(LOWER, `${hundredth(over.lower + air)}px`);
+    const marks = [...card.querySelectorAll(".expansion-logo, .corner-overlay.bottom-right")].map((mark) => mark.getBoundingClientRect());
+    if (!marks.length || !thingsOf(column).some((thing) => marks.some((mark) => meet(thing, mark)))) return true;
+    column.style.removeProperty(LOWER);
+    return false;
+  };
+  const givesWay = () => {
+    // What a line of the name may come up to on its left: the card's edge,
+    // or a part of the card that stands left of it in its rows.
+    const edge = card.getBoundingClientRect().left + card.clientLeft;
+    const parts = [...card.children].filter((part) => part !== over.name && part !== column).map((part) => part.getBoundingClientRect());
+    const beside = (line) => parts.filter((part) => down(line, part) > 0.5 && part.right <= line.left).map((part) => part.right);
+    const room = Math.min(...thingsOf(over.name).map((line) => line.left - Math.max(edge, ...beside(line))));
+    if (over.aside + 2 * air > room) return false;
+    over.name.style.setProperty(ASIDE, `${hundredth(over.aside + air)}px`);
+    return true;
+  };
+  return comesDown() || givesWay();
+};
+
+const fitAbility = (column) => {
+  column.style.removeProperty("--ability-letter");
+  column.style.removeProperty("--ability-long-word");
+  // The column and the name where they stand by themselves.
+  column.style.removeProperty(LOWER);
+  column.parentElement.querySelector(".name")?.style.removeProperty(ASIDE);
+  // In the column's middle first: only a box that reaches under the symbol
+  // there is moved, so a box that stands clear of it stays where it was.
+  column.removeAttribute(ROOM);
+  if ([...column.querySelectorAll(".ability")].some(underPlayers)) column.setAttribute(ROOM, "");
+  // A box that stands over the symbol's room cannot come down, and stands
+  // higher than in the column's middle: a column that lies on the name there
+  // takes a smaller letter, as one does that the card has no room for.
+  const fits = () => !sticksOut(column) && (column.hasAttribute(ROOM) ? !overTheName(column) : clearOfTheName(column));
+  let letter = 1;
+  while (!fits() && letter > SMALLEST_LETTER) {
+    letter = Math.round((letter - LETTER_STEP) * 100) / 100;
+    column.style.setProperty("--ability-letter", letter);
+  }
+  // A word that the smallest letter does not hold either is broken, so that
+  // none of it is cut off; its column then comes clear of the name like any other.
+  if (letter < 1 && sticksOut(column)) {
+    column.style.setProperty("--ability-long-word", "anywhere");
+    fits();
+  }
+};
+
+// A font that comes late moves where a line breaks, so every column on the
+// page is fitted again when a font has come. Each font says so by itself; the
+// browser's own word for it, "loadingdone", waits until no font is on its way
+// any more, and is listened for as well, for a font the page gets later.
+const columns = new Set();
+const fitAll = () => columns.forEach(fitAbility);
+let watchingFonts = false;
+const watchFonts = () => {
+  if (watchingFonts || !document.fonts) return;
+  watchingFonts = true;
+  document.fonts.forEach((font) => font.loaded.then(fitAll, () => {}));
+  document.fonts.addEventListener("loadingdone", fitAll);
+};
+
 const diveSiteNames = (t) => ({
   left: t("left (blue)"),
   middle: t("middle (purple)"),
@@ -264,7 +441,30 @@ const Card = ({ data }) => {
   const t = useT();
   const isForage = data.group === "forage";
   const containerRef = useRef(null);
+  const abilityRef = useRef(null);
   const [firstLineWidth, setFirstLineWidth] = useState(0);
+
+  // Before the card is painted, and again when its width changes or a font
+  // has come: both move where a line breaks. And when the tags behind the
+  // name have found their place (firstLineWidth): the column is fitted
+  // against them. A picture whose file has not come yet is no wider than
+  // nothing: a tag behind the name, a symbol of the cost or of the ability.
+  // The column is fitted again when such a picture gets its size, so that it
+  // ends the same whichever file comes last.
+  useLayoutEffect(() => {
+    const column = abilityRef.current;
+    const fit = () => fitAbility(column);
+    fit();
+    const resizeObserver = new ResizeObserver(fit);
+    resizeObserver.observe(column);
+    for (const picture of column.parentElement.querySelectorAll("img")) if (!picture.complete) resizeObserver.observe(picture);
+    columns.add(column);
+    watchFonts();
+    return () => {
+      resizeObserver.disconnect();
+      columns.delete(column);
+    };
+  }, [data, t, firstLineWidth]);
 
   useEffect(() => {
     const updateWidth = () => {
@@ -309,7 +509,7 @@ const Card = ({ data }) => {
       <div className="length">{t("{length} cm", { length: data.length })}
         {getLengthIcon(data.length, t)}
       </div>
-      <div className="ability-container" {...(isForage ? null : textMarks(data, "ability"))}>
+      <div className="ability-container" ref={abilityRef} {...(isForage ? null : textMarks(data, "ability"))}>
         {isForage ? getForagePanel(data, t) : getAbility(data, lookupFor(data, "ability", t))}
       </div>
       {!isForage && <img className="silhouette" src={require(`../assets/silhouettes/${data.id}.webp`)} alt={t("Fish silhouette")}></img>}

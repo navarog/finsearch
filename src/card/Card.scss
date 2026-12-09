@@ -21,6 +21,11 @@
     min-width: 100%;
     margin-top: 3.5cqw;
     height: fit-content;
+    // Where the tags behind the name would lie under the heading of an ability, the
+    // name can stand left of the card's middle, with its tags and the latin name
+    // (--name-aside, which fitAbility() in Card.jsx sets).
+    position: relative;
+    right: var(--name-aside, 0px);
     
     .title {
         font-family: "Barlow Condensed";
@@ -180,6 +185,28 @@
     min-width: 28cqw;
     gap: 2cqw;
 
+    // The symbol for "all players" stands at the column's foot (.AllPlayers below), and
+    // the box of the ability in the column's middle. A box with a line more than the
+    // English ones is taller, and its last line came to lie under the symbol.
+    // fitAbility() in Card.jsx marks a column whose box reaches under the symbol, and
+    // the box then stands over the symbol's room: the 4cqw to the foot and the
+    // symbol's 9cqw, less the 5cqw the box leaves free at its own foot, and half a cqw
+    // more for a letter that reaches under its line. A box too tall for the column and
+    // that room keeps its height and reaches out at the column's top, where
+    // fitAbility() finds it and gives its words a smaller letter; it does the same
+    // for a box that comes to lie on the card's name up there.
+    &[data-players-room] {
+        justify-content: flex-end;
+
+        .ability {
+            flex-shrink: 0;
+
+            &:last-child {
+                margin-bottom: 8.5cqw;
+            }
+        }
+    }
+
     .ability {
         width: 100%;
         background-size: cover;
@@ -193,6 +220,14 @@
         line-height: 1em;
         justify-content: space-around;
 
+        // A column whose heading would lie on the tags behind the card's name comes
+        // down where the card has room under it (--ability-lower, which fitAbility()
+        // in Card.jsx sets). The boxes stand in the middle of the column, so the first
+        // one's margin is twice what they are to come down.
+        &:first-child {
+            margin-top: calc(2 * var(--ability-lower, 0px));
+        }
+
         img {
             height: 9cqw;
         }
@@ -201,6 +236,11 @@
             font-weight: normal;
             padding-left: 4cqw;
             text-wrap: balance;
+            // A text that is too long for its place takes a smaller letter, and at the
+            // smallest a word may break: fitAbility() in Card.jsx sets both.
+            font-size: calc(1em * var(--ability-letter, 1));
+            line-height: 1em;
+            overflow-wrap: var(--ability-long-word, normal);
         }
 
         .ability-text.bold {
@@ -276,7 +316,7 @@
         &.squished {
             padding: 2cqw 0;
             min-height: unset;
-            margin-top: 4cqw;
+            margin-top: calc(4cqw + 2 * var(--ability-lower, 0px));
         }
 
         .ability-row {

@@ -1,9 +1,9 @@
 // The note about a card's translation, the same for a ruling, the button
 // that opens the form for a better one, and the footer's sentence (README,
-// "Languages"). The site ships English only and has none of this; so the
-// language here is the made-up one of the tests (e2e/made-up-language.mjs),
-// with what a language's file says of where its texts came from: a
-// machine, Wikidata, players, or nothing, which is the printed edition
+// "Languages"). Whatever languages the site ships, the language here is
+// the made-up one of the tests (e2e/made-up-language.mjs), with every way
+// a language's file says where a text came from: a machine, Wikidata,
+// players, or nothing, which is the printed edition
 // (e2e/translation-note.site.mjs has the site's cards for it). Runs at
 // 1280x800 and 390x844; a first visit is tried at 1000x800 as well.
 //

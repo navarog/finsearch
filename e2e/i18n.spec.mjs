@@ -1,12 +1,13 @@
-// The site in another language (src/i18n, README "Languages"). The site
-// ships English only, so the language here is made up and lives in the
-// tests: e2e/made-up-language.mjs builds it from the site's own texts and
-// cards and answers the browser's requests for its files. What is tested is
-// the plumbing: every text of the interface goes through the lookup, the
-// cards' texts are laid over the English ones, `lang` in the address follows
-// the rules, Google's tag learns nothing of the language, and the English
-// site asks for nothing new. Runs at 1280x800 and 390x844; the count chips
-// are tried at 1000x800 as well.
+// The site in another language (src/i18n, README "Languages"). The language
+// here is made up and lives in the tests, whatever languages the site ships
+// (e2e/languages.spec.mjs tries those): e2e/made-up-language.mjs builds it
+// from the site's own texts and cards and answers the browser's requests
+// for its files. What is tested is the plumbing: every text of the
+// interface goes through the lookup, the cards' texts are laid over the
+// English ones, `lang` in the address follows the rules, Google's tag
+// learns nothing of the language, and a visit in English asks for no
+// language's file. Runs at 1280x800 and 390x844; the count chips are tried
+// at 1000x800 as well.
 import { readdirSync, readFileSync } from "node:fs";
 import * as fixtures from "./fixtures.mjs";
 import { CODE, languageFile, languageTests, madeUp, madeUpCardText, rulingTexts, speak } from "./made-up-language.mjs";
@@ -133,6 +134,100 @@ test("the second box of an ability starts at the language's own words for \"also
   await expect(shown(page)).toHaveCount(1);
   await expect(shown(page).locator(".ability.also-if")).toContainText(madeUp("also, if"));
   await expect(shown(page).locator(".ability")).toHaveCount(2);
+});
+
+// A text the language's file does not carry is the English one, and the
+// page draws it as the English page does: under the English heading, cut at
+// the English words, with its symbols named in English, and its element
+// says that it is English (src/i18n/provenance.mjs). A real file leaves
+// abilities out; the made-up one here leaves out one of each kind.
+const twoBoxes = cards.filter((entry) => entry.abilityType === "IfActivated" && entry.ability?.includes("also, if"));
+const symbolsOnly = cards.find((entry) => entry.ability && !/\p{L}/u.test(entry.ability.replace(/\[[^\]]*\]/g, "")));
+// The made-up language without the ability of `lacking`, a fish with two
+// boxes, without any part for `absent`, another such fish, and without the
+// ability of a fish whose ability is symbols only.
+const [lacking, carried, absent] = twoBoxes;
+const leaving = {
+  ...file,
+  cards: Object.fromEntries(
+    Object.entries(cardTexts)
+      .filter(([id]) => Number(id) !== absent.id)
+      .map(([id, { ability, ...rest }]) => [id, [lacking.id, symbolsOnly.id].includes(Number(id)) ? rest : { ...rest, ...(ability && { ability }) }])
+  ),
+};
+// How the one card on screen draws its ability, and what its texts' elements say of their language.
+const drawn = (page) =>
+  shown(page).evaluate((card) => {
+    const says = (selector) => {
+      const element = card.querySelector(selector);
+      return { lang: element.getAttribute("lang"), dir: element.getAttribute("dir"), noted: element.hasAttribute("data-translation") };
+    };
+    const ability = card.querySelector(".ability-container");
+    return {
+      ability: says(".ability-container"),
+      name: says(".title"),
+      description: says(".description"),
+      heading: ability.querySelector(".ability-text.bold").textContent,
+      boxes: ability.querySelectorAll(".ability").length,
+      symbols: [...ability.querySelectorAll("img")].map((symbol) => symbol.alt),
+      html: ability.innerHTML,
+    };
+  });
+const NOTHING_SAID = { lang: null, dir: null, noted: false };
+const ENGLISH_TEXT = { lang: "en", dir: "ltr", noted: false };
+
+test("an ability the language does not carry is drawn as the English page draws it and says that it is English, and one it carries is not", async ({ page }) => {
+  // The English page: the heading, the two boxes, and no word about a language on any element.
+  const english = {};
+  for (const card of [lacking, absent, symbolsOnly]) {
+    await page.goto(`./?${find(card.name)}`);
+    await expect(shown(page)).toHaveCount(1);
+    english[card.id] = await drawn(page);
+    expect([english[card.id].ability, english[card.id].name, english[card.id].description]).toEqual([NOTHING_SAID, NOTHING_SAID, NOTHING_SAID]);
+  }
+  expect([english[lacking.id].heading, english[lacking.id].boxes]).toEqual(["IF ACTIVATED:", 2]);
+  await pageAtRest(page);
+
+  await speak(page, { file: leaving, rulings: rulingTexts() });
+  const inTheLanguageOf = async (address) => {
+    await page.goto(`./?lang=${CODE}&${address}`);
+    await expect(page.locator("html")).toHaveAttribute("lang", CODE);
+    await expect(shown(page)).toHaveCount(1);
+    return drawn(page);
+  };
+
+  // The ability the file leaves out: English, drawn to the letter as on the English page.
+  const left = await inTheLanguageOf(find(madeUp(lacking.name)));
+  expect(left.ability).toEqual(ENGLISH_TEXT);
+  expect([left.heading, left.boxes]).toEqual(["IF ACTIVATED:", 2]);
+  await expect(shown(page).locator(".ability.also-if")).toContainText("also, if");
+  expect(left.symbols).toEqual(english[lacking.id].symbols);
+  expect(left.html).toBe(english[lacking.id].html);
+  // The texts the file has for that fish are the language's, as they were.
+  expect([left.name, left.description]).toEqual([NOTHING_SAID, NOTHING_SAID]);
+  await expect(shown(page).locator(".title")).toContainText(madeUp(lacking.name));
+
+  // The same kind of ability, carried: under the language's heading, cut at the language's words.
+  const whole = await inTheLanguageOf(find(madeUp(carried.name)));
+  expect(whole.ability).toEqual(NOTHING_SAID);
+  expect([whole.heading, whole.boxes]).toEqual([madeUp("IF ACTIVATED:"), 2]);
+  await expect(shown(page).locator(".ability.also-if")).toContainText(madeUp("also, if"));
+  expect(whole.symbols.every((name) => !/[A-Za-z]/.test(name))).toBe(true);
+
+  // A fish the file has no part for: its ability and its description are English; its name
+  // stays English and nothing is said of it (the name's element holds the fish's symbols too).
+  const none = await inTheLanguageOf(find(absent.name));
+  expect([none.ability, none.description, none.name]).toEqual([ENGLISH_TEXT, ENGLISH_TEXT, NOTHING_SAID]);
+  expect(none.html).toBe(english[absent.id].html);
+
+  // Symbols have no word: such an ability is no language's, and stands under the language's heading.
+  const symbols = await inTheLanguageOf(find(madeUp(symbolsOnly.name)));
+  expect(symbols.ability).toEqual(NOTHING_SAID);
+  expect(symbols.heading).toBe(madeUp(english[symbolsOnly.id].heading));
+  expect(symbols.symbols.every((name) => !/[A-Za-z]/.test(name))).toBe(true);
+
+  // None of the four has a note: the file says of no text that it is not the printed edition's.
+  await expect(page.locator("[data-translation]")).toHaveCount(0);
 });
 
 test("the search looks in the language's texts, and finds as many as the English one", async ({ page }) => {

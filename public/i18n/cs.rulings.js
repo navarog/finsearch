@@ -1,0 +1,20 @@
+export default {
+ "c-play-fish-pay-cost": "Tento symbol znamená: zahrajte jednu rybu z ruky na zobrazené místo a zaplaťte obvyklým způsobem její cenu. Vždy jde jen o jednu rybu, i na konci hry; cenu vám umožní nezaplatit pouze symbol „bez ceny“.",
+ "c-bottom-row": "Zahrajte rybu z ruky do spodní řady své hráčské desky a zaplaťte obvyklým způsobem její cenu.",
+ "c-under-this-one": "Tato schopnost na konci hry počítá ryby pod touto rybou; sama o sobě neumožňuje této rybě pozřít ryby poté, co byla zahrána. Když ji zahrajete na kratší ryby, dostanou se pod ni (zakrytá kořistná ryba se počítá): například zahrajte rybu na jinou rybu a pak tuto rybu na obě.",
+ "c-binocular-fish": "Na konci hry položte 1 jikru na každou malou rybu ve svém oceánu (pouze 1 jikru na rybu). Výhody na konci hry se vyhodnocují před závěrečným bodováním.",
+ "c-cownose-any-legal": "Lze použít kteroukoli rybu, kterou je podle pravidel možné zahrát do daného místa ponoru; nemusí to být ryba, která smí pouze tam. Zaplatíte její cenu a dodržíte její pravidla umístění.",
+ "c-clown-anemonefish": "Počítají se pouze mláďata: s přesně 2 mláďaty na této rybě boduje bez ohledu na to, jaké jikry nebo hejno na ní ještě jsou.",
+ "c-consume-from-hand": "Tato výhoda pozře kratší rybu z vaší ruky: zasuňte ji pod tuto rybu. Nemůže rybu umístit pod jinou rybu ve vašem oceánu a zasunutá ryba musí být pouze kratší; na jejích zónách nezáleží.",
+ "c-devil-ray-same-slot": "Obě mláďata mohou jít na stejné políčko.",
+ "c-manta-instant-school": "Všechna 3 mláďata můžete umístit na stejné políčko a vytvořit tak rovnou hejno, pokud na tom políčku ještě hejno není.",
+ "c-grideye-bottom-row": "Položte 1 jikru na každou rybu ve spodní řadě své hráčské desky, která ještě nemá jikru.",
+ "c-sardine-order": "Pořadí výhod položení jikry a vylíhnutí si zvolíte sami a můžete vylíhnout jikru, kterou jste právě položili touto kartou.",
+ "c-sargassum-partial": "Výhodu můžete využít celou nebo zčásti, takže můžete pozřít jen 1 rybu z ruky (nebo žádnou).",
+ "c-snipe-eel-egg": "Jikru můžete položit na kteroukoli rybu na své hráčské desce, která ještě nemá jikru, nejen na tuto.",
+ "c-dwarf-lanternshark-only": "Můžete vybírat pouze z bioluminiscenčních ryb, ale zahraná ryba může mít i jiné vlastnosti.",
+ "c-sixgill-sawshark": "Na konci hry získáte 1 mládě a zasunete 1 kartu z ruky pod kteroukoli rybu ve svém oceánu; nezískáte jedno mládě za každou zasunutou kartu.",
+ "c-netdevil-any-site": "Korál může jít do kteréhokoli místa ponoru a každý hráč si vybírá své vlastní.",
+ "m-forage-egg": "Kořistná ryba vytištěná na hráčské desce je ryba, takže na ní může být 1 jikra jako na kterékoli jiné rybě.",
+ "m-forage-covered": "Na tuto kořistnou rybu můžete zahrát delší rybu. Jakmile je zakrytá, počítá se jako ryba pod rybou navrchu, a to i pro ceny za pozření a pro schopnosti, které počítají ryby pod rybou."
+};
