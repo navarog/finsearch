@@ -48,6 +48,14 @@ input::placeholder {
   margin-bottom: 14px;
 }
 
+/* A link to a sister site stays whole where the row wraps. With the
+   language picker at the row's end a phone has no room for the three links
+   on one line, and a link broken in two is no longer what lies at its own
+   middle. */
+.page-bar .site-note a {
+  white-space: nowrap;
+}
+
 .page-bar .rulings-filter {
   margin: 0 0 0 auto;
   padding: 0;

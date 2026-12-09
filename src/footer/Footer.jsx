@@ -16,6 +16,7 @@ import { countLine } from "../count/count.mjs";
 import Correction from "../i18n/Correction";
 import { useLanguage, useT } from "../i18n/language";
 import { machineIn } from "../i18n/provenance.mjs";
+import { MORE } from "../i18n/visitor";
 
 function siteById(id) {
   const site = sites.find((s) => s.id === id);
@@ -101,11 +102,20 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
       </nav>
       {/* Wingsearch's line with this site's game, and where Wingsearch has
           it: a plain line of its own, the last one before the settings and
-          what is said about counting. */}
+          what is said about counting and about keeping. */}
       <p className="site-notice">
         {t("This is not an official Stonemaier Games app and has no official connection to {game}", { game })}
       </p>
       {counted && <p>{counted}</p>}
+      {/* What the site keeps for a language, said where it keeps one: on a
+          site that has languages besides English. The choice is one name in
+          this browser's storage for the site, and nothing else is written
+          for a language (src/i18n/visitor.js; README, "Languages"). */}
+      {MORE && (
+        <p>
+          {t("A language you choose is kept nowhere but in this browser, and the site sends it to no one else. Clearing this site's data in the browser removes what was kept.")}
+        </p>
+      )}
       <p>
         <a href={site.source}>{t("Source code on GitHub")}</a>
         {" · "}

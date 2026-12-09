@@ -34,6 +34,7 @@ import {
   serveBuildAt,
   standInForCounter,
   BUILT,
+  KEPT_LANGUAGE,
   LIVE,
   NOTHING_KEPT,
   SAID,
@@ -41,6 +42,7 @@ import {
   VISITS,
 } from "./fixtures.mjs";
 import site from "./count.site.mjs";
+import ships from "./languages.site.mjs";
 import { CODE, languageFile, madeUp, speak } from "./made-up-language.mjs";
 
 const NAME = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name;
@@ -57,6 +59,12 @@ const footer = (page) => page.getByRole("contentinfo");
 const choiceLink = (page) => footer(page).getByRole("button", { name: "Analytics choice" });
 const question = (page, name) => page.getByRole("region", { name });
 const paragraphs = (locator) => locator.locator("p").allTextContents();
+// The footer's lines between the notice and its last line, which has the
+// links: what the page says of counting and of keeping, and nothing else.
+const afterNotice = (lines) => lines.slice(lines.findIndex((line) => /^This is not an official Stonemaier Games app/.test(line)) + 1, -1);
+// Of keeping: the line about a visitor's choice of a language, on a site
+// whose page says that it has languages (src/footer/Footer.jsx).
+const KEPT = ships.switch ? [KEPT_LANGUAGE] : [];
 
 async function open(page, address = "./", options) {
   await page.goto(address, options);
@@ -342,12 +350,12 @@ test.describe("the published site, counting visits", () => {
       await expectCounted(page, [VISIT]);
       await expect(page.getByRole("region")).toHaveCount(0);
       await expect(footer(page)).toBeVisible();
-      // The count's line stands between the notice and the line with the
-      // footer's links, whole, and once.
+      // The count's line stands right after the notice, whole, and once.
+      // Between it and the line with the footer's links stands the line
+      // about a kept language, where the site has one, and nothing else.
       const lines = await paragraphs(footer(page));
       expect(lines.filter((line) => /counted|GoatCounter/.test(line))).toEqual([SAID.visits]);
-      expect(lines.at(-2)).toBe(SAID.visits);
-      expect(lines.at(-3)).toMatch(/^This is not an official Stonemaier Games app/);
+      expect(afterNotice(lines)).toEqual([SAID.visits, ...KEPT]);
       await expect(footer(page).locator("p").last().getByRole("button", { name: "Analytics choice" })).toBeVisible();
       // The question, opened from there, says the same in the same words.
       await choiceLink(page).click();
@@ -489,7 +497,7 @@ async function expectAsBefore(page, context) {
   await expect(footer(page)).toBeVisible();
   const lines = await paragraphs(footer(page));
   expect(lines.filter((line) => /counted|GoatCounter/.test(line))).toEqual([]);
-  expect(lines.at(-2)).toMatch(/^This is not an official Stonemaier Games app/);
+  expect(afterNotice(lines)).toEqual(KEPT);
   await expect(page.getByText(/GoatCounter|without cookies/)).toHaveCount(0);
   // Through a visit: a search, a filter, an answer.
   await chips(page).first().click();

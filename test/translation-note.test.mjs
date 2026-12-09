@@ -11,7 +11,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { WIKIDATA, lookupFor, machineIn, noteOf, notesIn, provenanceOf, textMarks, withNote } from "../src/i18n/provenance.mjs";
+import { WIKIDATA, leftInEnglish, lookupFor, machineIn, noteOf, notesIn, provenanceOf, textMarks, withNote } from "../src/i18n/provenance.mjs";
 import { FORM, LIMIT, issueAddress } from "../src/i18n/correction.mjs";
 import { translator } from "../src/i18n/i18n.mjs";
 import { interfaceTexts } from "../scripts/i18n-texts.mjs";
@@ -129,6 +129,87 @@ test("the English text swaps the named texts and no others", () => {
   const kept = withNote(english, { ...english, ability: "x" }, twice, { ...says, also: { ability: ["printings"] }, lay: (rest) => ((laid = rest), lay(rest)) });
   noteOf(kept).inEnglish();
   assert.deepEqual(Object.keys(laid), ["m"]);
+});
+
+// ---- A text the language does not carry
+
+const ENGLISH_TEXT = { lang: "en", dir: "ltr" };
+
+test("a text the language does not carry is drawn by English rules and says that it is English, and a text it carries does not", () => {
+  const t = translator({ language: "de", sentenceEnd: "。", texts: {} });
+  // The language gives the name, a machine's, and has no ability.
+  const over = { name: "Motte", m: ["name"] };
+  const shown = withNote(english, lay(over), over, says);
+  assert.deepEqual(leftInEnglish(english, over, says), ["ability"]);
+  assert.equal(shown.ability, "Draw a card.");
+  // The ability: the language and direction of English, and the English lookup.
+  assert.deepEqual(textMarks(shown, "ability"), ENGLISH_TEXT);
+  assert.equal(lookupFor(shown, "ability", t), translator(null));
+  assert.equal(lookupFor(shown, "ability", t).sentenceEnd, ".");
+  // It is not the note's: the note has no row for it, and it has no mark of the note.
+  assert.deepEqual(noteOf(shown).named.map((row) => row.key), ["name"]);
+  assert.deepEqual(Object.keys(textMarks(shown, "ability")), ["lang", "dir"]);
+  // The name, which the language carries, is as it was: the note's mark, the language's lookup.
+  assert.deepEqual(textMarks(shown, "name"), { "data-translation": "name" });
+  assert.equal(lookupFor(shown, "name", t), t);
+  // Shown in English on the visitor's wish, the name is English as before, and the ability still is.
+  const swapped = noteOf(shown).inEnglish();
+  assert.deepEqual(textMarks(swapped, "name"), { "data-translation": "name", ...ENGLISH_TEXT });
+  assert.deepEqual(textMarks(swapped, "ability"), ENGLISH_TEXT);
+  assert.equal(lookupFor(swapped, "ability", t), translator(null));
+
+  // A printed edition's name and no ability: the entry has no note, and its ability says that it is English.
+  const nameOnly = { name: "Motte" };
+  const printed = withNote(english, lay(nameOnly), nameOnly, says);
+  assert.equal(noteOf(printed), null);
+  assert.equal(textMarks(printed, "name"), null);
+  assert.equal(lookupFor(printed, "name", t), t);
+  assert.deepEqual(textMarks(printed, "ability"), ENGLISH_TEXT);
+  assert.equal(lookupFor(printed, "ability", t).sentenceEnd, ".");
+
+  // Every text carried and none named: the entry as it was handed in, and nothing is said of it.
+  const both = { name: "Motte", ability: "Ziehe eine Karte." };
+  const whole = lay(both);
+  assert.equal(withNote(english, whole, both, says), whole);
+  assert.deepEqual([textMarks(whole, "name"), textMarks(whole, "ability")], [null, null]);
+  assert.equal(lookupFor(whole, "ability", t), t);
+
+  // An entry the file has no part for: every text of it is English, and it is never the English entry itself.
+  for (const nothing of [undefined, null, {}, { m: ["name", "ability"] }]) {
+    const all = withNote(english, english, nothing, says);
+    assert.notEqual(all, english);
+    assert.deepEqual(all, english);
+    assert.equal(noteOf(all), null);
+    assert.deepEqual([textMarks(all, "name"), textMarks(all, "ability")], [ENGLISH_TEXT, ENGLISH_TEXT]);
+  }
+  // The English entry says nothing, whatever was made of it: the English page is as it was.
+  assert.deepEqual([textMarks(english, "name"), textMarks(english, "ability"), noteOf(english)], [null, null, null]);
+  assert.equal(lookupFor(english, "ability", t), t);
+  for (const nothing of [null, undefined, {}, "x"]) assert.equal(textMarks(nothing, "ability"), null);
+});
+
+test("a text of symbols only, a text the English entry does not have and a name that stays English are not said to be English", () => {
+  const kinds = { name: "name", ability: "ability", note: "text" };
+  const text = (entry, key) => entry[key];
+  const egg = { id: 8, name: "Egg Moth", ability: "[Egg] [VP-2]", note: null };
+  const telling = { kinds, text, title: "Egg Moth", lay: (over) => ({ ...egg, ...over }) };
+  // Symbols have no word, so they are no language's; an entry without a note has no text there.
+  assert.deepEqual(leftInEnglish(egg, {}, telling), ["name"]);
+  assert.deepEqual(leftInEnglish({ ...egg, ability: "[Egg] per [Cave]" }, {}, telling), ["name", "ability"]);
+  assert.deepEqual(leftInEnglish({ ...egg, note: "Once." }, { name: "Eimotte" }, telling), ["note"]);
+  // A name the site says stays English unsaid: with nothing else left, the entry is handed back as it is.
+  assert.deepEqual(leftInEnglish(egg, {}, { ...telling, names: ["name"] }), []);
+  assert.equal(withNote(egg, egg, undefined, { ...telling, names: ["name"] }), egg);
+  assert.equal(textMarks(egg, "name"), null);
+  const worded = { ...egg, ability: "Draw a card." };
+  const shown = withNote(worded, worded, undefined, { ...telling, names: ["name"] });
+  assert.deepEqual([textMarks(shown, "name"), textMarks(shown, "ability"), textMarks(shown, "note")], [null, ENGLISH_TEXT, null]);
+  // A text that another key of the file holds as well is carried under either.
+  const also = { ability: ["printings"] };
+  assert.deepEqual(leftInEnglish(english, { name: "Motte", printings: [{ ability: "x" }] }, { ...says, also }), []);
+  assert.deepEqual(leftInEnglish(english, { name: "Motte", printings: [{ ability: "x" }] }, says), ["ability"]);
+  // What a file gives as nothing is not carried.
+  assert.deepEqual(leftInEnglish(english, { name: null, ability: undefined }, says), ["name", "ability"]);
 });
 
 test("a file says whether it holds machine translation, and whether its cards have notes", () => {
