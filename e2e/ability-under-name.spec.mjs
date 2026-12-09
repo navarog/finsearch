@@ -21,7 +21,7 @@ import { test, expect, expectHealthyPage } from "./fixtures.mjs";
 import ships from "./languages.site.mjs";
 import { CODE, speak } from "./made-up-language.mjs";
 // How an ability stands to the card's name and to the rest of its card, by the layout.
-import { settled, standing } from "./standing.mjs";
+import { settled, standing, standingOfEach } from "./standing.mjs";
 
 const cards = JSON.parse(readFileSync(new URL("../src/assets/cards.json", import.meta.url), "utf8"));
 // A card on the page is told by its latin name, which no language changes.
@@ -43,7 +43,7 @@ const everyEntry = async (page, lang) => {
   };
   await expect.poll(toTheEnd, { intervals: [100], timeout: 30_000, message: "the entries drawn" }).toBe(cards.length);
   await settled(page);
-  return Promise.all((await shown.all()).map((card) => standing(card)));
+  return standingOfEach(shown);
 };
 
 /** What `all` says of `what`, by the card's English name. Nothing: {}. */
