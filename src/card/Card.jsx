@@ -376,7 +376,47 @@ const clearOfTheName = (column) => {
   return comesDown() || givesWay();
 };
 
+// A name can be too long for its place as well, in a language whose names
+// are longer than the English ones. One of more than two lines sets the latin
+// name down onto the fish's picture, which is drawn over it; a word wider
+// than the name's place stands off the card's middle and can reach over the
+// ability's column. Such a name takes a smaller letter, a step at a time and
+// down to the smallest like an ability's words, until it is no taller than
+// two lines of the full letter, which is as far down as an English name sets
+// the latin name, and no word of it is wider than its place; a word that the
+// smallest letter does not hold either is broken. The tags behind the name
+// are as high as its letter (Card.scss), so they stay behind its first line.
+// English names fit as they are in the site's own font, so nothing changes there.
+const NAME_LETTER = "--name-letter";
+const NAME_LONG_WORD = "--name-long-word";
+const fitName = (title) => {
+  title.style.removeProperty(NAME_LETTER);
+  title.style.removeProperty(NAME_LONG_WORD);
+  // The name's words stand before the tags; an entry without a name has none.
+  const words = title.firstChild;
+  if (words?.nodeType !== Node.TEXT_NODE) return;
+  const range = document.createRange();
+  range.setStart(words, 0);
+  range.setEnd(words, words.length);
+  // A line is as high as the letter (Card.scss).
+  const twoLines = 2 * parseFloat(getComputedStyle(title).lineHeight);
+  const tooWide = () => {
+    const place = title.getBoundingClientRect();
+    return [...range.getClientRects()].some((line) => line.left < place.left - 0.5 || line.right > place.right + 0.5);
+  };
+  const tooLong = () => tooWide() || title.getBoundingClientRect().height > twoLines + 0.5;
+  let letter = 1;
+  while (tooLong() && letter > SMALLEST_LETTER) {
+    letter = Math.round((letter - LETTER_STEP) * 100) / 100;
+    title.style.setProperty(NAME_LETTER, letter);
+  }
+  if (letter < 1 && tooWide()) title.style.setProperty(NAME_LONG_WORD, "anywhere");
+};
+
 const fitAbility = (column) => {
+  // The name first: the column is fitted against its lines and its tags.
+  const title = column.parentElement.querySelector(".title");
+  if (title) fitName(title);
   column.style.removeProperty("--ability-letter");
   column.style.removeProperty("--ability-long-word");
   // The column and the name where they stand by themselves.

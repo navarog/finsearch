@@ -57,6 +57,10 @@ to an existing id is intended (a corrected name, say), update it with
 no update. Known data problems are listed at the top of
 `test/data-contract.test.mjs`; delete an entry once the card is fixed.
 
+`test/stylesheets.test.mjs` passes every stylesheet under `src/` through the
+CSS minimizer of the production build and fails on a rule it cannot read, so
+that `npm run build` goes on ending with "Compiled successfully".
+
 **Browser smoke tests** (`e2e/`, Playwright) against the production build,
 served locally under `/finsearch/`, at 1280×800 and 390×844:
 
@@ -242,6 +246,12 @@ language the site ships: no line and no symbol of an ability lies on the
 card's name, its latin name or a tag behind the name, and none is outside its
 box or the card, also when a tag's picture comes after everything else. Both
 checks read the cards with `e2e/standing.mjs`.
+
+`e2e/long-name.spec.mjs` checks every entry's name, in English and in every
+language the site ships: no name sets the latin name further down onto the
+fish's picture than an English name of two lines does, no line of a name
+reaches out of the name's place, and the tags stand behind its first line.
+It reads the cards with `e2e/standing.mjs` as well.
 
 **Visual comparison** of two builds, for example `main` and your branch.
 It takes the same screenshots of both, then writes
