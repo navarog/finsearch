@@ -74,19 +74,23 @@ export const BUILT = !built("count-visits") ? "no address" : built("count-views"
 /** What a way of showing the build counts: "visits", "views" or "no address". */
 export const counts = (site) => (site === "local" ? "no address" : site === "published" ? BUILT : site);
 
-/** What the page says about the count, in the question and in the footer. */
+/** What the footer says about the count: one short line wherever visits are counted, with page views or without. */
 export const SAID = {
-  visits: "Every visit is counted without cookies by GoatCounter, with the site you came from and your country. That count stores nothing in your browser.",
-  views: "Every visit is counted without cookies by GoatCounter: a page view, the site you came from, your country. That count stores nothing in your browser.",
+  visits: "Visits are counted with GoatCounter, no cookies.",
+  views: "Visits are counted with GoatCounter, no cookies.",
   "no address": null,
 };
+
+/** The link after that line, to the README's part that says what is counted: its words, and the end of its address. */
+export const WHAT_IS_COUNTED = "What is counted";
+export const WHAT_IS_COUNTED_AT = "#what-is-counted";
 
 /** What the footer says of a visitor's choice of a language, on a site whose page says that it has languages (src/footer/Footer.jsx). */
 export const KEPT_LANGUAGE =
   "A language you choose is kept nowhere but in this browser, and the site sends it to no one else. Clearing this site's data in the browser removes what was kept.";
 
-/** The question's heading, where visits are counted without cookies and where they are not. */
-export const heading = (site) => (counts(site) === "no address" ? "May we count your visit?" : "May Google Analytics count your visit too?");
+/** The question's one line, where visits are counted without cookies and where they are not. */
+export const heading = (site) => (counts(site) === "no address" ? "May we count your visit?" : "May Google Analytics count your visit?");
 
 /**
  * What one page load sends the counter, as [method, address, fields], when

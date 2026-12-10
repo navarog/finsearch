@@ -81,14 +81,32 @@ before an answer or after "Decline", the tag after "Accept", the answer kept
 after a reload, the footer link that asks again, the keyboard, and that the
 banner covers neither the search box nor the first row of cards. It runs a
 second time with the build shown as the published site, where every visit is
-counted without cookies and the question says so: there each page load sends
+counted without cookies and the question asks about Google Analytics by
+name: there each page load sends
 the counter's stand-in the same requests whatever the answer, and in both runs
 the browser keeps no cookie of any host and no name in any storage but the
 one the answer is kept under.
-`src/consent/` and that spec are the same in the three React repos;
+`e2e/consent-one-line.spec.mjs` holds the question to its size and its
+words on a first visit: one line and two buttons of one size, each at least
+44px high, and no other element with words; a box at most 72px high at
+1280x800, with the three in one row, at most 120px high at 390x844, and
+with nothing cut off at 320x568; in every language the site ships nothing
+cut off on a phone, in a box at most 150px high; a word too long for its
+button broken inside the button, with the box no wider than the window; and
+the counter's name nowhere in it. It also holds the footer's line about the count, with its
+link to "What is counted" below, where visits are counted, and tries that
+link at its own middle while the question is still on the page. On a phone
+that line can take two rows (it does at 320px wide, and at 390px in some
+languages): the spec holds it to one row or two at 390 and 320px wide in
+every language the site ships, with the link in one piece.
+`src/consent/` and those two specs are the same in the three React repos;
 `test/consent.test.mjs` pins them, like the footer's list of sites.
-`test/consent-words.test.mjs` holds the sentence in that banner to what
-Google's tag sends by itself. The sentence describes the tag as Google served
+`test/consent-words.test.mjs` holds the three sentences of "What is counted"
+below, the question's one line and the footer's link to that part, and that
+no document, the comment over the count lines of `public/index.html` or the
+tests' settings still says that the question or the page tells what is
+counted. The sentence about Google Analytics is held to what
+Google's tag sends by itself. It describes the tag as Google served
 it on 4 Dec 2026 at 09:34 UTC, with "Enhanced measurement" switched off in
 the Analytics property: a page view on each page load and the time spent on
 the page when it is left, each with the address without the search and the
@@ -112,8 +130,9 @@ title or the referring page but its host is in a request, that a request
 carries no cookie and no referrer header and that no cookie of the answer is
 kept, that using the page sends nothing more, that a counter which fails
 changes nothing for the visitor, that a hidden page waits and a frame sends
-nothing, and that the page says what is counted exactly where a count is
-sent. Each of these has a control beside it that makes the stand-in speak.
+nothing, and that the footer says that visits are counted exactly where a
+count is sent, while the question says nothing of that count. Each of these
+has a control beside it that makes the stand-in speak.
 `src/count/count.mjs` and that spec are the same in the three React repos
 and pinned by `test/consent.test.mjs`; `e2e/count.site.mjs` holds what
 differs between them.
@@ -269,6 +288,51 @@ npm run visual:diff -- --base ../finsearch-base/build --head build
 git worktree remove ../finsearch-base
 ```
 
+## What is counted
+
+The footer's link "What is counted" leads here. Two things count visits,
+and they are kept apart; "Counting visits" below has every detail.
+
+**A count without cookies**, at GoatCounter, for every visit to the
+published site, whatever the answer to the question below:
+
+> Every visit is counted without cookies by GoatCounter: a page view, the
+> site you came from, your country. That count stores nothing in your
+> browser.
+
+Page views are counted only while they are switched on for the site
+("Counting visits" below says where). While they are off, the sentence is:
+
+> Every visit is counted without cookies by GoatCounter, with the site you
+> came from and your country. That count stores nothing in your browser.
+
+**Google Analytics**, only after "Accept". The page asks once, in one line
+with two buttons: "May Google Analytics count your visit?" Before an answer
+nothing is asked of Google.
+
+> If you accept, Google Analytics counts visits and page views, with each
+> page's address and the time you spend on it. After you decline, nothing
+> you do is sent to Google Analytics. The site works the same either way.
+
+The answer is kept in this browser, not in a cookie, and is asked again
+after 180 days. "Analytics choice" in the footer asks again at any time.
+
+That sentence names what Google's tag was measured to send after "Accept",
+which is not what this site's code hands to it. It was measured with the tag
+as Google served it on 4 Dec 2026 at 09:34 UTC, with "Enhanced measurement"
+switched off in the Analytics property: a page view on each page load and,
+when the page is left, the time spent on it, each with the address without
+the search and the filters. If a module of Enhanced measurement is switched
+on again the tag sends more, and the sentence has to be measured and written
+again. It does not say that nothing else is collected: every hit carries
+more than it lists (a visitor id from a cookie, the language, the screen
+size, the browser and the system, where the visitor came from). It speaks
+of what is done after a "Decline", because the question is also asked from
+the footer, after an earlier yes: the tag holds the page view of a page
+loaded later in a visit for about five seconds before it sends it, and a
+"Decline" does not stop a hit the tag already holds.
+`test/consent-words.test.mjs` holds the three sentences.
+
 ## Counting visits
 
 Two things count visits, and they are kept apart.
@@ -325,20 +389,23 @@ holds the address of a second counter, one that keeps no sessions and is
 shared by the card searches. So every page load also sends
 `p=finsearch-view-list&e=true` there. The name begins with the site's own
 because the counter is shared. Emptying the line (`content=""`) switches
-page views off: nothing is sent for one, the page no longer names a page
-view, and the tests pass either way.
+page views off: nothing is sent for one, and the tests pass either way.
+The page says the same with page views and without ("What the page says"
+below).
 
 **What the page says** follows what is sent, and nothing else
 (`counting()` and `countLine()` in `src/count/count.mjs`). Where a count is
-sent, the question on the page is headed "May Google Analytics count your
-visit too?" and says first, in one line, what is counted without it; the
-footer says the same line for good, because the question is on the page only
-until it is answered. Where nothing is counted (a local build, a copy on
-another host, a page without the line above) the heading and the texts are
-as they were before there was such a count: "May we count your visit?", and
-no line in the footer. So a build never says that visits are counted while
-none is, or the reverse. The line names the page view only where the second
-address is set, so it never says that page views are counted while none is.
+sent, the footer says so in one short line, "Visits are counted with
+GoatCounter, no cookies.", with a link to "What is counted" above, and the
+question on the page asks about Google Analytics by name: "May Google
+Analytics count your visit?" The question is that one line and its two
+buttons, and says nothing of the count without cookies. Where nothing is
+counted (a local build, a copy on another host, a page without the line
+above) the question asks as it did before there was such a count, "May we
+count your visit?", and the footer has no such line and no link. So a build
+never says that visits are counted while none is, or the reverse. The
+footer's line is the same with page views and without; "What is counted"
+has the sentence for each.
 
 ## Languages
 
@@ -422,6 +489,18 @@ changed, is gone or is not in that list, with a message that says where a
 correction goes. After the files were made again, a maintainer runs
 `node scripts/language-sums.mjs`, which writes the list anew (with `--check`
 it only compares), and commits the list with the files.
+
+One change was made to the files in this repository, on 10 Dec 2026, when
+the question about analytics became one line. Each file got three texts of
+the interface: the question's line, which is the file's earlier line
+without its word for "too"; the footer's line about the count; and the
+words of the link after it. The last two are a machine's translation that
+no person has read, like the rest of the file. Each file lost the four
+texts that the page no longer shows. The next time the files are made they
+are replaced whole, as always, so what they are made from needs the same
+change by then, the three texts in and the four out:
+`test/language-files.test.mjs` fails on a file with a text the site no
+longer asks for, and on one without a text it asks for.
 
 The rest of this section says how it works: the lookup, the files, the
 picker, what is kept, a first visit, the note on a card that says which of

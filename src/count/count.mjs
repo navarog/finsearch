@@ -65,14 +65,11 @@ export function counting() {
   return { visits, views: visits && sends(addressOf("count-views")) };
 }
 
-/** What the page says about the count, in the question and in the footer: one sentence of the
- * lookup `t` (src/i18n) for what is counted, and null where nothing is. */
+/** What the page says about the count, in the footer: one short line of the lookup `t` (src/i18n),
+ * and null where nothing is counted. What the count takes is said in the README, under "What is
+ * counted", which the footer links beside this line. */
 export function countLine(t) {
-  const { visits, views } = counting();
-  if (!visits) return null;
-  return views
-    ? t("Every visit is counted without cookies by GoatCounter: a page view, the site you came from, your country. That count stores nothing in your browser.")
-    : t("Every visit is counted without cookies by GoatCounter, with the site you came from and your country. That count stores nothing in your browser.");
+  return counting().visits ? t("Visits are counted with GoatCounter, no cookies.") : null;
 }
 
 // To the second address, and only where there is one. The name begins with the site's own.

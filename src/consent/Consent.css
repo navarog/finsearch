@@ -4,12 +4,20 @@
   margin-bottom: 12px;
 }
 
+/* One line and two buttons, in a box no larger than they need. Where the
+   three fit in one row the box is as wide as they are; where they do not it
+   is as wide as the card grid, and the two buttons share the row under the
+   line, half of it each. No window width is named: a longer line in another
+   language takes the second row sooner. */
 .consent-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 24px;
-  padding: 12px 16px;
+  gap: 8px 20px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px;
   border-radius: 4px;
   background-color: rgba(245, 246, 241, 0.97);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
@@ -28,38 +36,33 @@
   outline-offset: 2px;
 }
 
-.consent-text {
-  flex: 1 1 320px;
+/* The line. It may take two rows on a phone, in a language of long words. */
+.consent-banner h2 {
+  flex: 0 1 auto;
   min-width: 0;
-}
-
-.consent-text h2 {
   margin: 0;
   font-size: inherit;
   font-weight: bold;
 }
 
-.consent-text p {
-  margin: 2px 0 0;
-}
-
-/* Two paragraphs where visits are counted without cookies: what that count
-   holds, then the sentence about Google Analytics. A little air tells them
-   apart. */
-.consent-text p + p {
-  margin-top: 6px;
-}
-
+/* Two columns of one width, so both answers are one size whatever their
+   words are; in a row of their own the two fill it. A column may be
+   narrower than its word (`minmax(0, …)`, and the row may shrink): a word
+   too long for its button then breaks inside the button, and the page does
+   not scroll sideways for it. */
 .consent-actions {
-  display: flex;
-  flex: 0 0 auto;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
 }
 
-/* Both answers share this one rule: same size, colour and weight. */
+/* Both answers share this one rule: same size, colour and weight. 44px
+   high, for a finger. */
 .consent-choice {
   min-width: 96px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 16px;
   border: 1px solid #2b2b2b;
   border-radius: 4px;
@@ -82,14 +85,4 @@
 .consent-choice:focus-visible {
   outline: 2px solid #2b2b2b;
   outline-offset: 2px;
-}
-
-@media (max-width: 480px) {
-  .consent-actions {
-    flex: 1 1 100%;
-  }
-
-  .consent-choice {
-    flex: 1 1 0;
-  }
 }

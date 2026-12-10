@@ -6,7 +6,7 @@
 //
 // After an intended change to a shared file, make the same change in all
 // three repos and put the new checksums here
-// (sha256sum src/consent/* src/count/count.mjs e2e/consent.spec.mjs e2e/count.spec.mjs).
+// (sha256sum src/consent/* src/count/count.mjs e2e/consent.spec.mjs e2e/consent-one-line.spec.mjs e2e/count.spec.mjs).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -17,11 +17,12 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(new URL(`../${
 
 const SHARED = {
   "src/consent/consent.js": "614b02943c577aef0e3c5abc4ea14495fba30ea094184b1b6d992917eb1ca617",
-  "src/consent/ConsentBanner.jsx": "a0bd44281d740fe09edad88f29bbdfa56574541bc0be27e3d1cd51524e2c95f6",
-  "src/consent/Consent.css": "b366344a29f5c6d141d6a3e54c70184438d258d709d92d8a3533aa320c1a1dd2",
-  "src/count/count.mjs": "5d917c65aa68c2daac1cca3115b6dc4db10eed80bbf94dbea2dd5ae0fd2ec5bf",
-  "e2e/consent.spec.mjs": "c17aa159bbc22eb05052e7c461af45d835debd3ff35296f7af3ae5f387ff8a3d",
-  "e2e/count.spec.mjs": "a4341916421b502fb55b64e01684499425a614af0325fd128b708cda15e3681b",
+  "src/consent/ConsentBanner.jsx": "bcdf26ae5841112e5366c1115749af00c926aa8f930c20e43323ce400353b281",
+  "src/consent/Consent.css": "03e9bc059d599fe25e8bc2e694fc28bef8a21b9d7b919fa04b60292d70650bc6",
+  "src/count/count.mjs": "005a18a1b6276bca781b237cbdae1196ee45e8f59d634e67a1e2aab6def20e13",
+  "e2e/consent.spec.mjs": "bf0f86c280960ddfa55a5e6c7f141f2b5734bc93d5c30b1de10732cd80cf249e",
+  "e2e/consent-one-line.spec.mjs": "85ccce17f9abac202defb98fb7d0397f90d684d7853133a7987ee8f09da0c52e",
+  "e2e/count.spec.mjs": "5d280dcdcc19b6fe97c30d1d73e2592e82f116d73adebb44c3cae371ffb0ba46",
 };
 
 // Each site's Google Analytics measurement id, as public/index.html loaded it
