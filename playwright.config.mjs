@@ -22,8 +22,9 @@ export default defineConfig({
     { name: "phone", use: { browserName: "chromium", viewport: { width: 390, height: 844 }, hasTouch: true } },
     // The analytics question once more, with the build shown as the published
     // site, where every visit is counted without cookies and the question
-    // says so. The fixtures answer the published address from the build
-    // folder and the counter by a stand-in (e2e/fixtures.mjs, `site`).
+    // asks about Google Analytics by name. The fixtures answer the published
+    // address from the build folder and the counter by a stand-in
+    // (e2e/fixtures.mjs, `site`).
     ...["desktop", "phone"].map((name) => ({
       name: `${name}-published`,
       testMatch: "**/consent.spec.mjs",

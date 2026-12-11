@@ -11,13 +11,14 @@
 // request went out. The same file is in wyrmsearch, finsearch and expeditions.
 //
 // Every test runs twice (playwright.config.mjs). On a local build nothing is
-// counted and the question is as it was. As the published site every visit
-// is counted without cookies (src/count/count.mjs), whatever the answer: the
-// question says so and asks about Google Analytics by name, and each page
-// load sends the counter's stand-in the same requests for a visitor who has
-// not answered, who declined and who accepted. In both, the browser keeps
-// nothing but the answer itself: no cookie of any host, and no name in any
-// storage but the one the answer is kept under.
+// counted and the question asks as it did before there was a count. As the
+// published site every visit is counted without cookies (src/count/count.mjs),
+// whatever the answer: the question asks about Google Analytics by name, and
+// each page load sends the counter's stand-in the same requests for a visitor
+// who has not answered, who declined and who accepted. In both, the browser
+// keeps nothing but the answer itself: no cookie of any host, and no name in
+// any storage but the one the answer is kept under. The question's size and
+// its words are held by e2e/consent-one-line.spec.mjs.
 import { readFileSync } from "node:fs";
 import { test, expect, expectHealthyPage, pageAtRest, runLaterTimers, countOfALoad, countRequests, heading, keptInBrowser, NOTHING_KEPT } from "./fixtures.mjs";
 
@@ -80,7 +81,7 @@ async function counted(context, loads) {
 test("nothing is requested from Google before an answer", async ({ page, context }) => {
   await open(page);
   await expect(banner(page)).toBeVisible();
-  await expect(banner(page)).toContainText("Google Analytics counts visits and page views");
+  await expect(banner(page).getByRole("heading")).toHaveText(heading(shown()));
   await runLaterTimers(page);
   expect(await tagOnPage(page)).toEqual(NO_TAG);
   expect(context.analyticsBlocked).toEqual([]);

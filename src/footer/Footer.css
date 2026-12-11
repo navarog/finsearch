@@ -50,15 +50,17 @@
   content: " · ";
 }
 
-/* A link to a sister site in the footer and a link of the footer's last
-   line stay whole where their line wraps: a link broken in two is not what
-   lies at the middle of its own box, so a press there misses it. Each is a
-   box of its own, which goes to the next line as a whole. One that is
-   longer than the line breaks inside its box, as before, so the page never
-   scrolls sideways for it. A link inside a sentence wraps with the
-   sentence. (The row above the cards has its own rule, in the site's
-   stylesheet; the button of the last line is such a box already.) */
+/* A link to a sister site in the footer, the link after the count's line
+   and a link of the footer's last line stay whole where their line wraps: a
+   link broken in two is not what lies at the middle of its own box, so a
+   press there misses it. Each is a box of its own, which goes to the next
+   line as a whole. One that is longer than the line breaks inside its box,
+   as before, so the page never scrolls sideways for it. A link inside a
+   sentence wraps with the sentence. (The row above the cards has its own
+   rule, in the site's stylesheet; the button of the last line is such a box
+   already.) */
 .site-footer .site-links a,
+.site-footer .site-count > a,
 .site-footer > p:last-child > a {
   display: inline-block;
 }

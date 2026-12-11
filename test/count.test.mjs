@@ -247,30 +247,30 @@ test("one page sends the counter no more in a second than it takes", async () =>
 
 // ---- What the page says
 
-const WITH_VIEWS =
-  "Every visit is counted without cookies by GoatCounter: a page view, the site you came from, your country. That count stores nothing in your browser.";
-const VISITS_ALONE =
-  "Every visit is counted without cookies by GoatCounter, with the site you came from and your country. That count stores nothing in your browser.";
+// One short line for the footer, the same with page views and without: what
+// the count takes is said in the README, under "What is counted"
+// (test/consent-words.test.mjs holds that part).
+const COUNTED = "Visits are counted with GoatCounter, no cookies.";
 
-test("the page says what is counted where a count is sent, and nothing of a count where none is", async () => {
+test("the page says that visits are counted where a count is sent, and nothing of a count where none is", async () => {
   const says = async (browser) => {
     const { countLine, counting } = await page(browser);
     return [counting(), countLine(t)];
   };
-  assert.deepEqual(await says({}), [{ visits: true, views: false }, VISITS_ALONE]);
-  assert.deepEqual(await says({ views: VIEWS }), [{ visits: true, views: true }, WITH_VIEWS]);
-  assert.deepEqual(await says({ views: null }), [{ visits: true, views: false }, VISITS_ALONE]);
+  assert.deepEqual(await says({}), [{ visits: true, views: false }, COUNTED]);
+  assert.deepEqual(await says({ views: VIEWS }), [{ visits: true, views: true }, COUNTED]);
+  assert.deepEqual(await says({ views: null }), [{ visits: true, views: false }, COUNTED]);
   for (const nothing of [{ visits: "" }, { visits: null }, { visits: "", views: VIEWS }, { host: "localhost" }, { host: "someone.github.io", views: VIEWS }, { framed: true }])
     assert.deepEqual(await says(nothing), [{ visits: false, views: false }, null], JSON.stringify(nothing));
 });
 
-test("each sentence is one line of at most 25 words, and only the one for page views names a page view", () => {
-  for (const sentence of [WITH_VIEWS, VISITS_ALONE]) assert.ok(sentence.split(" ").length <= 25, sentence);
-  assert.match(WITH_VIEWS, /a page view/);
-  assert.doesNotMatch(VISITS_ALONE, /page view/);
-  // Both are texts of the lookup, written out where they are looked up.
+test("the line is one short sentence that names the counter and no page view, and the only text the count's file hands to the lookup", () => {
+  assert.ok(COUNTED.split(" ").length <= 8, COUNTED);
+  assert.match(COUNTED, /GoatCounter/);
+  assert.doesNotMatch(COUNTED, /page view/);
+  // A text of the lookup, written out where it is looked up, and no other.
   const source = read("src/count/count.mjs");
-  for (const sentence of [WITH_VIEWS, VISITS_ALONE]) assert.ok(source.includes(`t(${JSON.stringify(sentence)})`), sentence);
+  assert.deepEqual([...source.matchAll(/\bt\(("(?:[^"\\]|\\.)*")\)/g)].map((match) => JSON.parse(match[1])), [COUNTED]);
 });
 
 // ---- The sender's own text

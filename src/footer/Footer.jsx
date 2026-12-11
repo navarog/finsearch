@@ -59,9 +59,9 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
   const site = siteById(id);
   const t = useT();
   const game = site.game;
-  // What the count without cookies holds, where there is one: the question's
-  // own line. It stands here for good, because the question is on the page
-  // only until it is answered.
+  // That visits are counted without cookies, where they are: one short line,
+  // with a link to the README's part that says what is counted. The question
+  // itself says nothing of that count.
   const counted = countLine(t);
   // Whether the language shown has a text a machine translated: the
   // footer then says how to tell such a text, in every other language
@@ -106,7 +106,11 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
       <p className="site-notice">
         {t("This is not an official Stonemaier Games app and has no official connection to {game}", { game })}
       </p>
-      {counted && <p>{counted}</p>}
+      {counted && (
+        <p className="site-count">
+          {counted} <a href={`${site.source}#what-is-counted`}>{t("What is counted")}</a>
+        </p>
+      )}
       {/* What the site keeps for a language, said where it keeps one: on a
           site that has languages besides English. The choice is one name in
           this browser's storage for the site, and nothing else is written
