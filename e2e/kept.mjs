@@ -16,6 +16,13 @@ const SITE = JSON.parse(read("package.json")).name;
 /**
  * Everything the site keeps in a visitor's browser: one entry. No cookie,
  * nothing in sessionStorage, no IndexedDB, no cache and no worker.
+ *
+ * `sentTo` is said in the words of the footer's sentence about a picked
+ * language ("the site sends it to no one else"), which e2e/footer.spec.mjs
+ * holds in a browser. The README's part "Languages" says what that sentence
+ * does not speak of: the site's own host is asked for the files of the
+ * language shown, and the form for a better translation is opened with the
+ * language in its address, at the visitor's own press.
  */
 export const KEPT = [
   {
@@ -24,7 +31,7 @@ export const KEPT = [
     holds: "the code of the language the visitor picked",
     when: "the visitor picks a language, in the picker or in the line of a first visit",
     until: "the visitor clears the site's data in the browser",
-    sentTo: "no one",
+    sentTo: "no one else",
   },
 ];
 

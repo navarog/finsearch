@@ -69,7 +69,7 @@ const GONE_CHECKED =
 const KEPT_CHECKED =
   "What is kept in your browser is one thing, and only once you pick a language: " +
   `the language you picked, under the name \`${SITE}.language\` in the browser's local storage. ` +
-  "It stays until you pick another or clear the site's data in the browser, and it is sent to no one. " +
+  "It stays until you pick another or clear the site's data in the browser, and the site sends it to no one else. " +
   "Nothing else is kept: no cookie, and nothing in any other storage of the browser.";
 
 test(`the README has one part "${HEADING}", under a heading of the second level`, () => {
@@ -130,7 +130,7 @@ test("the paragraph names every entry of the list of what is kept, and nothing t
   assert.deepEqual([...said.matchAll(/`([^`]+)`/g)].map((match) => match[1]), KEPT.map((entry) => entry.name));
 });
 
-test("the paragraph says of the entry what the list says: what it holds, since when, how to be rid of it, and that it is sent to no one", () => {
+test("the paragraph says of the entry what the list says: what it holds, since when, how to be rid of it, and to whom the site sends it", () => {
   const said = keptSaid[0] ?? "";
   const [entry] = KEPT;
   assert.equal(entry.name, `${SITE}.language`);
@@ -140,8 +140,8 @@ test("the paragraph says of the entry what the list says: what it holds, since w
   assert.match(said, /only once you pick a language\b/);
   assert.equal(entry.until, "the visitor clears the site's data in the browser");
   assert.match(said, /until you pick another or clear the site's data in the browser\b/);
-  assert.equal(entry.sentTo, "no one");
-  assert.match(said, /it is sent to no one\./);
+  assert.equal(entry.sentTo, "no one else");
+  assert.match(said, /, and the site sends it to no one else\./);
 });
 
 test("the paragraph says that nothing else is kept, which is what the list gives the browser tests to compare with", () => {
@@ -187,8 +187,8 @@ test("the footer has no button and no text of the question: its last line is two
 const OLD_WAY = /the question says so|the page says so|names the page view by itself|no longer names a page view|says the sentence for visits alone/;
 // Until 12 Dec 2026 the page asked a question, Google Analytics counted
 // after a yes, and a language was kept only after an answer. A sentence that
-// still says so in the present tells a reader of a tag and a rule that are
-// not there.
+// still says so in the present tells whoever reads it of a tag and a rule
+// that are not there.
 const ASKS_STILL =
   /the question asks|asks about Google Analytics|[Bb]efore an answer (and|nothing)|after "(Accept|Decline)"|until the question has an answer|once the question about analytics has an answer|Two (things count|counts)|"Analytics choice" (link|button|in the footer asks)|analytics are blocked|block Google Analytics/;
 // What the documents must not say, because no test can hold it.
@@ -222,6 +222,39 @@ test("the patterns above find the sentences they are for", () => {
 test("the guide names the day after which the lines that remove the leftovers may go, where their own comment says it does", () => {
   assert.match(plain("src/leftovers/leftovers.mjs"), /CLAUDE\.md names the day\./);
   assert.match(plain("CLAUDE.md"), /may go (on|after) 12 December 2028\b/);
+});
+
+// The README sends whoever wants the day to a part of the guide, by the
+// part's name. The day stands under one heading of the guide and under no
+// other, so a name that leads to another part leads to no day.
+test("the README names the part of the guide under whose heading that day stands", () => {
+  const named = /`CLAUDE\.md`, "([^"]+)", names the day after which those lines may go\./.exec(plain("README.md"));
+  assert.ok(named, "the README's sentence about the day, with the part's name in quotation marks");
+  // The guide's parts: a heading of any level and the lines down to the next heading.
+  const guide = read("CLAUDE.md").replace(/\r\n/g, "\n");
+  const parts = guide.split(/^(?=#{1,6} )/m).map((part) => ({ heading: part.split("\n")[0].replace(/^#+ /, ""), text: part.replace(/\s+/g, " ") }));
+  const withTheDay = parts.filter((part) => /may go (on|after) 12 December 2028\b/.test(part.text)).map((part) => part.heading);
+  assert.equal(withTheDay.length, 1, "the day stands under one heading of the guide");
+  assert.equal(named[1], withTheDay[0]);
+});
+
+// Where a picked language goes. The footer's sentence about it
+// (src/footer/Footer.jsx) says "the site sends it to no one else";
+// e2e/footer.spec.mjs holds that in a browser, and the README's part
+// "Languages" says the two things the sentence does not speak of: the page
+// asks the site's own host for the files of the language it shows, and the
+// form for a better translation is opened with the language in its address,
+// at the visitor's own press. The paragraph about what is kept says the
+// footer's words. "It is sent to no one" would promise more than the footer
+// does, and more than a test holds.
+test("of where a picked language goes the paragraph says the footer's words, and neither document says more", () => {
+  const said = keptSaid[0] ?? "";
+  const words = `and the site sends it to ${KEPT[0].sentTo}.`;
+  assert.ok(plain("src/footer/Footer.jsx").includes(words), "the footer's sentence has the words");
+  assert.ok(said.includes(words), "the paragraph has the footer's words");
+  for (const path of ["README.md", "CLAUDE.md"]) assert.doesNotMatch(plain(path), /\b(sent|sends it) to no one(?! else)/);
+  // (One site's README says "the file", the two others' "the files".)
+  assert.match(plain("README.md"), /Two things the sentence does not speak of: the page asks the site's own host for the files? of the language it shows\b/);
 });
 
 test("the comment over the two count lines of the page names the README's part, where the page view is named", () => {

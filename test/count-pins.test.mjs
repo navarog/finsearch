@@ -20,10 +20,10 @@ const SHARED = {
   "src/count/count.mjs": "915a199914c2e281c4103088f086c45d7d709ed5fd951538d576ec4aef4f648d",
   "e2e/count.spec.mjs": "21a985823d9c3e0481dc8db3d92d3f71e1a1fd46156bd8c867728fd0bc640ee4",
   "e2e/count-line.spec.mjs": "5b1331517472524bc582bf7a8fd682b54d1182f3bf348df4592f348d368e8cb8",
-  "test/what-is-counted.test.mjs": "a198af81d19ce2412659208102e9e6035ed333f6b84af2ab88b50cc8f51dd685",
+  "test/what-is-counted.test.mjs": "4ed7386ee78db025ab42395de2ba9a3f7063583335e08d6a47cf44cf20b447e6",
   // What the site keeps in a browser.
-  "e2e/kept.mjs": "99497b8ca40f533e6fd5e877774385abbad5c234b22ee07126f8acf89567379c",
-  "e2e/kept-in-browser.spec.mjs": "d0df9fae2c3945f7d22962656c1fa8d4689c05f9d6219349d799dc61b82082e0",
+  "e2e/kept.mjs": "f9fa1e21605b428770b861b44201f08d80ca4e121e91ef541bf80fc0f9ce4861",
+  "e2e/kept-in-browser.spec.mjs": "e8c600892baab669bc567ff444f8ab1a4b2084eb958e09554c674fae81c26cd1",
   // What is left of the time with Google Analytics.
   "src/leftovers/leftovers.mjs": "936232952165f9626bcac3ae39544736148e6fd1dabab41ac4816b44af17e3a4",
   "e2e/leftovers.spec.mjs": "eb2b753d581002082775003e40168278e3862a7469fa7eca792e3cf58cd78392",

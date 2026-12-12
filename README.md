@@ -313,8 +313,8 @@ to the site.
 **What is kept in your browser** is one thing, and only once you pick a
 language: the language you picked, under the name `finsearch.language` in the
 browser's local storage. It stays until you pick another or clear the
-site's data in the browser, and it is sent to no one. Nothing else is kept:
-no cookie, and nothing in any other storage of the browser.
+site's data in the browser, and the site sends it to no one else. Nothing
+else is kept: no cookie, and nothing in any other storage of the browser.
 
 `test/what-is-counted.test.mjs` holds these sentences, the last paragraph
 against the list the browser tests compare a visit with (`e2e/kept.mjs`).
@@ -396,8 +396,8 @@ cookies of Google's tag (`_ga`, `_ga_<id>`, `_gid` and every name that
 begins with `_gat`). Those cookies lie on the path `/` of the host, which
 every site of that host shares, so they go for the sister sites too. It
 keeps no mark of having run: a page load that finds nothing writes nothing.
-`CLAUDE.md`, "Counting visits", names the day after which those lines may
-go.
+`CLAUDE.md`, "Google Analytics, taken out", names the day after which those
+lines may go.
 
 ## Languages
 

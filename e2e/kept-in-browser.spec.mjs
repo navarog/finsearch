@@ -46,6 +46,25 @@ async function open(page, address = "./") {
   await pageAtRest(page);
 }
 
+/**
+ * Further down the list: scrolls to the end of what is drawn and waits until
+ * the list has grown by its next cards (or stands at its end, where the
+ * footer is drawn), and then for their pictures. The list grows a moment
+ * after the scroll, not with it, so a walk that only waited for the page to
+ * rest could open its next address while the new cards' pictures were still
+ * on their way, and the browser cuts those off.
+ */
+async function further(page) {
+  const before = await entries(page).count();
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const grown = (await entries(page).count()) > before;
+    const atItsEnd = (await page.getByRole("contentinfo").count()) > 0;
+    expect(grown || atItsEnd, "the list grows by its next cards, or stands at its end").toBe(true);
+  }).toPass();
+  await pageAtRest(page);
+}
+
 /** Every host the page asks, from now on. */
 function hostsOf(page) {
   const hosts = new Set();
@@ -98,10 +117,7 @@ test.describe("on a local build, which counts nothing", () => {
     const hosts = hostsOf(page);
     await page.clock.install();
     await open(page);
-    for (let i = 0; i < 3; i++) {
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await pageAtRest(page);
-    }
+    for (let i = 0; i < 3; i++) await further(page);
     await open(page, `./?${count.short}`);
     await expect(page.getByRole("contentinfo")).toBeVisible();
     await expectAsListed(page, hosts, { own: [baseURL] });
@@ -120,10 +136,7 @@ test.describe("on the published site, where every load is counted", () => {
   test("a first visit with nothing pressed leaves nothing in the browser and asks the site and the two count addresses alone", async ({ page, context }) => {
     const hosts = hostsOf(page);
     await open(page);
-    for (let i = 0; i < 3; i++) {
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await pageAtRest(page);
-    }
+    for (let i = 0; i < 3; i++) await further(page);
     // A short list, by its address, down to the footer.
     await open(page, `./?${count.short}`);
     await expect(page.getByRole("contentinfo")).toBeVisible();
