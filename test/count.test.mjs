@@ -5,7 +5,7 @@
 // a stand-in for the counter, are e2e/count.spec.mjs.
 //
 // The same file in wyrmsearch, finsearch and expeditions; the sender is
-// pinned by test/consent.test.mjs. What differs between the sites is each
+// pinned by test/count-pins.test.mjs. What differs between the sites is each
 // one's name, and with it its count address.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -249,7 +249,7 @@ test("one page sends the counter no more in a second than it takes", async () =>
 
 // One short line for the footer, the same with page views and without: what
 // the count takes is said in the README, under "What is counted"
-// (test/consent-words.test.mjs holds that part).
+// (test/what-is-counted.test.mjs holds that part).
 const COUNTED = "Visits are counted with GoatCounter, no cookies.";
 
 test("the page says that visits are counted where a count is sent, and nothing of a count where none is", async () => {

@@ -133,8 +133,8 @@
   margin-top: 8px;
 }
 
-/* "Show all" and the button of the note: the look of the answers to the
-   analytics question (src/consent/Consent.css), a little smaller. */
+/* "Show all" and the button of the note: a plain button with a thin dark
+   line round it, on white. */
 .kinds-button {
   min-height: 32px;
   padding: 4px 12px;

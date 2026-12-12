@@ -1,10 +1,10 @@
-// The site serves its own fonts: a first visit asks no other host for anything (the analytics
-// tag aside, which the fixtures block), and the card names are drawn in Barlow Condensed from a
-// file on the site's own origin. Runs at 1280x800 and 390x844; see playwright.config.mjs.
+// The site serves its own fonts: a first visit asks no other host for anything, and the card
+// names are drawn in Barlow Condensed from a file on the site's own origin. Runs at 1280x800
+// and 390x844; see playwright.config.mjs.
 // This is a local build, which counts nothing. On the published site a first visit asks one
 // more host, the counter, for its count without cookies, and no other: e2e/count.spec.mjs
 // holds that, with the request named.
-import { test, expect, expectHealthyPage, ANALYTICS, runLaterTimers } from "./fixtures.mjs";
+import { test, expect, expectHealthyPage, runLaterTimers } from "./fixtures.mjs";
 
 const cardName = ".cards-container .card .name .title";
 
@@ -20,7 +20,7 @@ test("a first visit to a local build asks no host but the site's own", async ({ 
   // the page's time, has been asked for (see runLaterTimers).
   await runLaterTimers(page);
   await page.evaluate(() => document.fonts.ready);
-  const elsewhere = requests.filter((url) => !url.startsWith(origin) && !ANALYTICS.test(url));
+  const elsewhere = requests.filter((url) => !url.startsWith(origin));
   expect(elsewhere, "requests to other hosts").toEqual([]);
   expectHealthyPage(page);
 });

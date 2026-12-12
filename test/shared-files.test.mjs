@@ -17,8 +17,8 @@ import { readFileSync } from "node:fs";
 const sha256 = (path) => createHash("sha256").update(readFileSync(new URL(`../${path}`, import.meta.url))).digest("hex");
 
 const SHARED = {
-  "src/footer/Footer.css": "7822a6c1fa8afd460a03dcc0ed78bdda3af8acb2417cf16485cc642df4838863",
-  "src/footer/Footer.jsx": "953e10b01844f017dad4fc3906d761b203f26031485889b81e9cf1cc6e6bdf47",
+  "src/footer/Footer.css": "0bd0b8f3aea943147302e71c1db8def50e2f5e0d0c1de06dd630413466c6060c",
+  "src/footer/Footer.jsx": "4f428b7396c87cd458372c3597c31e6d216615b582db97c9c285bc383b0e4ad8",
   "e2e/search-label.spec.mjs": "85114090fca04b8d9a222e765af10b6ab9b61168412fcac545619209ccfbd63b",
 };
 

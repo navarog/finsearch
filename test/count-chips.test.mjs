@@ -4,7 +4,7 @@
 // `npm run test:data`; e2e/count-chips.spec.mjs tries the chips in a browser.
 //
 // The same file in wyrmsearch, finsearch and expeditions. The shared files
-// are pinned by checksum, like the consent banner's; after an intended
+// are pinned by checksum, like the count's; after an intended
 // change to one, make it in all three repos and put the new checksums here
 // (sha256sum src/kinds/* e2e/count-chips.spec.mjs). What differs between the
 // sites is in e2e/count-chips.site.mjs.
@@ -33,8 +33,8 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).di
 const SHARED = {
   "src/kinds/kinds.mjs": "e198ec60dca4dc6ec049ab480ba42b015ebf599c1648a48ee3de01072c25ed67",
   "src/kinds/Kinds.jsx": "870acbe9efd7ca69be22e4cf76d93803c452f345f19a6c2476231bd7bd251bca",
-  "src/kinds/Kinds.css": "e6be1b07a53e2af25c77b77a6e5749e2d1abcaf7eb95aa2d75511e38788a801d",
-  "e2e/count-chips.spec.mjs": "a43ebed681696ac1b74f304a2b3dd6fc5f366e96ce1725487d85f8f1011c350f",
+  "src/kinds/Kinds.css": "300bf7ce54f2c4d39bbea94bc315a614a756acfde051f7a31278a396276e7a3c",
+  "e2e/count-chips.spec.mjs": "58aba5abe01ef4316d0f99992cd7e2eead090fc959ef88f2e649d178cc2f7ca0",
 };
 
 test("the shared count chip files are the same in all three repos", () => {

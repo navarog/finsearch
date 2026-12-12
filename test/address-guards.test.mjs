@@ -1,8 +1,6 @@
-// Checks what the address keeps and what Google Analytics is told of it:
-// parameters that are not the view's stay as they came, the old name of the
-// search text (`q`) is read and never written, no parameter the site writes
-// has a name that Google's tag reads as a search, and the address given to
-// the tag is the one without the view. The query-string part of
+// Checks what the address keeps beside the view: parameters that are not
+// the view's stay as they came, and the old name of the search text (`q`)
+// is read and never written. The query-string part of
 // src/search/filters.mjs; run with `npm run test:data`. The filters
 // themselves, and the writing and reading of the view, are in
 // test/filters.test.mjs.
@@ -12,10 +10,8 @@ import {
   FILTERS,
   SORTS,
   VIEW_PARAMS,
-  addressWithoutView,
   defaultQuery,
   fromSearchParams,
-  holdsOldName,
   sameButText,
   toSearchParams,
   withView,
@@ -53,21 +49,8 @@ test("the parameters of the view are the ones the site writes, in that order", (
   assert.deepEqual([...new URLSearchParams(toSearchParams(everythingChanged())).keys()], VIEW_PARAMS);
 });
 
-// Google's tag does not wait to be told the address for this: when it starts
-// it looks in the address bar for these names and sends the value it finds
-// to Google Analytics as a search term. That is "Site search" in the
-// property's Enhanced measurement, with Google's own list of names. It was
-// on for this site until December 2026 and can be switched on again. A
-// parameter of the view with one of these names would hand the view to
-// Google.
-const READ_BY_GOOGLE_AS_A_SEARCH = ["q", "s", "search", "query", "keyword"];
-
-test("no parameter the site writes has a name that Google's tag reads from the address as a search", () => {
-  for (const name of VIEW_PARAMS) assert.ok(!READ_BY_GOOGLE_AS_A_SEARCH.includes(name.toLowerCase()), name);
-  for (const query of [everythingChanged(), ...eachAlone()])
-    for (const name of new URLSearchParams(toSearchParams(query)).keys())
-      assert.ok(!READ_BY_GOOGLE_AS_A_SEARCH.includes(name), `${name} in ${toSearchParams(query)}`);
-});
+// Whether `search` names the search text the old way, `q`.
+const holdsOldName = (search) => new URLSearchParams(search).has("q");
 
 test("an old link with q opens the same search, and is written with find", () => {
   const old = fromSearchParams("?q=shark&zone=twilight&sort=points");
@@ -160,22 +143,4 @@ test("only a change of the search text counts as typing", () => {
   assert.ok(!sameButText(a, { ...a, language: "de" }));
   assert.ok(!sameButText(a, { ...a, zones: { ...a.zones, midnight: false } }));
   assert.ok(!sameButText(a, { ...a, tags: { ...a.tags, Predator: true } }));
-});
-
-test("Google Analytics is told the address its tag read before, without the view", () => {
-  const at = (href) => addressWithoutView(new URL(href));
-  const site = "https://navarog.github.io/finsearch/";
-  assert.equal(at(site), site);
-  assert.equal(at(`${site}?find=shark&zone=twilight&sort=points&order=desc&lang=de`), site);
-  assert.equal(at(`${site}?utm_source=bgg&find=shark&zone=twilight`), `${site}?utm_source=bgg`);
-  // An old link: the search text is not passed on under its old name either.
-  assert.equal(at(`${site}?q=shark&zone=twilight`), site);
-  assert.equal(at(`${site}?utm_source=bgg&q=shark`), `${site}?utm_source=bgg`);
-  // A parameter that is not the view's is passed on as before, whatever its
-  // name.
-  assert.equal(at(`${site}?query=shark&zone=twilight`), `${site}?query=shark`);
-  // Without the view the address is the one the tag builds by itself:
-  // scheme, host name, path and query, no port and no fragment.
-  assert.equal(at(`${site}?utm_source=bgg#top`), `${site}?utm_source=bgg`);
-  assert.equal(at("http://127.0.0.1:4220/finsearch/?zone=midnight#x"), "http://127.0.0.1/finsearch/");
 });

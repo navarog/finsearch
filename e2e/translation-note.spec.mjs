@@ -15,16 +15,15 @@
 // (test/i18n.test.mjs pins its checksum).
 import { readFileSync } from "node:fs";
 import * as fixtures from "./fixtures.mjs";
-import { CODE, browserAsksFor, languageFile, languageList, madeUp, hasEnglishLetter, ofTheLanguage, sayMoreLanguages, speak, watchingTag } from "./made-up-language.mjs";
+import { CODE, browserAsksFor, languageFile, languageList, madeUp, hasEnglishLetter, ofTheLanguage, sayMoreLanguages, speak } from "./made-up-language.mjs";
 import site from "./translation-note.site.mjs";
 import countSite from "./count.site.mjs";
 import { FORM as FORM_FILE } from "../src/i18n/correction.mjs";
 
-const { test, expect, ANALYTICS } = fixtures;
+const { test, expect } = fixtures;
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const SITE = JSON.parse(read("package.json")).name;
-const ANSWER = `${SITE}.analytics-choice`;
 // Where the form is: a new issue of this site's repository.
 const FORM = `https://github.com/navarog/${SITE}/issues/new`;
 
@@ -54,13 +53,8 @@ const tinted = (place) =>
     [...element.querySelectorAll("*")].filter((each) => getComputedStyle(each).boxShadow.includes("inset")).map((each) => each.getAttribute("data-translation"))
   );
 
-/** The question about analytics was answered on an earlier visit. */
-const answeredBefore = (page, choice = "denied") =>
-  page.addInitScript(([key, value]) => localStorage.setItem(key, value), [ANSWER, JSON.stringify({ choice, date: new Date().toISOString() })]);
-
 /** The site in the made-up language, on a page that says it has languages. */
-async function inTheLanguage(page, view = "", { answered = true, file = site.file } = {}) {
-  if (answered) await answeredBefore(page);
+async function inTheLanguage(page, view = "", { file = site.file } = {}) {
   await sayMoreLanguages(page);
   await speak(page, { file, rulings: site.rulings, languages: languageList({ rulings: !!site.rulings }) });
   await page.goto(`./?lang=${CODE}${view ? `&${view}` : ""}`);
@@ -187,19 +181,14 @@ const roomUnder = (place) =>
     window.scrollTo(0, box.top + window.scrollY - Math.min(60, window.innerHeight - room - box.height));
   }, ROOM);
 
-// ---- The page itself, after every test: no error on the console, no
-// request for one of the site's own files that failed, and nothing that
-// reached an analytics host. The one test that lets a stand-in answer for
-// Google's tag reads what was sent itself, so the last is not asked of it.
-
-const STAND_IN = { type: "stand-in", description: "a stand-in answers for Google's tag" };
+// ---- The page itself, after every test: no error on the console and no
+// request for one of the site's own files that failed.
 
 test.afterEach(async ({ page }, testInfo) => {
   // A test that failed says more than this would.
   if (testInfo.status !== testInfo.expectedStatus) return;
   expect(page.problems.consoleErrors, "console errors").toEqual([]);
   expect(page.problems.ownFailures, "failed requests for the site's own files").toEqual([]);
-  if (!testInfo.annotations.includes(STAND_IN)) expect(page.problems.analyticsSent, "requests that reached an analytics host").toEqual([]);
 });
 
 // ---- A card's note
@@ -462,7 +451,6 @@ test("the note by keyboard and mouse", async ({ page, context }, testInfo) => {
   // 14. Nothing was asked of anyone but the form's tab, which was stopped.
   expect(asked, "requests of the page while the note was used").toEqual([]);
   expect(context.elsewhere.filter((address) => !address.startsWith(`${FORM}?`))).toEqual([]);
-  expect(context.analyticsBlocked).toEqual([]);
 });
 
 // ---- Touch
@@ -551,13 +539,12 @@ for (const [width, height, touch] of [
   test(`on a first visit the ⓘ and every button of its note take a press at their middle, and no press area meets another control at ${width}x${height}`, async ({ page }, testInfo) => {
     test.skip(!!testInfo.project.use.hasTouch !== touch, touch ? "at the phone's size" : "at the desktop size");
     await page.setViewportSize({ width, height });
-    // The language is shown by itself, with its line, and the question is not answered.
+    // The language is shown by itself, with its line.
     await browserAsksFor(page, [CODE, "en"]);
     await sayMoreLanguages(page);
     await speak(page, { file: site.file, rulings: site.rulings, languages: languageList({ rulings: !!site.rulings }) });
     await page.goto("./");
     await expect(page.locator("html")).toHaveAttribute("lang", CODE);
-    await expect(page.locator(".consent-banner")).toBeVisible();
     await expect(page.locator(".first-visit")).toBeVisible();
     await expect(site.places(page).first()).toBeVisible();
     const marks = page.locator(".translation-note-mark");
@@ -606,7 +593,7 @@ for (const [width, height, touch] of [
     await expect(toggle(page)).toHaveText(HIDE);
     const form = await formOpenedBy(page, () => press(page, better(page).first(), testInfo));
     expect(form.fields.language).toBe(CODE);
-    // Nothing was kept for it: the question is still open.
+    // Nothing was kept for it: a language shown by itself is no choice.
     expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
   });
 }
@@ -701,7 +688,6 @@ test.describe("a ruling in the language", () => {
 
   test("a ruling shown in English has neither", async ({ page }) => {
     // The language without its rulings: they are shown in English.
-    await answeredBefore(page);
     await sayMoreLanguages(page);
     await speak(page, { file: site.file, languages: languageList({ rulings: false }) });
     await page.goto(`./?lang=${CODE}${site.ruling.view ? `&${site.ruling.view}` : ""}`);
@@ -755,52 +741,4 @@ test("a language without machine translation has no such sentence, and neither h
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator(".site-footer")).toBeVisible();
   expect(await page.locator(".site-translation").count()).toBe(0);
-});
-
-// ---- Google's tag
-
-test("Google's tag learns nothing of the language from the note, the English text, a ruling's original or the form's button", async ({ page, context }, testInfo) => {
-  const tag = await watchingTag(page, ANALYTICS);
-  testInfo.annotations.push(STAND_IN);
-  await answeredBefore(page, "granted");
-  await inTheLanguage(page, site.cards[0].view, { answered: false });
-  const views = () => tag.hits.filter((hit) => hit.en === "page_view").length;
-  await expect.poll(views, { message: "the tag's first hit" }).toBe(1);
-  const clicks = () => tag.hits.filter((hit) => hit.en === "click");
-  const place = await placeOf(page, site.cards[0]);
-  await roomUnder(place);
-  await press(page, mark(place), testInfo);
-  await press(page, toggle(page), testInfo);
-  await expect(toggle(page)).toHaveText(HIDE);
-  const form = await formOpenedBy(page, () => press(page, better(page).first(), testInfo));
-  expect(form.fields.language).toBe(CODE);
-  await page.bringToFront();
-  await page.keyboard.press("Escape");
-  let pressed = 3;
-  if (site.ruling) {
-    await site.ruling.open(page);
-    const first = page.locator(".rulings-list .ruling").first();
-    await press(page, first.locator(".ruling-original-button"), testInfo);
-    await press(page, first.locator(".ruling-note-mark"), testInfo);
-    await formOpenedBy(page, () => press(page, page.locator(".ruling-note .correction-button"), testInfo));
-    await page.bringToFront();
-    pressed += 4;
-  }
-  // The stand-in saw every press, and none of them told it of a link.
-  await expect.poll(() => clicks().length, { message: "the presses the tag saw" }).toBeGreaterThanOrEqual(pressed);
-  expect(clicks().filter((hit) => hit["ep.link_url"])).toEqual([]);
-  expect(views(), "no page view for a change of the address").toBe(1);
-  expect(ofTheLanguage(tag.sent), "what the tag was sent of the language").toEqual([]);
-  expect(tag.sent.filter((text) => /github|issues|template/.test(text))).toEqual([]);
-  // The check speaks: a link that held the form's address would have been reported with it.
-  await page.evaluate((address) => {
-    const link = document.body.appendChild(document.createElement("a"));
-    link.href = address;
-    link.textContent = "form";
-    link.addEventListener("click", (event) => event.preventDefault());
-    link.click();
-  }, form.address);
-  await expect.poll(() => clicks().filter((hit) => (hit["ep.link_url"] || "").includes("issues/new")).length).toBe(1);
-  expect(ofTheLanguage(tag.sent).length).toBeGreaterThan(0);
-  expect(context.elsewhere.filter((address) => !address.startsWith(`${FORM}?`))).toEqual([]);
 });

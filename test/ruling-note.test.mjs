@@ -6,7 +6,7 @@
 // note in a browser.
 //
 // The same file in wyrmsearch and finsearch. The shared files are pinned by
-// checksum, like the consent banner's; after an intended change to one,
+// checksum, like the count's; after an intended change to one,
 // make it in both repos and put the new checksums here
 // (sha256sum src/rulings/note.mjs src/rulings/RulingItem.* e2e/ruling-note.spec.mjs).
 // What opens and closes the note is every note's (src/note/), the same in
@@ -29,7 +29,7 @@ const SHARED = {
   "src/rulings/RulingItem.jsx": "84d0bb2bc3eec8376e398e5adb05aafbe4656adf64fd94699e891f1626b10231",
   "src/rulings/RulingItem.css": "80a60ee0a3d8be66a61632f38a66094fa8576e7ac03f5fd574bdfc58146d9be8",
   "src/rulings/RulingItem.test.js": "e5672b104316523faaff4d9bbefe424fe0c7c8eaa4064bb68cc12e08d4b8f9e4",
-  "e2e/ruling-note.spec.mjs": "624c4002e062cda2b1d1761ef96c649a61cdbcacbed523a69e19eb9433dc7d4f",
+  "e2e/ruling-note.spec.mjs": "24cd809560059f3976b7d899ac7fca06cce3a26c75f48028ecb41ede5857bb81",
 };
 
 test("the shared files of the note are the same in both repos", () => {

@@ -4,7 +4,7 @@
 // entry it means, and control queries).
 //
 // The same file in wyrmsearch, finsearch and expeditions. The shared files are
-// pinned by checksum, like the consent banner's; after an intended change to
+// pinned by checksum, like the count's; after an intended change to
 // one, make it in all three repos and put the new checksums here
 // (sha256sum src/suggest/* scripts/typo-fixture.mjs).
 //

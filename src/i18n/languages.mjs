@@ -106,17 +106,16 @@ export function ofBrowser(wanted, list) {
  * What the site knows of a visitor.
  * @param list      the site's languages (listOf)
  * @param browser   `navigator.languages`
- * @param answered  whether the question about analytics has an answer
  * @param stored    what is kept as the visitor's choice; it counts only
- *                  once the question is answered and while the site has it
+ *                  while the site has it
  * @returns `chosen`: the visitor's choice, if one is kept; `followed`: the
  *   language the site shows by itself for this browser, if any; `offered`:
  *   the entry of the language it offers instead; `own`: the language a
  *   plain address is shown in (the choice, else the followed language,
  *   else English).
  */
-export function visitorOf({ list, browser, answered, stored }) {
-  const chosen = answered && stored && entryOf(list, stored) ? stored : null;
+export function visitorOf({ list, browser, stored }) {
+  const chosen = stored && entryOf(list, stored) ? stored : null;
   // The first of the browser's languages that is English or has shipped.
   const first = ofBrowser(browser, list)
     .map((code) => entryOf(list, code))

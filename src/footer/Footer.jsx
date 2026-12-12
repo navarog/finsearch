@@ -11,7 +11,6 @@
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import "./Footer.css";
 import sites from "./sites.json";
-import { openAnalyticsChoice } from "../consent/consent";
 import { countLine } from "../count/count.mjs";
 import Correction from "../i18n/Correction";
 import { useLanguage, useT } from "../i18n/language";
@@ -60,8 +59,7 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
   const t = useT();
   const game = site.game;
   // That visits are counted without cookies, where they are: one short line,
-  // with a link to the README's part that says what is counted. The question
-  // itself says nothing of that count.
+  // with a link to the README's part that says what is counted.
   const counted = countLine(t);
   // Whether the language shown has a text a machine translated: the
   // footer then says how to tell such a text, in every other language
@@ -101,8 +99,8 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
         {t("Card searches for other games:")} <SisterLinks current={id} referrerPolicy={referrerPolicy} />
       </nav>
       {/* Wingsearch's line with this site's game, and where Wingsearch has
-          it: a plain line of its own, the last one before the settings and
-          what is said about counting and about keeping. */}
+          it: a plain line of its own, the last one before what is said about
+          counting and about keeping. */}
       <p className="site-notice">
         {t("This is not an official Stonemaier Games app and has no official connection to {game}", { game })}
       </p>
@@ -124,10 +122,6 @@ export default function Footer({ site: id, rulings = false, referrerPolicy }) {
         <a href={site.source}>{t("Source code on GitHub")}</a>
         {" · "}
         <a href={`${site.source}/issues`}>{t("Report a wrong card")}</a>
-        {" · "}
-        <button type="button" className="link-button" onClick={openAnalyticsChoice}>
-          {t("Analytics choice")}
-        </button>
       </p>
     </footer>
   );

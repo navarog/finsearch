@@ -1,8 +1,7 @@
 // The button that opens the form for a better translation (README,
-// "Languages"). A button, not a link: the form's address holds the
-// language, and Google's tag reports the address of a clicked link. So the
-// address is put together when the button is pressed and opened in a new
-// tab, and no element of the page ever holds it (src/i18n/correction.mjs).
+// "Languages"). A button, not a link: the form's address is put together
+// when the button is pressed and opened in a new tab, and no element of
+// the page ever holds it (src/i18n/correction.mjs).
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).

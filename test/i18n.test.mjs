@@ -6,7 +6,7 @@
 // (e2e/i18n.spec.mjs) run it in a made-up language.
 //
 // The same file in wyrmsearch, finsearch and expeditions. The shared files
-// are pinned by checksum, like the consent banner's; after an intended
+// are pinned by checksum, like the count's; after an intended
 // change to one, make it in all three repos and put the new checksums here
 // (sha256sum src/i18n/* scripts/i18n-texts.mjs e2e/made-up-language.mjs).
 import { test } from "node:test";
@@ -39,24 +39,24 @@ const sha256 = (path) => createHash("sha256").update(readFileSync(url(path))).di
 const SHARED = {
   "src/i18n/i18n.mjs": "3f6489b6fb9c919ae68c1936c6cab45759647252b918473516b8b7ae8cb41a8e",
   "src/i18n/files.js": "9f3f346ecf7853d2ceeeb39cda36aaa945dbc0e5c4639601978cb6ce41c6aa5a",
-  "src/i18n/language.js": "51a9739897c6ac7556ff0a9e5807cdb912ad2c0559344e11370d6042fc30051c",
+  "src/i18n/language.js": "4c8e6a584df7563538fafdd331bb3ae2c302920506343c66a2af4334af4c7130",
   "scripts/i18n-texts.mjs": "08f39bfa7eed2edd92bb2020568a58d59c85a0d253798e5325f8aa3ffaf6b217",
-  "e2e/made-up-language.mjs": "417399295c184a36f90005b3770c1d263a949758827f899fbe3262e7c7054fed",
-  "src/i18n/languages.mjs": "54a2d85e8ecf9d2999a55481daf28aefdba72bd189d757ef654c129f4ef765c2",
-  "src/i18n/visitor.js": "6aaf73a87937d47800ba8c78d0a8984561ee86885f7405054bff99257d0c134f",
-  "src/i18n/LanguagePicker.jsx": "666a28ec1ab3269140b2f644cc2559dbc8bb61e20ae8da1f0f5ed22b2583520a",
+  "e2e/made-up-language.mjs": "2b349a70e0bf3a8d8cd3b4cb83385c520ba6b4a9d6fa66c5d9a7bed8b797dbff",
+  "src/i18n/languages.mjs": "03641fcc8e94b68a173a06d8eef2e21c124342b8ecd6ff3d429dab115a57761f",
+  "src/i18n/visitor.js": "a5207a9fd75e04cb03ba60690dace176ecf41b0cfa22933acd127a4d8479fde5",
+  "src/i18n/LanguagePicker.jsx": "10e171d4c1d362ef5f24622c7643d597084b7b4e83e4e66fec997f24ac4c621f",
   "src/i18n/FirstVisit.jsx": "ae2b6cfe6e8a1542def79a4e9e79ca1933a34be90fb36d3ac2309afbd236e3d4",
   "src/i18n/Languages.css": "b3eab5dfed283982d792c37a1806c4bed00c7e8e816eb35cd2fb73fa89ce75b6",
-  "e2e/language-choice.spec.mjs": "ca4ffa1d5415190c8c8ebf019899136e78c805388c0295d1710275bfcaaee893",
-  "test/languages.test.mjs": "ddfdbdac9de09b8260f48c869295b57b8f345be17f403519561e04a535890e7e",
+  "e2e/language-choice.spec.mjs": "87eb350c5d3fffc342d756016c413462689c5db355332c40341e78182f16d18d",
+  "test/languages.test.mjs": "5253f510a73878026d30520a6a7f97f7f53f7c333dd5dcd004edfe6851bc057b",
   "src/note/note.mjs": "43631b15fa5f3a889dd1852c2a1c99e15fac5e4f618788e786e872836c5498c8",
   "src/note/useNote.js": "f6133c31821d72e740f832dec9f0b5a87033ae1035978bd1c6dc49c88f6d7e58",
   "src/i18n/provenance.mjs": "3571c9c00b70843a5d3a8c001f790ef95d4da3d9c139379569facd3ce4242357",
-  "src/i18n/correction.mjs": "81180eba37372dab2b2267cd68b922d1b680a83189b3a0ebe7facf7f0859022f",
-  "src/i18n/Correction.jsx": "76156a44de5f5045da381fed32dc444c25bf32edc79384b01732d0689b2f6164",
+  "src/i18n/correction.mjs": "b541e745ff1c6a00ec6b8c639272ff41becb029d48d480c59a8e222bb84ea831",
+  "src/i18n/Correction.jsx": "9df36bc8c73f8d5dfae35d3e46f74c703d5e18a6849796f7649c0210ff67818d",
   "src/i18n/TranslationNote.jsx": "b87aebd63df96cafbd5954e7f4c4ae93a90fc36b0d5b56db3e076a4f63601041",
   "src/i18n/TranslationNote.css": "ed2d466662dbb20f6c8ff6f3e6458b74227840b1215e436c1f8221e9e9929b13",
-  "e2e/translation-note.spec.mjs": "8182aeca03e5437a579b64cd8b7c3c33c8290cc64b3c6540b26786923d87de99",
+  "e2e/translation-note.spec.mjs": "bd1acb092cf7b733db890611c589699f67265a2ecff5ca4a09946200188ddc11",
   "test/translation-note.test.mjs": "0737892a680d5f3b46b4ca77e4ba8da64996862c45075702d72792cf68333ce1",
   ".github/ISSUE_TEMPLATE/translation.yml": "31073dd8d366ff1cbb406ba3ef3c4d7bf9241003c1ffc0ede95e34057c8623d1",
 };
@@ -341,7 +341,7 @@ test("the language is written only where the address would be read as another on
 });
 
 test("this site keeps the language in the address as a parameter of the view", () => {
-  const { VIEW_PARAMS, addressWithoutView, defaultQuery, fromSearchParams, toSearchParams, withView, withoutView } = address;
+  const { VIEW_PARAMS, defaultQuery, fromSearchParams, toSearchParams, withView, withoutView } = address;
   assert.equal(LANG_PARAM, "lang");
   assert.ok(VIEW_PARAMS.includes(LANG_PARAM));
   assert.equal(defaultQuery().language, ENGLISH);
@@ -374,13 +374,6 @@ test("this site keeps the language in the address as a parameter of the view", (
   assert.equal(withView("?utm_source=bgg&lang=fr", { ...defaultQuery(), language: "de" }), "utm_source=bgg&lang=de");
   assert.equal(withView("?lang=en&utm_source=bgg", fromSearchParams("?lang=en&utm_source=bgg")), "utm_source=bgg");
   assert.equal(withView("?lang=--", fromSearchParams("?lang=--")), "");
-
-  // Google Analytics is told the address without it.
-  const at = (href) => addressWithoutView(new URL(href));
-  const page = `https://navarog.github.io/${site}/`;
-  assert.equal(at(`${page}?lang=de`), page);
-  assert.equal(at(`${page}?find=ei&lang=de`), page);
-  assert.equal(at(`${page}?utm_source=bgg&lang=zh-hans`), `${page}?utm_source=bgg`);
 });
 
 // ---- The texts in the code
@@ -410,7 +403,7 @@ test("the texts of a count name the same values, and tags are closed and not nes
   }
 });
 
-test("the page's title is nobody's to change: Google's tag reads it", () => {
+test("the page's title is nobody's to change: it is the same in every language", () => {
   // It is the same in every language (README, "Languages"), so no code
   // writes it, and it is not a text of the lookup. The description and the
   // preview texts stay English with it.

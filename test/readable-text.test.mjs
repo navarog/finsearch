@@ -2,7 +2,7 @@
 // it, for e2e/readable-text.spec.mjs, and e2e/contrast.spec.mjs holds it
 // against colours whose contrast is known. Both are the same in all three
 // React repos (wyrmsearch, finsearch, expeditions), and so is this test: it
-// pins them by checksum, like the consent banner's files.
+// pins them by checksum, like the count's files.
 //
 // After an intended change to one of them, make the same change in all three
 // repos and put the new checksums here (sha256sum e2e/contrast.mjs e2e/contrast.spec.mjs).

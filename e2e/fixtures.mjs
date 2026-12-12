@@ -2,12 +2,16 @@
 //
 // - Every browser context stops every request to a host that is not the
 //   site's own before it leaves, and keeps its address in
-//   `context.elsewhere`. Requests to the analytics hosts are kept in
-//   `context.analyticsBlocked` as before, so a test run never sends a hit.
-//   The live site's Google Analytics tag is in the build.
-// - Every page records console errors, failed requests and error responses
-//   for the site's own files, and anything that reached an analytics host.
-//   `expectHealthyPage(page)` asserts all of these are empty.
+//   `context.elsewhere`. The browser writes an error to its console for a
+//   request that was stopped, so a test that ends with `expectHealthyPage`
+//   fails on one.
+// - The site used Google Analytics until 12 December 2026. A request to one
+//   of its hosts is a request to another host like any other, and it fails
+//   the test that made it, whatever else the test asks, with a message that
+//   names it (`expectNothingAskedOfGoogleAnalytics`, below).
+// - Every page records console errors, and failed requests and error
+//   responses for the site's own files. `expectHealthyPage(page)` asserts
+//   all of these are empty.
 // - Every page keeps the requests for the site's own files that are still on
 //   their way; `pageAtRest(page)` waits until there are none.
 // - `test.use({ site: … })` shows the build as the published site, where
@@ -20,10 +24,23 @@ import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test as base, expect } from "@playwright/test";
 
-export const ANALYTICS = /google-analytics\.com|googletagmanager\.com|analytics\.google\.com/;
+// The hosts of Google Analytics and of its tag, which the site asked until
+// 12 December 2026 and asks no more. Named here, for the one check below,
+// and in test/no-analytics.test.mjs, which holds the source and the build to
+// naming none; nowhere else in the tests.
+const GOOGLE_ANALYTICS = /(^|\.)(google-analytics\.com|googletagmanager\.com|analytics\.google\.com)$/;
 
-// The counter's hosts: GoatCounter's. Not among ANALYTICS, so "nothing to
-// Google" keeps its meaning. A context made by hand aborts both.
+/**
+ * The one check on Google Analytics: holds that nothing in `context` asked
+ * one of its hosts. Every test's context is held to it when the test ends,
+ * whatever else the test asks; a test may ask it sooner.
+ */
+export function expectNothingAskedOfGoogleAnalytics(context) {
+  const toGoogle = context.elsewhere.filter((address) => GOOGLE_ANALYTICS.test(new URL(address).hostname));
+  expect(toGoogle, "requests to a host of Google Analytics, which the site no longer uses").toEqual([]);
+}
+
+// The counter's hosts: GoatCounter's.
 export const COUNTER = /^https:\/\/([a-z0-9-]+\.)*goatcounter\.com(\/|$)/;
 
 const BUILD = fileURLToPath(new URL("../build", import.meta.url));
@@ -88,9 +105,6 @@ export const WHAT_IS_COUNTED_AT = "#what-is-counted";
 /** What the footer says of a visitor's choice of a language, on a site whose page says that it has languages (src/footer/Footer.jsx). */
 export const KEPT_LANGUAGE =
   "A language you choose is kept nowhere but in this browser, and the site sends it to no one else. Clearing this site's data in the browser removes what was kept.";
-
-/** The question's one line, where visits are counted without cookies and where they are not. */
-export const heading = (site) => (counts(site) === "no address" ? "May we count your visit?" : "May Google Analytics count your visit?");
 
 /**
  * What one page load sends the counter, as [method, address, fields], when
@@ -193,22 +207,19 @@ export const test = base.extend({
         return route.abort("blockedbyclient");
       }
     );
-    context.analyticsBlocked = [];
-    await context.route(ANALYTICS, (route) => {
-      context.analyticsBlocked.push(route.request().url());
-      return route.abort();
-    });
     context.counted = [];
     if (site !== "local") {
       await serveBuildAt(context, LIVE, site);
       await standInForCounter(context);
     }
     await use(context);
+    // After the test: nothing it did asked a host of Google Analytics.
+    expectNothingAskedOfGoogleAnalytics(context);
   },
   page: async ({ page, baseURL }, use) => {
     const origin = new URL(baseURL).origin;
     const own = (url) => url.startsWith(origin);
-    const problems = { consoleErrors: [], ownFailures: [], analyticsSent: [] };
+    const problems = { consoleErrors: [], ownFailures: [] };
     const ownInFlight = new Set();
     page.on("request", (req) => {
       if (own(req.url())) ownInFlight.add(req);
@@ -216,8 +227,6 @@ export const test = base.extend({
     page.on("requestfinished", (req) => ownInFlight.delete(req));
     page.on("console", (msg) => {
       if (msg.type() !== "error") return;
-      // The blocked analytics request logs "Failed to load resource"; that is ours.
-      if (ANALYTICS.test(msg.location().url || "")) return;
       problems.consoleErrors.push(msg.text());
     });
     page.on("pageerror", (err) => problems.consoleErrors.push(String(err)));
@@ -228,20 +237,16 @@ export const test = base.extend({
     page.on("response", (res) => {
       if (own(res.url()) && res.status() >= 400) problems.ownFailures.push(`${res.url()} ${res.status()}`);
     });
-    page.on("requestfinished", (req) => {
-      if (ANALYTICS.test(req.url())) problems.analyticsSent.push(req.url());
-    });
     page.problems = problems;
     page.ownInFlight = ownInFlight;
     await use(page);
   },
 });
 
-/** Asserts no console errors, no broken own requests and no analytics hits. */
+/** Asserts no console errors and no broken own requests. */
 export function expectHealthyPage(page) {
   expect(page.problems.consoleErrors, "console errors").toEqual([]);
   expect(page.problems.ownFailures, "failed requests for the site's own files").toEqual([]);
-  expect(page.problems.analyticsSent, "requests that reached an analytics host").toEqual([]);
 }
 
 /** Waits until every <img> on the page has loaded (or failed). */
@@ -272,9 +277,9 @@ export async function pageAtRest(page) {
 /**
  * Runs at once the timers and idle callbacks the page has set for the next
  * ten seconds of its own time, then waits for pageAtRest. Whatever the page
- * would ask for a while later (a tag loaded from a timer, or when the browser
- * is idle) is asked for now, so a test that rules a request out also sees a
- * late one. The test must call `page.clock.install()` before the visit.
+ * would ask for a while later (from a timer, or when the browser is idle)
+ * is asked for now, so a test that rules a request out also sees a late
+ * one. The test must call `page.clock.install()` before the visit.
  */
 export async function runLaterTimers(page) {
   await page.clock.runFor(10_000);

@@ -80,7 +80,6 @@ const VIEWS = [
   },
 ];
 
-const ANALYTICS = /google-analytics\.com|googletagmanager\.com|analytics\.google\.com/;
 const FREEZE_CSS = `*, *::before, *::after {
   animation: none !important; transition: none !important; caret-color: transparent !important;
 }`;
@@ -139,7 +138,6 @@ async function capture(url, view) {
     timezoneId: "UTC",
     colorScheme: "light",
   });
-  await context.route(ANALYTICS, (route) => route.abort());
   // Nothing but the build that is pictured is asked for anything: every
   // request to another host is stopped before it leaves, the counter's
   // among them (src/count/count.mjs). A build on this machine's address

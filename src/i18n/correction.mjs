@@ -5,8 +5,7 @@
 // React, so `npm run test:data` can test them in Node.
 //
 // The address is put together when the button is pressed and is never an
-// element's: Google's tag reports the address of a clicked link, and this
-// one holds the language (src/i18n/Correction.jsx; README, "Languages").
+// element's (src/i18n/Correction.jsx; README, "Languages").
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).

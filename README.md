@@ -70,52 +70,53 @@ npm run build
 npm run test:e2e
 ```
 
-They block Google Analytics, so a test run never sends a hit, and fail on
-console errors or broken requests for the site's own files. Every request to
-a host that is not the site's own is stopped before it leaves the browser,
-the counter's too (see "Counting visits"): no test ever reaches the real
-count address.
+They fail on console errors or broken requests for the site's own files.
+Every request to a host that is not the site's own is stopped before it
+leaves the browser, the counter's too (see "Counting visits"): no test ever
+reaches the real count address. A request to a host of Google Analytics,
+which the site no longer uses, fails the test that made it, with a message
+of its own (one check in `e2e/fixtures.mjs`).
 
-`e2e/consent.spec.mjs` checks the analytics question: no request to Google
-before an answer or after "Decline", the tag after "Accept", the answer kept
-after a reload, the footer link that asks again, the keyboard, and that the
-banner covers neither the search box nor the first row of cards. It runs a
-second time with the build shown as the published site, where every visit is
-counted without cookies and the question asks about Google Analytics by
-name: there each page load sends
-the counter's stand-in the same requests whatever the answer, and in both runs
-the browser keeps no cookie of any host and no name in any storage but the
-one the answer is kept under.
-`e2e/consent-one-line.spec.mjs` holds the question to its size and its
-words on a first visit: one line and two buttons of one size, each at least
-44px high, and no other element with words; a box at most 72px high at
-1280x800, with the three in one row, at most 120px high at 390x844, and
-with nothing cut off at 320x568; in every language the site ships nothing
-cut off on a phone, in a box at most 150px high; a word too long for its
-button broken inside the button, with the box no wider than the window; and
-the counter's name nowhere in it. It also holds the footer's line about the count, with its
+`e2e/no-analytics.spec.mjs` and `test/no-analytics.test.mjs` hold that the
+site does not use Google Analytics and asks nothing. The browser test shows
+the build as the published site to a first visit and to a browser that
+answered the question of earlier days, with yes (and with cookies of
+Google's tag beside the answer) or with no: no host of Google Analytics is
+asked for the list, for a card or when a language is picked, and nothing on
+the page asks anything, above the cards or in the footer, in English and in
+every language the site ships. The data test reads the files: no file of
+the repository and no built file names a host of Google Analytics, a word
+of its tag or a measurement id, but for that test itself and the one check
+of the fixtures; and no language file has one of the five texts the
+question and its button had.
+`e2e/leftovers.spec.mjs` and `test/leftovers.test.mjs` hold what the site
+removes at the next visit after such an earlier one
+(`src/leftovers/leftovers.mjs`): the answer, whatever it holds, and the
+cookies of Google's tag on the host's path `/`. A kept language, a sister
+site's answer and every other cookie stand; no mark is kept, and a second
+page load writes nothing and removes nothing.
+`e2e/kept-in-browser.spec.mjs` walks the site (a first visit, a search and
+each filter, what opens on a card, a language picked, a link that names
+one, the note on a translated text and its form, an old link, Back and
+Forward, a link to a sister site) and after each walk compares what the
+browser holds, and which hosts were asked, with one list, `e2e/kept.mjs`: a
+first visit leaves nothing, and a picked language is the one thing kept.
+`e2e/count-line.spec.mjs` holds the footer's line about the count, with its
 link to "What is counted" below, where visits are counted, and tries that
-link at its own middle while the question is still on the page. On a phone
-that line can take two rows (it does at 320px wide, and at 390px in some
-languages): the spec holds it to one row or two at 390 and 320px wide in
-every language the site ships, with the link in one piece.
-`src/consent/` and those two specs are the same in the three React repos;
-`test/consent.test.mjs` pins them, like the footer's list of sites.
-`test/consent-words.test.mjs` holds the three sentences of "What is counted"
-below, the question's one line and the footer's link to that part, and that
-no document, the comment over the count lines of `public/index.html` or the
-tests' settings still says that the question or the page tells what is
-counted. The sentence about Google Analytics is held to what
-Google's tag sends by itself. It describes the tag as Google served
-it on 4 Dec 2026 at 09:34 UTC, with "Enhanced measurement" switched off in
-the Analytics property: a page view on each page load and the time spent on
-the page when it is left, each with the address without the search and the
-filters (the next paragraph says why). If a module of Enhanced measurement
-is switched on again the tag sends more (scrolling and clicks on links to
-other hosts, when the modules were on that morning), and the sentence has to
-be measured and written again. The test fails if the sentence promises that
-nothing else is collected, or that nothing is sent after "Decline": a later
-"Decline" from the footer does not stop a hit the tag already holds.
+link at its own middle. On a phone that line can take two rows (it does at
+320px wide, and at 390px in some languages): the spec holds it to one row
+or two at 390 and 320px wide in every language the site ships, with the
+link in one piece. Where nothing is counted (a local build, a copy under
+another host name) the footer has no such line and no link.
+`src/leftovers/`, `e2e/kept.mjs` and those specs and data tests are the same
+in the three React repos; `test/count-pins.test.mjs` pins them, like the
+footer's list of sites; `e2e/kept.site.mjs` holds what differs between
+them. `test/what-is-counted.test.mjs` holds the sentences of "What is
+counted" below (the count's two, the paragraph about Google Analytics, and
+what is kept in the browser against the list of `e2e/kept.mjs`), the
+footer's link to that part, and that no document, the comment over the
+count lines of `public/index.html` or the tests' settings still says that
+a question or the page tells what is counted.
 
 `test/count.test.mjs` and `e2e/count.spec.mjs` check the count without
 cookies ("Counting visits" below). The data test runs the sender with
@@ -131,10 +132,10 @@ carries no cookie and no referrer header and that no cookie of the answer is
 kept, that using the page sends nothing more, that a counter which fails
 changes nothing for the visitor, that a hidden page waits and a frame sends
 nothing, and that the footer says that visits are counted exactly where a
-count is sent, while the question says nothing of that count. Each of these
+count is sent. Each of these
 has a control beside it that makes the stand-in speak.
 `src/count/count.mjs` and that spec are the same in the three React repos
-and pinned by `test/consent.test.mjs`; `e2e/count.site.mjs` holds what
+and pinned by `test/count-pins.test.mjs`; `e2e/count.site.mjs` holds what
 differs between them.
 
 `test/address-guards.test.mjs` and `e2e/address.spec.mjs` check the view in
@@ -144,15 +145,12 @@ text, every filter and the sorting are kept in the query string
 same list, a reload keeps it, and Back and Forward step through the changes.
 The data test covers the query-string functions of `src/search/filters.mjs`:
 every switch written and read back with other parameters around it,
-parameters of others kept letter for letter, old links that name the search
-text `q`, and no parameter with a name that Google's tag reads from the
-address bar as a search. The browser test covers a reload, a copied address
+parameters of others kept letter for letter, and old links that name the search
+text `q`. The browser test covers a reload, a copied address
 in a fresh browser, Back and Forward, old links, and a browser that refuses
-to change the address. It also checks that Google Analytics is told nothing
-of the view: in place of Google's tag, which a test must not load, a
-stand-in reports every address it is given or can see, the ways Google's tag
-for this site was seen to learn of one, and it is told the address without
-the view. `CLAUDE.md`, "View in the address", says how that is kept.
+to change the address. It also checks that a link to a sister site names
+only this site, not the view, as the page a visitor came from while the
+address holds a view.
 
 `test/count-chips.test.mjs` and `e2e/count-chips.spec.mjs` check the count
 chips beside the search field. With every kind in the list a click on a chip
@@ -203,7 +201,7 @@ the repository's notes say about how the texts were written. The Jest test
 (`npm test`) draws the dialog and covers the press, the pointer, the
 keyboard and Escape, which closes the note and leaves the dialog open. The
 browser test does the same at both sizes with a mouse, a finger and the
-keyboard, on a first visit with the analytics question unanswered, and
+keyboard, on a first visit, and
 checks that the note stays inside the window and covers neither its
 ruling's text nor its links, that the ⓘ takes a finger's press in 44 by
 44 px that meet no other press area and no link, the contrast, and the
@@ -290,11 +288,11 @@ git worktree remove ../finsearch-base
 
 ## What is counted
 
-The footer's link "What is counted" leads here. Two things count visits,
-and they are kept apart; "Counting visits" below has every detail.
+The footer's link "What is counted" leads here. One thing counts visits;
+"Counting visits" below has every detail.
 
 **A count without cookies**, at GoatCounter, for every visit to the
-published site, whatever the answer to the question below:
+published site:
 
 > Every visit is counted without cookies by GoatCounter: a page view, the
 > site you came from, your country. That count stores nothing in your
@@ -306,42 +304,27 @@ Page views are counted only while they are switched on for the site
 > Every visit is counted without cookies by GoatCounter, with the site you
 > came from and your country. That count stores nothing in your browser.
 
-**Google Analytics**, only after "Accept". The page asks once, in one line
-with two buttons: "May Google Analytics count your visit?" Before an answer
-nothing is asked of Google.
+**The site no longer uses Google Analytics.** It was taken out with the
+change of 12 December 2026, and with it the question the page used to ask.
+A browser that still holds cookies of Google Analytics from an earlier
+visit, or the answer to that question, has them removed at its next visit
+to the site.
 
-> If you accept, Google Analytics counts visits and page views, with each
-> page's address and the time you spend on it. After you decline, nothing
-> you do is sent to Google Analytics. The site works the same either way.
+**What is kept in your browser** is one thing, and only once you pick a
+language: the language you picked, under the name `finsearch.language` in the
+browser's local storage. It stays until you pick another or clear the
+site's data in the browser, and the site sends it to no one else. Nothing
+else is kept: no cookie, and nothing in any other storage of the browser.
 
-The answer is kept in this browser, not in a cookie, and is asked again
-after 180 days. "Analytics choice" in the footer asks again at any time.
-
-That sentence names what Google's tag was measured to send after "Accept",
-which is not what this site's code hands to it. It was measured with the tag
-as Google served it on 4 Dec 2026 at 09:34 UTC, with "Enhanced measurement"
-switched off in the Analytics property: a page view on each page load and,
-when the page is left, the time spent on it, each with the address without
-the search and the filters. If a module of Enhanced measurement is switched
-on again the tag sends more, and the sentence has to be measured and written
-again. It does not say that nothing else is collected: every hit carries
-more than it lists (a visitor id from a cookie, the language, the screen
-size, the browser and the system, where the visitor came from). It speaks
-of what is done after a "Decline", because the question is also asked from
-the footer, after an earlier yes: the tag holds the page view of a page
-loaded later in a visit for about five seconds before it sends it, and a
-"Decline" does not stop a hit the tag already holds.
-`test/consent-words.test.mjs` holds the three sentences.
+`test/what-is-counted.test.mjs` holds these sentences, the last paragraph
+against the list the browser tests compare a visit with (`e2e/kept.mjs`).
 
 ## Counting visits
 
-Two things count visits, and they are kept apart.
+One thing counts visits.
 
-**Google Analytics** counts only visitors who accept the question on the
-page. Before an answer and after "Decline" nothing is asked of Google.
-
-**A count without cookies** runs for every visitor of the published site,
-whatever the answer. It is kept at GoatCounter, an open-source counter, in an
+**A count without cookies** runs for every visitor of the published site.
+It is kept at GoatCounter, an open-source counter, in an
 account of the site's owner. `src/count/count.mjs` is the whole of it; no
 script of the counter's is loaded.
 
@@ -396,16 +379,25 @@ below).
 **What the page says** follows what is sent, and nothing else
 (`counting()` and `countLine()` in `src/count/count.mjs`). Where a count is
 sent, the footer says so in one short line, "Visits are counted with
-GoatCounter, no cookies.", with a link to "What is counted" above, and the
-question on the page asks about Google Analytics by name: "May Google
-Analytics count your visit?" The question is that one line and its two
-buttons, and says nothing of the count without cookies. Where nothing is
+GoatCounter, no cookies.", with a link to "What is counted" above. Where nothing is
 counted (a local build, a copy on another host, a page without the line
-above) the question asks as it did before there was such a count, "May we
-count your visit?", and the footer has no such line and no link. So a build
+above) the footer has no such line and no link. So a build
 never says that visits are counted while none is, or the reverse. The
 footer's line is the same with page views and without; "What is counted"
 has the sentence for each.
+
+**Google Analytics is gone.** Until 12 December 2026 it counted visitors
+who had said yes to a question on the page; neither the tag nor the
+question is in the code any more, and the page asks no host of Google for
+anything. `src/leftovers/leftovers.mjs` runs once when the page loads and
+removes what such a visit left in the browser: the entry
+`finsearch.analytics-choice` of `localStorage`, whatever it holds, and the
+cookies of Google's tag (`_ga`, `_ga_<id>`, `_gid` and every name that
+begins with `_gat`). Those cookies lie on the path `/` of the host, which
+every site of that host shares, so they go for the sister sites too. It
+keeps no mark of having run: a page load that finds nothing writes nothing.
+`CLAUDE.md`, "Google Analytics, taken out", names the day after which those
+lines may go.
 
 ## Languages
 
@@ -502,6 +494,14 @@ change by then, the three texts in and the four out:
 `test/language-files.test.mjs` fails on a file with a text the site no
 longer asks for, and on one without a text it asks for.
 
+A second change was made the same way on 12 Dec 2026, when the question
+about analytics left the page. Each file lost the five texts of the
+question and of the footer's button: "May Google Analytics count your
+visit?", "May we count your visit?", "Accept", "Decline" and "Analytics
+choice". A script took exactly those five lines out of each file, and no
+text came in. What the files are made from needs the same removal before
+they are made again.
+
 The rest of this section says how it works: the lookup, the files, the
 picker, what is kept, a first visit, the note on a card that says which of
 its texts are not the printed edition's, and the address.
@@ -548,7 +548,8 @@ way and lists them; a table of labels is therefore a function of `t`
 too (`says(t)` in `KINDS`, `src/search/Search.jsx`).
 
 Not through the lookup, on purpose: the page's title, its description and
-the preview texts in `public/index.html` (see "Analytics" below); the
+the preview texts in `public/index.html` (see "The title and the links"
+below); the
 site's name for a home screen (`manifest.json` and the tag beside it in
 `index.html`); the `<noscript>` line, which is shown only where no script
 runs; the names of the games; the latin names, the ranges of points (`1–2`), the names of those who gave a ruling, with the colon before and the date after them; and numbers.
@@ -639,33 +640,32 @@ English, always) and then every language by its own name, with the English
 name beside it: in two columns that are read across on a wide window, as a
 sheet at the foot of a narrow one, and of one under 560px high. The panel
 hangs under the button. Where the window has less than 320px under the
-button and more above it, as on a first visit, when the line and the
-question push the button down, it stands above the button; and where the
+button and more above it, as on a low window, it
+stands above the button; and where the
 window's edge is in its way it is moved sideways. So it is inside the
 window wherever the button stands. There are no flags. A language whose
 `state` is `"listed"` carries the tag "partly translated". The arrow keys go
 through the rows, Enter picks, and Escape closes the panel and hands the
 keyboard back to the button. A row is a `<button>`, not a link: a link would
-hold the language in its address (see "Analytics").
+hold the language in its address (see "The title and the links").
 
 **What is kept** is a visitor's choice of a language and nothing else: its
-code, in `localStorage` under `finsearch.language`, beside the answer to the
-question about analytics (`finsearch.analytics-choice`) and under that
-question's rule. Nothing is written, and nothing written is read, until the
-question has an answer; either answer will do. A choice is a pick in the
+code, in `localStorage` under `finsearch.language`. A choice is a pick in the
 picker or a press on a button of the first visit's line, and "English" is a
-choice like any other. A pick made before the answer is held in the address
-(`?lang=…`), so it lasts through a reload, and is kept when the answer
-comes; the address then goes plain again. A language the site showed by
+choice like any other. It is written when it is made and read each time
+the page loads, and the address stays plain. A language the site showed by
 itself is not a choice and is not kept, and neither is one that a link
-names. No cookie is written (`src/i18n/visitor.js`).
+names; a first visit without a pick writes nothing. No cookie is written
+(`src/i18n/visitor.js`). Until 12 Dec 2026 a choice was kept only once the
+question about analytics had an answer, and was held in the address until
+then; that rule left with the question.
 
 The footer says it to the visitor in one sentence, after the notice and
-before the link to the settings, on a site whose page says that it has
+before the footer's last line, on a site whose page says that it has
 languages: "A language you choose is kept nowhere but in this browser, and
 the site sends it to no one else. Clearing this site's data in the browser
 removes what was kept." It holds in each case above: with the one name in
-`localStorage`, with the pick in the address before an answer, and in a
+`localStorage`, and in a
 browser that refuses to keep anything, where a choice lasts for the page
 view. The site has no code that takes the name out again; the browser's own
 clearing of the site's data does. Two things the sentence does not speak of:
@@ -766,7 +766,8 @@ the text's key in the language's file, and the text as it is shown, which is
 left out when the address would reach 2,000 characters
 (`src/i18n/correction.mjs`). The form opens in a new tab that gets no handle
 on this page; the suggestion, and where it is from, are the visitor's to
-write. No element of the page ever holds that address (see "Analytics").
+write. No element of the page ever holds that address (see "The title and the
+links").
 
 **The address.** `lang` is a parameter of the view (`src/search/filters.mjs`), read
 and written by one rule, the same on every card search:
@@ -779,30 +780,25 @@ and written by one rule, the same on every card search:
   visit"), else English;
 - `lang` is written only where the address would be read as another
   language without it by this visitor, so a search in German is
-  `?find=…&lang=de` and the English site's addresses stay as they are. It is
-  also written while it is a visitor's pick that cannot be kept yet (see
-  "What is kept").
+  `?find=…&lang=de` and the English site's addresses stay as they are. A
+  language that the address came with stays in it while the visitor has no
+  choice kept.
 
 A language the site does not have is shown in English and taken out of the
 address.
 
-**Analytics.** Google's tag must learn nothing of the language. It can learn
-of a page in seven ways. Five are the ways of the address (`CLAUDE.md`,
-"View in the address"), and their guards cover `lang` because it is a
-parameter of the view. The other two:
-
-- the address of a clicked link, which the tag reports for a link to another
-  site when "Outbound clicks" is on: no link on the page holds the language.
-  A control that needs the language in an address has to be a button that
-  builds the address when it is pressed: the picker's rows, the buttons of
-  the first visit's line and "Suggest a better translation" are such
-  buttons;
-- the page's title, which goes with every page view: it is the same in every
-  language. Nothing sets `document.title`, and the title, the description
-  and the preview texts are not texts of the lookup.
+**The title and the links.** The page's title is the same in every
+language: nothing sets `document.title`, and the title, the description and
+the preview texts are not texts of the lookup. No link on the page holds
+the language in its address: a control that needs the language in an
+address is a button that builds the address when it is pressed, as the
+picker's rows, the buttons of the first visit's line and "Suggest a better
+translation" are. Both were made so while the site used Google Analytics,
+whose tag reads a page's title and the address of a clicked link; the
+tests hold them still.
 
 The count without cookies (see "Counting visits") learns nothing of the
-language either: what it sends is fixed in the code.
+language: what it sends is fixed in the code.
 
 **Tests.** `test/i18n.test.mjs` checks the lookup, the rules of the
 address, that every text handed to the lookup is written out, and the
@@ -811,18 +807,17 @@ and pins the shared files (`src/i18n/`, `scripts/i18n-texts.mjs`,
 `e2e/made-up-language.mjs`) by checksum. `e2e/i18n.spec.mjs` runs the
 site in a made-up language that lives in the tests only (English in wide
 letters, with its own full stop): every text on the page has to be in it,
-the title has to stay, the address has to follow the rules, and a stand-in
-for Google's tag that reports all it can see must hear nothing of the
-language. The count chips are tried on a first visit, with the question
-about analytics still on the page, at 1280x800, 1000x800 and 390x844: what
+the title has to stay, and the address has to follow the rules. The
+count chips are tried on a first visit at 1280x800, 1000x800 and 390x844: what
 each chip says to a screen reader and in its tooltip, the line under them,
 both notes for an empty list and the buttons have to be in the made-up
 language, word for word, and each chip and button is hit at its middle.
 
 `test/languages.test.mjs` and `e2e/language-choice.spec.mjs` cover the list,
 the picker, the first visit and what is kept: every case of the rule for the
-store, with the store read after it; "English, reload, still English" with
-the question unanswered, answered afterwards and answered before; the picker
+store, with the store read after it; a pick kept from the moment it is made and read after a reload, a
+language that a link names shown and not kept, a first visit that writes
+nothing, and a browser that can keep nothing; the picker
 by mouse, keyboard and finger, opened at the widths where its row wraps,
 on a low window and with its button low in the window; and a first visit
 at 1280x800, 1000x800, 768x1024, 1280x720 and 390x844, with every control
@@ -832,9 +827,8 @@ on a card, on a ruling and in the footer, and the form: what the box says,
 which texts are tinted and which turn English, that a card with a note
 stands where it stood without one, the keyboard, a finger, what a screen
 reader is told, and that the button fills the form and no element holds its
-address. Both browser files hold Google's tag to learning nothing of the
-language, with a stand-in that reports all it is sent, and the first holds
-the count without cookies to the same. These tests need every case of a
+address. The first of the two browser files holds the count without cookies to
+learning nothing of the language. These tests need every case of a
 language (one that is shown by itself, one that is only listed, one with
 printed texts, one with players' wording), and the site's own languages are
 not all of them, so they run with made-up

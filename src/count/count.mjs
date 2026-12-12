@@ -14,7 +14,7 @@
 // Without the first address nothing is counted and the page says nothing of a count. Without the
 // second, visits are counted, and nothing is sent for a view or an event.
 //
-// The same file in wyrmsearch, finsearch and expeditions (test/consent.test.mjs pins it).
+// The same file in wyrmsearch, finsearch and expeditions (test/count-pins.test.mjs pins it).
 const LIVE = "navarog.github.io";
 const SITES = ["wingsearch", "wyrmsearch", "finsearch", "expeditions", "eversearch"];
 // What the counter takes from one browser in a second (measured on GoatCounter 2.7.0). One more is

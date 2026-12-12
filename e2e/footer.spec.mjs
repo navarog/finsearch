@@ -72,9 +72,9 @@ test("the notice stands in the footer and nowhere above the cards", async ({ pag
   expect(line.y).toBeGreaterThan(last.y + last.height);
   // As on Wingsearch: a plain line of its own in the footer's own type, the
   // last one before what the site keeps for a language, where it has
-  // languages, and the link to the settings. (On the published site, where
-  // visits are counted without cookies, the count's line stands right after
-  // the notice: e2e/count.spec.mjs.)
+  // languages, and the footer's last line with its two links. (On the
+  // published site, where visits are counted without cookies, the count's
+  // line stands right after the notice: e2e/count.spec.mjs.)
   const style = await notice.evaluate((el) => {
     const own = getComputedStyle(el);
     const foot = getComputedStyle(el.closest("footer"));
@@ -88,8 +88,9 @@ test("the notice stands in the footer and nowhere above the cards", async ({ pag
   });
   expect(style).toEqual({ display: "block", weight: "400", decoration: "none", likeTheFooter: true, emphasis: 0 });
   const after = notice.locator("xpath=following-sibling::*");
-  await expect(after).toHaveText([...(ships.switch ? [KEPT_LANGUAGE] : []), /Analytics choice$/]);
-  await expect(after.last().getByRole("button", { name: "Analytics choice" })).toBeVisible();
+  await expect(after).toHaveText([...(ships.switch ? [KEPT_LANGUAGE] : []), /Report a wrong card$/]);
+  // The last line has links and nothing to press: no settings, no choice.
+  await expect(after.last().getByRole("button")).toHaveCount(0);
   expectHealthyPage(page);
 });
 
@@ -150,10 +151,9 @@ test("footer links show a visible focus ring", async ({ page }) => {
 // far end, the language picker, and it wraps on a phone. A link that is
 // broken between its words is not what lies at the middle of its own box,
 // so a press there misses it; the site's stylesheet keeps each link on one
-// line. Tried from the narrowest phone to a desk, on a first visit, with the
-// question about analytics still on the page, in English and in the tests'
-// made-up language, whose letters are wide and may be parted anywhere
-// (e2e/made-up-language.mjs).
+// line. Tried from the narrowest phone to a desk, on a first visit, in
+// English and in the tests' made-up language, whose letters are wide and may
+// be parted anywhere (e2e/made-up-language.mjs).
 const WIDTHS = [320, 340, 360, 375, 390, 412, 430, 1280];
 
 /** The row above the cards: of each sister link its text, the lines it
@@ -196,8 +196,7 @@ for (const language of [null, CODE]) {
     const seen = {};
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height });
-      // A first visit: the question is on the page, and the picker in the row.
-      await expect(page.locator(".consent-banner")).toBeVisible();
+      // A first visit: the picker is in the row.
       await expect(page.locator(".page-bar .language-button")).toHaveCount(ships.switch ? 1 : 0);
       await page.locator(".page-bar").scrollIntoViewIfNeeded();
       seen[`${width} px`] = await rowAbove(page);
@@ -213,18 +212,18 @@ for (const language of [null, CODE]) {
 // ---- A link of the footer stays whole where its line wraps
 
 // The footer links the sister sites once more, and its last line holds two
-// links and the button that asks about analytics again. Each of them stays
-// whole where its line wraps, as in the row above the cards and for the same
-// reason; in the footer each is a box of its own, which goes to the next
-// line as a whole (src/footer/Footer.css). One that is longer than the
-// footer's line cannot be whole: it breaks inside its box, is still what
-// lies at the middle of it, and the page does not scroll sideways for it.
+// links. Each of them stays whole where its line wraps, as in the row above
+// the cards and for the same reason; in the footer each is a box of its own,
+// which goes to the next line as a whole (src/footer/Footer.css). One that
+// is longer than the footer's line cannot be whole: it breaks inside its
+// box, is still what lies at the middle of it, and the page does not scroll
+// sideways for it.
 // A link inside a sentence wraps with the sentence and is not read here.
 // Tried at the same widths, on a first visit, under a short list, so that
 // the footer is on the page at once.
 
-/** The footer: of each link to a sister site and of each link or button of
- * the last line its text, the lines its words take, whether its box is one
+/** The footer: of each link to a sister site and of each link of the last
+ * line (a button too, should it get one) its text, the lines its words take, whether its box is one
  * line high, whether it is what lies at the middle of that box and whether
  * its words fit the footer's line at all; and whether the page scrolls
  * sideways. */
@@ -276,13 +275,11 @@ for (const language of [null, CODE]) {
     const say = (text) => (language ? madeUp(text) : text);
     const whole = (text) => ({ text, lines: 1, oneLineHigh: true, atItsMiddle: true, fitsTheLine: true });
     const sisters = SISTERS.map((s) => whole(say("{game} cards").replace("{game}", s.game)));
-    const lastLine = ["Source code on GitHub", "Report a wrong card", "Analytics choice"].map(say);
+    const lastLine = ["Source code on GitHub", "Report a wrong card"].map(say);
     const { height } = page.viewportSize();
     const seen = {};
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height });
-      // A first visit: the question is on the page.
-      await expect(page.locator(".consent-banner")).toBeVisible();
       seen[`${width} px`] = await footerLinks(page);
     }
     // Every width at once, as above. A link of the last line that is longer
@@ -302,9 +299,8 @@ for (const language of [null, CODE]) {
 
 // On a site that has languages besides English a visitor's choice of one is
 // kept in the browser (src/i18n/visitor.js), and the footer says so in one
-// line, where it speaks of counting and of the settings. These tests run
-// with the tests' made-up languages, whatever the site ships.
-const SITE_ANSWER = `${SITE}.analytics-choice`;
+// line, where it speaks of counting. These tests run with the tests'
+// made-up languages, whatever the site ships.
 const SITE_LANGUAGE = `${SITE}.language`;
 const keptLine = (page, text = KEPT_LANGUAGE) => footer(page).getByText(text, { exact: true });
 const withLanguages = async (page) => {
@@ -331,12 +327,10 @@ test("on a first visit to a site with languages the footer says what is kept for
     await page.setViewportSize(size);
     await shortList(page);
     const where = `at ${size.width}x${size.height}`;
-    // The question about analytics is unanswered and on the page.
-    await expect(page.locator(".consent-banner")).toBeVisible();
     const line = keptLine(page);
     await expect(line, where).toHaveCount(1);
     // After the notice, before the line with the links, as the count's line is.
-    await expect(footer(page).locator(".site-notice ~ *"), where).toHaveText([KEPT_LANGUAGE, /Analytics choice$/]);
+    await expect(footer(page).locator(".site-notice ~ *"), where).toHaveText([KEPT_LANGUAGE, /Report a wrong card$/]);
     await line.scrollIntoViewIfNeeded();
     const seen = await line.evaluate((p) => {
       const box = p.getBoundingClientRect();
@@ -372,17 +366,10 @@ test("what the footer says of a kept language is so: one name in this browser's 
   await shortList(page);
   await expect(keptLine(page)).toHaveCount(1);
   expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
-  // A choice, and then an answer to the question: until the answer nothing
-  // is kept, and the address holds the choice.
+  // A choice: kept when it is made.
   await pickInPicker(page, UNREAD);
-  expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
-  expect(new URL(page.url()).searchParams.get("lang")).toBe(UNREAD);
-  await page.locator(".consent-banner .consent-choice").nth(1).click();
-  await expect(page.locator(".consent-banner")).toHaveCount(0);
-  // "Kept nowhere but in this browser": one name beside the answer's, no cookie, no other store.
-  await expect.poll(async () => (await keptInBrowser(page)).localStorage.length).toBe(2);
-  const kept = await keptInBrowser(page);
-  expect({ ...kept, localStorage: [...kept.localStorage].sort() }).toEqual({ ...NOTHING_KEPT, localStorage: [SITE_ANSWER, SITE_LANGUAGE].sort() });
+  // "Kept nowhere but in this browser": one name, no cookie, no other store.
+  expect(await keptInBrowser(page)).toEqual({ ...NOTHING_KEPT, localStorage: [SITE_LANGUAGE] });
   expect(await page.evaluate((name) => localStorage.getItem(name), SITE_LANGUAGE)).toBe(UNREAD);
   await expect.poll(() => new URL(page.url()).searchParams.get("lang")).toBe(null);
   // The line is still there, in the language chosen.
@@ -393,13 +380,12 @@ test("what the footer says of a kept language is so: one name in this browser's 
   // "The site sends it to no one else": nothing was asked of another host.
   expect(context.elsewhere).toEqual([]);
   // "Clearing this site's data in the browser removes what was kept": the
-  // browser's own clearing, and the site is English again and asks again.
+  // browser's own clearing, and the site is English again.
   const { origin } = new URL(page.url());
   await (await context.newCDPSession(page)).send("Storage.clearDataForOrigin", { origin, storageTypes: "all" });
   await page.reload();
   await expect(footer(page)).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.locator(".consent-banner")).toBeVisible();
   expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
   expectHealthyPage(page);
   // A control for "nothing was asked of another host": a request that does
@@ -420,7 +406,6 @@ test("in a browser that refuses to keep anything a choice lasts for the visit, a
   });
   await withLanguages(page);
   await shortList(page);
-  await page.locator(".consent-banner .consent-choice").nth(1).click();
   await pickInPicker(page, UNREAD);
   // Shown, and kept nowhere: not in this browser either.
   await expect(keptLine(page, madeUp(KEPT_LANGUAGE))).toHaveCount(1);
