@@ -73,7 +73,7 @@ export default function LanguagePicker({ language, onPick }) {
   // The panel is no higher than the room the window has under the button,
   // so that it scrolls by itself and not with the page. Where that room is
   // too little and there is more above the button, as on a first visit,
-  // when the line and the question push the button down, it stands above.
+  // when the line pushes the button down, it stands above.
   // Then sideways: it hangs from the button's far edge, and is moved by as
   // much as the window's edge would cut off.
   useLayoutEffect(() => {

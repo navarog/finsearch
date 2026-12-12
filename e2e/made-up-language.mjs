@@ -243,7 +243,6 @@ export function englishLeft(page, { texts = [], selectors = [] } = {}) {
 // calls languageTests with what is its own, and adds tests for its own cards.
 // The count chips are tried with what e2e/count-chips.site.mjs says of them.
 
-const SITE = readJson("package.json").name;
 const TITLE = /<title>([^<]*)<\/title>/.exec(readFileSync(new URL("../public/index.html", import.meta.url), "utf8"))[1];
 const GAMES = readJson("src/footer/sites.json").map((site) => site.game);
 
@@ -251,66 +250,6 @@ const params = (page) => Object.fromEntries(new URL(page.url()).searchParams);
 const expectParams = (expect, page, expected) =>
   expect.poll(() => params(page), { message: "the address" }).toEqual(expected);
 const expectLanguage = (expect, page, code) => expect(page.locator("html")).toHaveAttribute("lang", code);
-
-// In place of Google's tag, which a test must not load: a script that
-// reports whatever of the page it can see, the seven ways Google's tag for
-// these sites was found to learn of one (README, "Languages"): the address
-// given with "config" or else the address bar, a search named in the
-// address bar, every change of the address, a page shown again from the
-// back/forward cache, the referrer, the address of a clicked link, and the
-// page's title, which goes with every hit. Its hits go to Google's address
-// for hits and are answered by the test.
-const WATCHING_TAG = `(() => {
-  let told = null;
-  let count = 0;
-  const hit = (event, address, more = {}) => {
-    const sent = new URLSearchParams({ n: ++count, en: event, dl: address, dt: document.title, dr: document.referrer, ...more });
-    fetch("https://www.google-analytics.com/g/collect?" + sent, { method: "POST", mode: "no-cors", keepalive: true }).catch(() => {});
-  };
-  const run = (args) => {
-    if (args[0] !== "config") return;
-    told = (args[2] && args[2].page_location) || null;
-    hit("page_view", told || location.href);
-  };
-  [...window.dataLayer].forEach(run);
-  const push = window.dataLayer.push;
-  window.dataLayer.push = function (...list) {
-    list.forEach(run);
-    return push.apply(this, list);
-  };
-  const inAddressBar = new URLSearchParams(location.search);
-  const name = ["q", "s", "search", "query", "keyword"].find((name) => inAddressBar.has(name));
-  if (name) hit("view_search_results", told || location.href, { "ep.search_term": inAddressBar.get(name) });
-  for (const name of ["pushState", "replaceState"]) {
-    const original = history[name];
-    history[name] = function (...args) {
-      const result = original.apply(this, args);
-      hit("page_view", location.href);
-      return result;
-    };
-  }
-  for (const name of ["popstate", "hashchange"]) addEventListener(name, () => hit("page_view", location.href));
-  addEventListener("pageshow", (event) => event.persisted && hit("page_view", location.href));
-  addEventListener("click", (event) => {
-    const link = event.target.closest && event.target.closest("a[href]");
-    hit("click", told || location.href, link ? { "ep.link_url": link.href } : {});
-  }, true);
-})();`;
-
-/** Answers every request to an analytics host with the watching stand-in
- * for the tag, and keeps them: `sent` is what each request held, decoded. */
-export async function watchingTag(page, analytics) {
-  const tag = { sent: [], hits: [] };
-  await page.route(analytics, (route) => {
-    const request = route.request();
-    const url = new URL(request.url());
-    tag.sent.push(decodeURIComponent(`${request.url()} ${request.postData() || ""}`));
-    if (url.pathname === "/gtag/js") return route.fulfill({ contentType: "text/javascript", body: WATCHING_TAG });
-    tag.hits.push(Object.fromEntries(url.searchParams));
-    return route.fulfill({ status: 204, body: "" });
-  });
-  return tag;
-}
 
 /** What of the language `sent` holds: its code, the parameter's name, or a
  * letter or a full stop of the made-up language. */
@@ -326,7 +265,7 @@ export const ofTheLanguage = (sent) => sent.filter((text) => /qps|ploc|\blang=|[
  *   { name, address, open(page) }; `allow`: what may stay English (see
  *   englishLeft), by name.
  */
-export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANALYTICS }, site) {
+export function languageTests({ test, expect, expectHealthyPage, pageAtRest }, site) {
   // The picker's button writes the language's code on a narrow window: a
   // code is no word of the language.
   const allow = { selectors: [".language-button-code", ...(site.allow?.selectors || [])], texts: [...GAMES, ...(site.allow?.texts || [])] };
@@ -365,8 +304,7 @@ export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANA
       if (view.open) await view.open(page);
       await pageAtRest(page);
       expect(await englishLeft(page, allow)).toEqual([]);
-      // The title is the one thing that stays English on purpose: Google's
-      // tag reads it.
+      // The title is the one thing that stays English.
       await expect(page).toHaveTitle(TITLE);
       // Nothing is kept for the language, and no cookie is set.
       expect(await page.evaluate(() => [Object.keys(localStorage), document.cookie])).toEqual([[], ""]);
@@ -376,8 +314,8 @@ export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANA
 
   // The count chips beside the search field (src/kinds/): what each says to
   // a screen reader and in its tooltip, the line under them, the two notes
-  // for an empty list, and the buttons. On a first visit, with the question
-  // about analytics still on the page, and every control hit at its middle.
+  // for an empty list, and the buttons. On a first visit, and every control
+  // hit at its middle.
   // What the page should say is the English of the test's own copy of the
   // rules, in wide letters: the made-up language is English letter for letter.
   const KINDS = chips.kinds;
@@ -427,8 +365,6 @@ export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANA
 
       await speaking(page);
       await inTheLanguage(page, `./?lang=${CODE}`);
-      const question = page.locator(".consent-banner");
-      await expect(question).toBeVisible();
 
       // Every kind is in the list: a click would show the chip's kind alone.
       for (const kind of KINDS)
@@ -493,9 +429,6 @@ export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANA
         )
       );
       await nothingEnglish();
-
-      // The question was in nobody's way and is still there to be answered.
-      await expect(question).toBeVisible();
       expectHealthyPage(page);
     });
 
@@ -585,57 +518,16 @@ export function languageTests({ test, expect, expectHealthyPage, pageAtRest, ANA
     expect(page.problems.consoleErrors.filter((text) => !/Failed to load resource|ERR_FAILED/.test(text))).toEqual([]);
   });
 
-  test("Google's tag learns nothing of the language", async ({ page }) => {
-    const tag = await watchingTag(page, ANALYTICS);
-    // The visitor accepted on an earlier visit, so the tag starts with the page.
-    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
-      `${SITE}.analytics-choice`,
-      JSON.stringify({ choice: "granted", date: new Date().toISOString() }),
-    ]);
+  test("while the address names the language the links to the sister sites name only the site, and the title stays as it is", async ({ page }) => {
     await speaking(page);
     await inTheLanguage(page, `./?utm_source=bgg&lang=${CODE}&${site.short}`);
-    const { protocol, hostname, pathname } = new URL(page.url());
-    const plain = `${protocol}//${hostname}${pathname}?utm_source=bgg`;
-    const bare = `${new URL("./", page.url()).href}?utm_source=bgg`;
-    await expect.poll(() => tag.hits.length, { message: "the tag's first hit" }).toBe(1);
-
-    // A search in the language, so the address changes with the language in it.
-    await site.searchBox(page).fill(madeUp(site.word));
-    await expect.poll(() => params(page).find).toBe(madeUp(site.word));
-    await site.searchBox(page).fill("");
-    await expect.poll(() => params(page).find).toBe(undefined);
-    await expectParams(expect, page, { utm_source: "bgg", lang: CODE, ...Object.fromEntries(new URLSearchParams(site.short)) });
-    // The page shown again from the browser's back/forward cache (played:
-    // Playwright's Chromium keeps no page there).
-    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
-    // A click on every link of the page, which a tag with "Outbound clicks"
-    // on reports with the link's address. The links are not followed.
-    await page.evaluate(() => document.addEventListener("click", (event) => event.preventDefault()));
-    const links = page.locator("a[href]");
     await expect(page.getByRole("contentinfo")).toBeVisible();
-    const count = await links.count();
-    expect(count).toBeGreaterThan(5);
-    for (let i = 0; i < count; i++) await links.nth(i).dispatchEvent("click");
-    await expect.poll(() => tag.hits.length, { message: "the tag's hits" }).toBe(2 + count);
-
-    // The stand-in spoke: a page view when it started, one for the page
-    // shown again, and a click for each link, with the link's address.
-    expect(tag.hits.map((hit) => hit.en)).toEqual(["page_view", "page_view", ...Array(count).fill("click")]);
-    expect(tag.hits.filter((hit) => hit["ep.link_url"]).length).toBe(count);
-    // The address it was told is the one without the view, so without the
-    // language; the address bar it saw when the page was shown again held
-    // no view either.
-    expect([...new Set(tag.hits.map((hit) => hit.dl))]).toEqual([plain, bare]);
+    // The sister sites, on this site's origin, are told the origin only: the
+    // address holds a view, of which the language is a part.
+    const links = await page.locator(".site-links a").all();
+    expect(links.length).toBeGreaterThan(3);
+    for (const link of links) await expect(link).toHaveAttribute("referrerpolicy", "origin");
     // The title is the English one, in whatever language the page is.
-    expect([...new Set(tag.hits.map((hit) => hit.dt))]).toEqual([TITLE]);
-    // And nothing it asked for or sent holds anything of the language.
-    expect(ofTheLanguage(tag.sent)).toEqual([]);
-    // The sister sites, on this site's origin, are told the origin only.
-    for (const link of await page.locator(".site-links a").all()) await expect(link).toHaveAttribute("referrerpolicy", "origin");
-
-    // The check itself: told the address bar as it is, the same stand-in
-    // does pass the language on, and the check finds it.
-    await page.evaluate(() => window.dataLayer.push(["config", "G-CHECK", { page_location: window.location.href }]));
-    await expect.poll(() => ofTheLanguage(tag.sent).length, { message: "a leak, when there is one" }).toBeGreaterThan(0);
+    await expect(page).toHaveTitle(TITLE);
   });
 }

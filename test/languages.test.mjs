@@ -115,7 +115,7 @@ test("Norwegian Bokmål and plain Norwegian are one", () => {
 
 // ---- The visitor
 
-const visitor = (browser, more = {}) => visitorOf({ list: LIST, browser, answered: false, stored: null, ...more });
+const visitor = (browser, more = {}) => visitorOf({ list: LIST, browser, stored: null, ...more });
 
 test("without a choice the visitor's own language is the browser's where a printed edition or a reader stands behind it, else English", () => {
   assert.deepEqual(visitor(["de-DE", "en"]), { chosen: null, followed: "de", offered: null, own: "de" });
@@ -132,15 +132,15 @@ test("without a choice the visitor's own language is the browser's where a print
   assert.deepEqual(visitor(["th", "ar"]).offered, entryOf(LIST, "ar"));
 });
 
-test("a choice counts only once the question about analytics is answered, and only while the site has the language", () => {
-  assert.equal(visitor(["de"], { stored: "fr" }).chosen, null);
-  assert.equal(visitor(["de"], { stored: "fr" }).own, "de");
-  assert.deepEqual(visitor(["de"], { answered: true, stored: "fr" }), { chosen: "fr", followed: "de", offered: null, own: "fr" });
+test("a kept choice counts from the start, and only while the site has the language", () => {
+  assert.deepEqual(visitor(["de"], { stored: "fr" }), { chosen: "fr", followed: "de", offered: null, own: "fr" });
   // English is a choice like any other.
-  assert.deepEqual(visitor(["de"], { answered: true, stored: ENGLISH }), { chosen: ENGLISH, followed: "de", offered: null, own: ENGLISH });
+  assert.deepEqual(visitor(["de"], { stored: ENGLISH }), { chosen: ENGLISH, followed: "de", offered: null, own: ENGLISH });
   // A language that is partly there can be chosen.
-  assert.equal(visitor(["de"], { answered: true, stored: "th" }).own, "th");
-  for (const stored of ["xx", "", null, undefined]) assert.deepEqual(visitor(["de"], { answered: true, stored }), visitor(["de"]), String(stored));
+  assert.equal(visitor(["de"], { stored: "th" }).own, "th");
+  for (const stored of ["xx", "", null, undefined]) assert.deepEqual(visitor(["de"], { stored }), visitor(["de"]), String(stored));
+  // Nothing else decides it: whatever more the caller hands over is not looked at.
+  assert.deepEqual(visitorOf({ list: LIST, browser: ["de"], stored: "fr", answered: false }), visitor(["de"], { stored: "fr" }));
 });
 
 // ---- A first visit
@@ -158,9 +158,7 @@ test("a first visit gets one line where the site did something with the browser'
   assert.equal(line(["de"], ENGLISH, { named: ENGLISH }), null);
   assert.equal(line(["ar"], ENGLISH, { named: ENGLISH }), null);
   // A kept choice: none, whatever it is.
-  for (const stored of ["de", ENGLISH, "fr"]) assert.equal(line(["de"], stored, { visitor: { answered: true, stored } }), null, stored);
-  // Answered without a choice of language: still a first visit.
-  assert.equal(line(["de"], "de", { visitor: { answered: true } }).kind, "shown");
+  for (const stored of ["de", ENGLISH, "fr"]) assert.equal(line(["de"], stored, { visitor: { stored } }), null, stored);
   // The page is in another language than the one the line would speak of (a link with a search text is English).
   assert.equal(line(["de"], ENGLISH), null);
   assert.equal(line(["ar"], "fr"), null);
@@ -302,11 +300,14 @@ test("the page's line is the one the code looks for, and without it nothing of a
   assert.equal(SWITCH, "site-languages");
   const visitorCode = read("src/i18n/visitor.js");
   assert.match(visitorCode, /export const MORE = document\.querySelector\(`meta\[name="\$\{SWITCH\}"\]`\)\?\.getAttribute\("content"\) === "on";/);
-  // The one place the store is read and the one it is written, both behind the question's answer.
+  // The one place the store is read and the one it is written: what is kept
+  // is read whenever the visitor is looked at, and a choice is kept when it
+  // is made. Nothing is removed, and no other store is touched.
   assert.equal(visitorCode.match(/localStorage\.getItem\(/g).length, 1);
   assert.equal(visitorCode.match(/localStorage\.setItem\(/g).length, 1);
-  assert.match(visitorCode, /stored: isAnswered \? readKept\(\) : null/);
-  assert.match(visitorCode, /if \(answered\(\)\) keep\(code\);\s*else pick = code;/);
+  assert.doesNotMatch(visitorCode, /removeItem|sessionStorage|document\.cookie|indexedDB/);
+  assert.match(visitorCode, /visitorOf\(\{ list, browser: wanted, stored: readKept\(\) \}\)/);
+  assert.match(visitorCode, /export function chooseLanguage\(code\) \{\s*if \(!MORE \|\| !site\) return;\s*keep\(code\);\s*look\(\);\s*\}/);
   assert.match(visitorCode, /const key = \(\) => `\$\{site\}\.language`;/);
   // Every way in begins with the switch.
   for (const name of ["look", "chooseLanguage"]) assert.match(visitorCode, new RegExp(`function ${name}\\([^)]*\\) \\{\\s*if \\(!MORE \\|\\| !site\\) return;`), name);

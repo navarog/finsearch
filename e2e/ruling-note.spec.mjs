@@ -12,7 +12,7 @@
 //   floats under its ruling or above it. Escape closes it and leaves the
 //   dialog open.
 // - A finger gets 44 by 44 px for the ⓘ, clear of the next one and of every
-//   link, also on a first visit with the analytics question on the page.
+//   link, also on a first visit.
 // - No link is followed and nothing is asked of another host: every request
 //   that is not for the site's own files is stopped, and counted.
 //
@@ -24,7 +24,6 @@ import { expectReadable } from "./contrast.mjs";
 import { CODE, languageFile, madeUp, rulingTexts, speak } from "./made-up-language.mjs";
 
 const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
-const SITE = json("package.json").name;
 const CARDS = json("src/assets/cards.json");
 const RULINGS = json("src/assets/rulings.json");
 const rulingsOf = (card) => RULINGS[card.id];
@@ -52,7 +51,6 @@ const dialog = (page) => page.getByRole("dialog");
 const items = (page) => dialog(page).locator(".rulings-list > li");
 const marks = (page) => dialog(page).locator(".ruling-note-mark");
 const boxes = (page) => dialog(page).locator(".ruling-note");
-const question = (page) => page.locator(".consent-banner");
 
 // Nothing but the site's own files is asked for. A link of a note goes to
 // the publisher's site; the tests look at where it points and never follow it.
@@ -682,10 +680,10 @@ test("a screen reader is told the note once: the ⓘ has a name and a state, and
   expectHealthyPage(page);
 });
 
-// On a first visit the analytics question is on the page. Every control this
-// adds is tried in that state: at the two window sizes of the suite, at a
-// width between them, and on a wide window that is used with a finger (the
-// last two in the desktop run only).
+// Every control this adds is tried on a first visit, with nothing kept in
+// the browser: at the two window sizes of the suite, at a width between
+// them, and on a wide window that is used with a finger (the last two in
+// the desktop run only).
 const FIRST_VISITS = [
   { name: "" },
   { name: " at 960 px", width: 960, height: 800 },
@@ -699,9 +697,8 @@ for (const visit of FIRST_VISITS) test.describe(() => {
     if (visit.width) await page.setViewportSize({ width: visit.width, height: visit.height });
     for (const card of new Set([MOST, SOURCES, SHORT])) {
       await openRulings(page, card);
-      // The question is on the page, unanswered, under the dialog.
-      await expect(question(page)).toBeAttached();
-      expect(await page.evaluate((key) => localStorage.getItem(key), `${SITE}.analytics-choice`)).toBeNull();
+      // A first visit: nothing is kept in the browser.
+      expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
       const finger = await forFinger(page);
       if (visit.touch) expect(finger).toBe(true);
       const window = page.viewportSize();
@@ -759,11 +756,10 @@ for (const visit of FIRST_VISITS) test.describe(() => {
         await expect(boxes(page)).toHaveCount(0);
       }
 
-      // The dialog closes with its button as before, and the question is still there to be answered.
+      // The dialog closes with its button as before, and nothing was kept.
       await hit(page, dialog(page).getByRole("button", { name: "Close", exact: true }), hasTouch, "the close button");
       await expect(dialog(page)).toHaveCount(0);
-      await expect(question(page)).toBeVisible();
-      expect(await page.evaluate((key) => localStorage.getItem(key), `${SITE}.analytics-choice`)).toBeNull();
+      expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
       await pageAtRest(page);
     }
     expectHealthyPage(page);

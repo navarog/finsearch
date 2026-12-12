@@ -10,8 +10,8 @@
 // visitor's own (src/i18n/visitor.js): their choice, else the browser's
 // where the site follows it, else English.
 //
-// The page's title is left alone on purpose: Google's tag reads it, so it
-// is the same in every language (README, "Languages").
+// The page's title is left alone: it is the same in every language
+// (README, "Languages").
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).

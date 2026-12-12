@@ -13,14 +13,13 @@
 // that using the page sends nothing more; that a counter which fails changes
 // nothing for the visitor; that a hidden page waits and a frame sends
 // nothing; that the footer says that visits are counted, with its link to
-// what is counted, exactly where a count is sent, and the question asks about
-// Google Analytics by name there and says nothing of the count itself; and
-// that a browser of this suite stops every request to another host before it
-// leaves. Each claim has a control beside it that makes the stand-in speak,
-// so that a silent one cannot pass.
+// what is counted, exactly where a count is sent, and that nothing else on
+// the page speaks of a count; and that a browser of this suite stops every
+// request to another host before it leaves. Each claim has a control beside
+// it that makes the stand-in speak, so that a silent one cannot pass.
 //
 // Runs at 1280x800 and 390x844, the first visit at 1000x800 as well. The
-// same file in wyrmsearch, finsearch and expeditions (test/consent.test.mjs
+// same file in wyrmsearch, finsearch and expeditions (test/count-pins.test.mjs
 // pins it); what differs between them is in e2e/count.site.mjs.
 import { readFileSync } from "node:fs";
 import {
@@ -31,7 +30,6 @@ import {
   runLaterTimers,
   countOfALoad,
   countRequests,
-  heading,
   keptInBrowser,
   serveBuildAt,
   standInForCounter,
@@ -54,8 +52,6 @@ const SITES = JSON.parse(readFileSync(new URL("../src/footer/sites.json", import
 const SISTER = SITES.find((other) => other.id !== NAME);
 // Where the footer's link after the count's line leads: the README's part "What is counted", on the repository's page.
 const README_PART = SITES.find((own) => own.id === NAME).source + WHAT_IS_COUNTED_AT;
-const KEY = `${NAME}.analytics-choice`;
-const OLD_HEADING = heading("local");
 // A word no card holds, to stand wherever a visitor's own words can stand.
 const WORD = "zzsecretzz";
 
@@ -63,18 +59,12 @@ const cards = (page) => page.locator(".cards-container > *");
 const searchBox = (page) => page.locator(".search-container input").first();
 const chips = (page) => page.locator(".search-count");
 const footer = (page) => page.getByRole("contentinfo");
-const choiceLink = (page) => footer(page).getByRole("button", { name: "Analytics choice" });
-const question = (page, name) => page.getByRole("region", { name });
 const paragraphs = (locator) => locator.locator("p").allTextContents();
 // The footer's line about the count as the page has it: the line, then the words of its link.
 const withLink = (said, link = WHAT_IS_COUNTED) => `${said} ${link}`;
 const countLine = (page, said = SAID.visits) => footer(page).locator("p").filter({ hasText: said });
-// The question says nothing of the count without cookies: one line, no paragraph, not the counter's name.
-async function expectOnlyTheLine(bar) {
-  await expect(bar).toBeVisible();
-  expect(await paragraphs(bar)).toEqual([]);
-  await expect(bar).not.toContainText(/GoatCounter|cookie/i);
-}
+// What a page that counts nothing never says.
+const OF_A_COUNT = /GoatCounter|no cookies|without cookies|What is counted/;
 // The footer's lines between the notice and its last line, which has the
 // links: what the page says of counting and of keeping, and nothing else.
 const afterNotice = (lines) => lines.slice(lines.findIndex((line) => /^This is not an official Stonemaier Games app/.test(line)) + 1, -1);
@@ -110,7 +100,7 @@ test.describe("the published site, as it is built", () => {
   // its test.
   test.skip(BUILT === "no address", "this build has no count address, so it counts nothing");
 
-  test("a first visit sends the count once, asks no other host, and the question asks about Google Analytics by name", async ({ page, context }) => {
+  test("a first visit sends the count once, asks no other host, and the footer says that visits are counted", async ({ page, context }) => {
     const asked = new Set();
     page.on("request", (request) => asked.add(new URL(request.url()).origin));
     await open(page);
@@ -120,13 +110,9 @@ test.describe("the published site, as it is built", () => {
     // Only the site and its count addresses were asked for anything.
     expect([...asked].sort()).toEqual([...new Set([new URL(LIVE).origin, ...countOfALoad("published").map(([, address]) => new URL(address).origin)])].sort());
     expect(context.elsewhere).toEqual([]);
-    expect(context.analyticsBlocked).toEqual([]);
 
-    // The question asks about Google Analytics by name, in one line, and
-    // says nothing of what is counted without it: the footer does.
-    const bar = question(page, heading("published"));
-    await expectOnlyTheLine(bar);
-    await expect(question(page, OLD_HEADING)).toHaveCount(0);
+    // Above the cards nothing speaks of a count: the footer does.
+    await expect(page.getByText(OF_A_COUNT)).toHaveCount(0);
     await searchBox(page).fill(WORD);
     await expect(countLine(page, SAID[BUILT])).toHaveText(withLink(SAID[BUILT]));
     expectHealthyPage(page);
@@ -253,7 +239,7 @@ test.describe("the published site, counting visits", () => {
     expect(wholeOf(context.counted[0])).not.toContain(WORD);
   });
 
-  test("nothing a visitor does on the page is counted: a search, the filters, Back and Forward, the question and both answers", async ({ page, context }) => {
+  test("nothing a visitor does on the page is counted: a search, the filters, Back and Forward, the page shown again", async ({ page, context }) => {
     await open(page);
     await expectCounted(page, [VISIT]);
 
@@ -275,14 +261,10 @@ test.describe("the published site, counting visits", () => {
       window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
       document.dispatchEvent(new Event("visibilitychange"));
     });
-    // "Accept", then the question again from the footer, then "Decline".
-    await question(page, heading("visits")).getByRole("button", { name: "Accept" }).click();
-    await expect.poll(() => context.analyticsBlocked.length, { message: "the tag was asked for" }).toBe(1);
+    // A search that finds nothing, down to the footer and its line.
     await searchBox(page).fill(WORD);
     await expect(footer(page)).toBeVisible();
-    await choiceLink(page).click();
-    await question(page, heading("visits")).getByRole("button", { name: "Decline" }).click();
-    await expect(question(page, heading("visits"))).toHaveCount(0);
+    await expect(countLine(page)).toBeVisible();
 
     await expectCounted(page, [VISIT]);
     expect(wholeOf(context.counted[0])).not.toMatch(/power/);
@@ -337,12 +319,13 @@ test.describe("the published site, counting visits", () => {
   ]) {
     test(`inside a frame of ${name} nothing is counted, and the page says nothing of a count`, async ({ page, context }) => {
       await context.route(outer, (route) =>
-        route.fulfill({ contentType: "text/html", body: `<!doctype html><title>outer</title><iframe src="${LIVE}" style="width:1200px;height:700px"></iframe>` })
+        route.fulfill({ contentType: "text/html", body: `<!doctype html><title>outer</title><iframe src="${LIVE}?${site.short}" style="width:1200px;height:700px"></iframe>` })
       );
       await page.goto(outer);
       const inside = page.frameLocator("iframe");
       await expect(inside.locator(".search-container input").first()).toBeVisible();
-      await expectOnlyTheLine(inside.getByRole("region", { name: OLD_HEADING }));
+      await expect(inside.getByRole("contentinfo")).toBeVisible();
+      await expect(inside.getByText(OF_A_COUNT)).toHaveCount(0);
       await runLaterTimers(page);
       expect(context.counted).toEqual([]);
       expect(context.elsewhere).toEqual([]);
@@ -356,59 +339,51 @@ test.describe("the published site, counting visits", () => {
     expect(context.counted[0].url).toBe(`${VISITS}?p=%2F`);
   });
 
-  for (const answer of ["granted", "denied"]) {
-    test(`a visitor who answered before (${answer}) is not asked again, and reads in the footer that visits are counted`, async ({ page }) => {
-      await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify({ choice: answer, date: new Date().toISOString() })]);
-      await open(page, `./?${site.short}`);
-      await expectCounted(page, [VISIT]);
-      await expect(page.getByRole("region")).toHaveCount(0);
-      await expect(footer(page)).toBeVisible();
-      // The count's line stands right after the notice, whole, and once,
-      // with its link to what is counted. Between it and the line with the
-      // footer's links stands the line about a kept language, where the site
-      // has one, and nothing else.
-      const lines = await paragraphs(footer(page));
-      expect(lines.filter((line) => /counted|GoatCounter/.test(line))).toEqual([withLink(SAID.visits)]);
-      expect(afterNotice(lines)).toEqual([withLink(SAID.visits), ...KEPT]);
-      const line = countLine(page);
-      await expect(line.getByRole("link")).toHaveText([WHAT_IS_COUNTED]);
-      await expect(line.getByRole("link")).toHaveAttribute("href", README_PART);
-      await expect(footer(page).locator("p").last().getByRole("button", { name: "Analytics choice" })).toBeVisible();
-      // The question, opened from there, asks its one line and says nothing of that count.
-      await choiceLink(page).click();
-      await expectOnlyTheLine(question(page, heading("visits")));
-      // Its own type is the footer's.
-      const style = await line.evaluate((element) => {
-        const own = getComputedStyle(element);
-        const foot = getComputedStyle(element.closest("footer"));
-        return own.fontSize === foot.fontSize && own.color === foot.color && own.fontWeight === "400";
-      });
-      expect(style).toBe(true);
+  test("a visitor reads in the footer that visits are counted, in one line after the notice, with its link", async ({ page }) => {
+    await open(page, `./?${site.short}`);
+    await expectCounted(page, [VISIT]);
+    await expect(footer(page)).toBeVisible();
+    // The count's line stands right after the notice, whole, and once,
+    // with its link to what is counted. Between it and the line with the
+    // footer's links stands the line about a kept language, where the site
+    // has one, and nothing else.
+    const lines = await paragraphs(footer(page));
+    expect(lines.filter((line) => /counted|GoatCounter/.test(line))).toEqual([withLink(SAID.visits)]);
+    expect(afterNotice(lines)).toEqual([withLink(SAID.visits), ...KEPT]);
+    const line = countLine(page);
+    await expect(line.getByRole("link")).toHaveText([WHAT_IS_COUNTED]);
+    await expect(line.getByRole("link")).toHaveAttribute("href", README_PART);
+    // The footer's last line has its links and no button.
+    await expect(footer(page).locator("p").last().getByRole("link")).not.toHaveCount(0);
+    await expect(footer(page).locator("p").last().getByRole("button")).toHaveCount(0);
+    // Its own type is the footer's.
+    const style = await line.evaluate((element) => {
+      const own = getComputedStyle(element);
+      const foot = getComputedStyle(element.closest("footer"));
+      return own.fontSize === foot.fontSize && own.color === foot.color && own.fontWeight === "400";
     });
-  }
+    expect(style).toBe(true);
+  });
 
-  test("in another language the question asks and the footer says it in that language", async ({ page }) => {
+  test("in another language the footer says it in that language", async ({ page }) => {
     await speak(page, { file: languageFile() });
     await open(page, `./?lang=${CODE}&${site.short}`);
     await expect(page.locator("html")).toHaveAttribute("lang", CODE);
-    await expectOnlyTheLine(question(page, madeUp(heading("visits"))));
     await expect(countLine(page, madeUp(SAID.visits))).toHaveText(withLink(madeUp(SAID.visits), madeUp(WHAT_IS_COUNTED)));
     await expect(page.getByText(SAID.visits)).toHaveCount(0);
     await expect(page.getByText(WHAT_IS_COUNTED)).toHaveCount(0);
   });
 
-  // A first visit: the question is on the page with its one line, between
-  // the search panel and the cards. Both answers, the search field,
-  // every count chip and the controls beside them are what is at their own
-  // middle, and each answer takes a click or a tap there.
+  // A first visit: the search field, every count chip and the controls
+  // beside them are what is at their own middle, and nothing of the page
+  // sticks out sideways.
   for (const size of [
     { width: 1280, height: 800 },
     { width: 1000, height: 800 },
     { width: 390, height: 844 },
   ]) {
-    test(`on a first visit at ${size.width}x${size.height} the question is in nobody's way and both answers take a press at their middle`, async ({ page, context }, testInfo) => {
+    test(`on a first visit at ${size.width}x${size.height} nothing is in the way of the search field, the count chips and the controls beside them`, async ({ page, context }) => {
       await page.setViewportSize(size);
-      const bar = question(page, heading("visits"));
       const middle = async (locator) => {
         await locator.scrollIntoViewIfNeeded();
         const box = await locator.boundingBox();
@@ -418,39 +393,16 @@ test.describe("the published site, counting visits", () => {
           return element === top || element.contains(top);
         }, [x, y]);
         expect(onTop, `the control is what is at its own middle (${Math.round(x)}, ${Math.round(y)})`).toBe(true);
-        return [x, y];
       };
-      const press = async (locator) => {
-        const [x, y] = await middle(locator);
-        if (testInfo.project.use.hasTouch) await page.touchscreen.tap(x, y);
-        else await page.mouse.click(x, y);
-      };
-
-      for (const [answer, kept] of [
-        ["Accept", "granted"],
-        ["Decline", "denied"],
-      ]) {
-        await page.evaluate((key) => localStorage.removeItem(key), KEY).catch(() => {});
-        await open(page);
-        await expectOnlyTheLine(bar);
-        // The question covers none of them, and none of them the question.
-        const controls = [searchBox(page), ...(await chips(page).all()), ...site.nearTheQuestion(page), ...(await page.locator(".site-note a").all())];
-        expect(controls.length).toBeGreaterThanOrEqual(5);
-        for (const control of controls) await middle(control);
-        for (const name of ["Accept", "Decline"]) await middle(bar.getByRole("button", { name }));
-        // Nothing sticks out sideways.
-        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
-        const box = await bar.boundingBox();
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width).toBeLessThanOrEqual(size.width);
-
-        await press(bar.getByRole("button", { name: answer }));
-        await expect(bar).toHaveCount(0);
-        expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).choice, KEY)).toBe(kept);
-        await pageAtRest(page);
-      }
-      // Two page loads, two counts: the answers sent the counter nothing.
-      await expectCounted(page, [VISIT, VISIT]);
+      await open(page);
+      const controls = [searchBox(page), ...(await chips(page).all()), ...site.nearTheLine(page), ...(await page.locator(".site-note a").all())];
+      expect(controls.length).toBeGreaterThanOrEqual(5);
+      for (const control of controls) await middle(control);
+      // Nothing sticks out sideways.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
+      // One page load, one count, and nothing kept.
+      await expectCounted(page, [VISIT]);
+      expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
       expect(context.elsewhere).toEqual([]);
     });
   }
@@ -493,10 +445,9 @@ test.describe("the published site with the second count address set, counting pa
     expectHealthyPage(page);
   });
 
-  test("the footer's line is the same one, with its link, and the question says nothing of the count", async ({ page }) => {
+  test("the footer's line is the same one, with its link, and the page does not name the page view", async ({ page }) => {
     await open(page, `./?${site.short}`);
     await expectCounted(page, LOAD);
-    await expectOnlyTheLine(question(page, heading("views")));
     // The page view is named where the link leads, not on the page.
     await expect(countLine(page, SAID.views)).toHaveText(withLink(SAID.views));
     await expect(countLine(page, SAID.views).getByRole("link")).toHaveAttribute("href", README_PART);
@@ -507,21 +458,17 @@ test.describe("the published site with the second count address set, counting pa
 // Where nothing is counted the page is what it was before there was a count:
 // it asks no other host for anything and says nothing of a count.
 async function expectAsBefore(page, context) {
-  const bar = question(page, OLD_HEADING);
-  await expectOnlyTheLine(bar);
   await expect(footer(page)).toBeVisible();
   const lines = await paragraphs(footer(page));
   expect(lines.filter((line) => /counted|GoatCounter/.test(line))).toEqual([]);
   expect(afterNotice(lines)).toEqual(KEPT);
-  await expect(page.getByText(/GoatCounter|no cookies|without cookies|What is counted/)).toHaveCount(0);
-  // Through a visit: a search, a filter, an answer.
+  await expect(page.getByText(OF_A_COUNT)).toHaveCount(0);
+  // Through a visit: a kind picked.
   await chips(page).first().click();
-  await bar.getByRole("button", { name: "Decline" }).click();
-  await expect(bar).toHaveCount(0);
   await runLaterTimers(page);
   expect(context.counted).toEqual([]);
   expect(context.elsewhere).toEqual([]);
-  expect(await keptInBrowser(page)).toEqual({ ...NOTHING_KEPT, localStorage: [KEY] });
+  expect(await keptInBrowser(page)).toEqual(NOTHING_KEPT);
 }
 
 test.describe("the published site without a count address", () => {

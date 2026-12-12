@@ -29,19 +29,17 @@ import {
   sayEnglishOnly,
   sayMoreLanguages,
   speak,
-  watchingTag,
 } from "./made-up-language.mjs";
 import countSite from "./count.site.mjs";
 import ships from "./languages.site.mjs";
 import { SWITCH } from "../src/i18n/languages.mjs";
 
-const { test, expect, expectHealthyPage, pageAtRest, countRequests, ANALYTICS } = fixtures;
+const { test, expect, expectHealthyPage, pageAtRest, countRequests } = fixtures;
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const SITE = JSON.parse(read("package.json")).name;
 const TITLE = /<title>([^<]*)<\/title>/.exec(read("public/index.html"))[1];
-// Where the answer about analytics is kept, and where a choice of language is.
-const ANSWER = `${SITE}.analytics-choice`;
+// Where a choice of language is kept.
 const KEPT = `${SITE}.language`;
 
 const file = languageFile();
@@ -57,8 +55,6 @@ const rows = (page, group = "all") => panel(page).locator(`.language-${group} .l
 const row = (page, code, group = "all") => panel(page).locator(`.language-${group} .language-row[data-code="${code}"]`);
 const finder = (page) => panel(page).getByRole("searchbox");
 const line = (page) => page.locator(".first-visit");
-const question = (page) => page.locator(".consent-banner");
-const answerButton = (page, which) => question(page).locator(".consent-choice").nth(which === "granted" ? 0 : 1);
 
 const params = (page) => Object.fromEntries(new URL(page.url()).searchParams);
 const expectParams = (page, expected) => expect.poll(() => params(page), { message: "the address" }).toEqual(expected);
@@ -80,10 +76,6 @@ async function open(page, address = "./") {
   await page.goto(address);
   await expect(ready(page)).toBeVisible();
 }
-
-/** The question about analytics was answered on an earlier visit. */
-const answeredBefore = (page, choice = "denied") =>
-  page.addInitScript(([key, value]) => localStorage.setItem(key, value), [ANSWER, JSON.stringify({ choice, date: new Date().toISOString() })]);
 
 /** The middle of `locator`, after checking that the control is what lies there. */
 async function middle(page, locator) {
@@ -193,13 +185,8 @@ test("a site whose page does not say it has languages draws no picker and no lin
   await expect(line(page)).toHaveCount(0);
   await expect(page.locator(".translation-note-mark")).toHaveCount(0);
   await expectParams(page, {});
-  // Answered: still nothing of a language, and what was kept is not read.
-  await answerButton(page, "denied").click();
-  await expect(question(page)).toHaveCount(0);
-  await pageAtRest(page);
-  await expectLanguage(page, "en");
-  await expect(button(page)).toHaveCount(0);
-  expect(Object.keys(await kept(page)).sort()).toEqual([ANSWER, KEPT].sort());
+  // What was kept is not read, and stands as it stood.
+  expect(await kept(page)).toEqual({ [KEPT]: "qps-ploc" });
   expect(asked).toEqual([]);
   expectHealthyPage(page);
 });
@@ -256,7 +243,6 @@ test("the picker's button stands at the far end of the row under the search pane
 
 test("the panel lists your languages first and then all 74 by their own names, in a box that scrolls by itself", async ({ page }) => {
   await siteWithLanguages(page, { browser: [UNREAD, "en"], more: MORE });
-  await answeredBefore(page);
   await open(page);
   await pick(page, CODE);
   await expectLanguage(page, CODE);
@@ -365,7 +351,6 @@ test("the search field finds a language by its own name, its English name and it
 
 test("by keyboard: the arrow keys go through the rows, Enter picks, Escape closes and the button has the keyboard again", async ({ page }) => {
   await siteWithLanguages(page, { more: MORE });
-  await answeredBefore(page);
   await open(page);
   await button(page).focus();
   await page.keyboard.press("Enter");
@@ -442,7 +427,6 @@ test("where the row wraps the picker still stands at its far end, and the panel 
   ];
   for (let width = 600; width <= 900; width += 20) sizes.push({ width, height: 800 });
   await siteWithLanguages(page, { more: MORE });
-  await answeredBefore(page);
   await open(page);
   for (const size of sizes) {
     const where = `at ${size.width}x${size.height}`;
@@ -465,7 +449,6 @@ test("the panel opens inside the window wherever its button stands, also in a pa
   await browserAsksFor(page, ["en-US", "en"]);
   await sayMoreLanguages(page);
   await speak(page, { file: { ...file, dir: "rtl" }, languages: languageList({ more: MORE }) });
-  await answeredBefore(page);
   for (const [address, code] of [
     ["./", "en"],
     [`./?lang=${CODE}`, CODE],
@@ -505,7 +488,6 @@ test("the panel opens inside the window wherever its button stands, also in a pa
 test("in a row higher than the button the panel still hangs from the button", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await siteWithLanguages(page, { more: MORE });
-  await answeredBefore(page);
   await open(page);
   // A row that stretches what it holds, as one with two lines of links may.
   await page.addStyleTag({ content: ".page-bar { align-items: stretch; min-height: 72px; }" });
@@ -520,7 +502,6 @@ test("in a row higher than the button the panel still hangs from the button", as
 test("the panel opens above its button where the window has too little room under it", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await siteWithLanguages(page, { more: MORE });
-  await answeredBefore(page);
   await open(page);
   // More above the row than a visit has, so that the page can be scrolled
   // to put the button anywhere in the window: `room` px above its foot.
@@ -564,80 +545,25 @@ const firstVisit = async (page) => {
 const english = (page) => line(page).getByRole("button", { name: "English", exact: true });
 const keep = (page) => line(page).getByRole("button", { name: madeUp("Keep Made-up"), exact: true });
 
-test("English, with the question unanswered: the address names it, nothing is kept, and a reload is still English", async ({ page }) => {
+test("English from the line: kept at once, the address stays plain, and a link's language changes nothing kept", async ({ page }) => {
   await firstVisit(page);
-  await expect(question(page)).toBeVisible();
-  await english(page).click();
-  await expectLanguage(page, "en");
-  await expectParams(page, { lang: "en" });
-  await expect(line(page)).toHaveCount(0);
-  await expect(question(page)).toBeVisible();
+  // Shown by itself is no choice: nothing is kept for it.
   expect(await kept(page)).toEqual({});
-  await pageAtRest(page);
-  await page.reload();
-  await expect(ready(page)).toBeVisible();
-  await pageAtRest(page);
-  await expectLanguage(page, "en");
-  await expectParams(page, { lang: "en" });
-  await expect(line(page)).toHaveCount(0);
-  await expect(question(page)).toBeVisible();
-  expect(await kept(page)).toEqual({});
-  // Later, by the plain address and with the question never answered: the
-  // browser's language and the line again. One more press, never stuck.
-  await open(page, "./");
-  await expectLanguage(page, CODE);
-  await expect(line(page)).toBeVisible();
-  await expectParams(page, {});
-  expect(await kept(page)).toEqual({});
-  expectHealthyPage(page);
-});
-
-for (const answer of ["granted", "denied"])
-  test(`English, then the question answered (${answer}) in the same page view: the choice is kept and the address goes plain`, async ({ page }) => {
-    await firstVisit(page);
-    const steps = () => page.evaluate(() => window.history.length);
-    const before = await steps();
-    await english(page).click();
-    await expectParams(page, { lang: "en" });
-    // The pick is a step of its own: Back undoes it.
-    expect(await steps()).toBe(before + 1);
-    await answerButton(page, answer).click();
-    await expect(question(page)).toHaveCount(0);
-    await expectParams(page, {});
-    await expectLanguage(page, "en");
-    expect(await keptLanguage(page)).toBe("en");
-    expect(Object.keys(await kept(page)).sort()).toEqual([ANSWER, KEPT].sort());
-    // The address went plain in place, with no step added.
-    expect(await steps()).toBe(before + 1);
-    await pageAtRest(page);
-    await page.reload();
-    await expect(ready(page)).toBeVisible();
-    await pageAtRest(page);
-    await expectLanguage(page, "en");
-    await expectParams(page, {});
-    await expect(line(page)).toHaveCount(0);
-    expect(await keptLanguage(page)).toBe("en");
-  });
-
-test("the question answered first, then English: kept at once, the address stays plain, and a link's language changes nothing kept", async ({ page }) => {
-  await firstVisit(page);
-  await answerButton(page, "granted").click();
-  await expect(question(page)).toHaveCount(0);
-  // Answering is no choice of a language: the line stays, nothing is kept for one.
-  await expectLanguage(page, CODE);
-  await expect(line(page)).toBeVisible();
-  expect(await keptLanguage(page)).toBe(null);
+  const steps = await page.evaluate(() => window.history.length);
   await english(page).click();
   await expectLanguage(page, "en");
   await expect(line(page)).toHaveCount(0);
   await expectParams(page, {});
-  expect(await keptLanguage(page)).toBe("en");
+  expect(await kept(page)).toEqual({ [KEPT]: "en" });
+  // The address is the one it was: the pick added no step.
+  expect(await page.evaluate(() => window.history.length)).toBe(steps);
   await pageAtRest(page);
   await page.reload();
   await expect(ready(page)).toBeVisible();
   await pageAtRest(page);
   await expectLanguage(page, "en");
   await expectParams(page, {});
+  await expect(line(page)).toHaveCount(0);
   // A link that names another language shows it and leaves the choice alone.
   await open(page, `./?lang=${UNREAD}`);
   await expectLanguage(page, UNREAD);
@@ -653,18 +579,18 @@ test("the question answered first, then English: kept at once, the address stays
   await open(page, "./");
   await expectLanguage(page, "en");
   await expectParams(page, {});
-  expect(await keptLanguage(page)).toBe("en");
+  expect(await kept(page)).toEqual({ [KEPT]: "en" });
   expectHealthyPage(page);
 });
 
-test("Keep, with the question unanswered: the address names the language, and after a reload there is no line", async ({ page }) => {
+test("Keep: the language is kept at once, the address stays plain, and after a reload there is no line", async ({ page }) => {
   await firstVisit(page);
   const steps = await page.evaluate(() => window.history.length);
   await keep(page).click();
   await expect(line(page)).toHaveCount(0);
   await expectLanguage(page, CODE);
-  await expectParams(page, { lang: CODE });
-  expect(await kept(page)).toEqual({});
+  await expectParams(page, {});
+  expect(await kept(page)).toEqual({ [KEPT]: CODE });
   // In place: the view is the one it was.
   expect(await page.evaluate(() => window.history.length)).toBe(steps);
   await pageAtRest(page);
@@ -673,65 +599,82 @@ test("Keep, with the question unanswered: the address names the language, and af
   await expectLanguage(page, CODE);
   await pageAtRest(page);
   await expect(line(page)).toHaveCount(0);
-  await expectParams(page, { lang: CODE });
-  expect(await kept(page)).toEqual({});
-  // The answer after a reload keeps nothing: what the address names is a
-  // link's, not a choice of this page view.
-  await answerButton(page, "denied").click();
-  await expect(question(page)).toHaveCount(0);
-  expect(await keptLanguage(page)).toBe(null);
-  await expectParams(page, { lang: CODE });
+  await expectParams(page, {});
+  expect(await kept(page)).toEqual({ [KEPT]: CODE });
   expectHealthyPage(page);
 });
 
-test("a pick in the picker is a choice like those of the line: held in the address, then kept with the answer", async ({ page }) => {
+test("a pick in the picker is a choice like those of the line: kept at once, and the address names it only beside a search text", async ({ page }) => {
   await siteWithLanguages(page);
   await open(page);
+  expect(await kept(page)).toEqual({});
   await pick(page, UNREAD);
   await expectLanguage(page, UNREAD);
-  await expectParams(page, { lang: UNREAD });
-  expect(await kept(page)).toEqual({});
-  // A search in it: the address says both, and without the search it still names the pick.
+  await expectParams(page, {});
+  expect(await kept(page)).toEqual({ [KEPT]: UNREAD });
+  // A search in it: the address names the language, as it would be read as
+  // English without it; without the search it is plain again.
   await searchBox(page).fill(madeUp("a"));
   await expectParams(page, { find: madeUp("a"), lang: UNREAD });
   await searchBox(page).fill("");
-  await expectParams(page, { lang: UNREAD });
-  await answerButton(page, "denied").click();
   await expectParams(page, {});
-  expect(await keptLanguage(page)).toBe(UNREAD);
   await pageAtRest(page);
   // English, picked the same way, is kept the same way.
   await pick(page, "en");
   await expectLanguage(page, "en");
   await expectParams(page, {});
-  expect(await keptLanguage(page)).toBe("en");
-  // A search text in a kept language: the address names the language, as
-  // it would be read as English without it.
+  expect(await kept(page)).toEqual({ [KEPT]: "en" });
+  // The pick is there after a reload, with nothing in the address.
   await pick(page, UNREAD);
-  await searchBox(page).fill(madeUp("a"));
-  await expectParams(page, { find: madeUp("a"), lang: UNREAD });
+  await pageAtRest(page);
+  await page.reload();
+  await expect(ready(page)).toBeVisible();
+  await expectLanguage(page, UNREAD);
+  await expectParams(page, {});
+  expect(await kept(page)).toEqual({ [KEPT]: UNREAD });
   expectHealthyPage(page);
 });
 
-test("a pick that Back undoes is not kept when the answer comes", async ({ page }) => {
-  await firstVisit(page);
-  await english(page).click();
-  await expectParams(page, { lang: "en" });
-  await page.goBack();
-  await expectParams(page, {});
+test("a language that a link names is shown and not kept, and a pick on that page is", async ({ page }) => {
+  await siteWithLanguages(page, { browser: [CODE, "en"] });
+  await open(page, `./?lang=${UNREAD}`);
+  await expectLanguage(page, UNREAD);
+  await expect(line(page)).toHaveCount(0);
+  await pageAtRest(page);
+  await expectParams(page, { lang: UNREAD });
+  expect(await kept(page)).toEqual({});
+  // A reload shows it again, from the address; the plain address is the
+  // browser's language, with the line of a first visit.
+  await page.reload();
+  await expect(ready(page)).toBeVisible();
+  await expectLanguage(page, UNREAD);
+  await pageAtRest(page);
+  expect(await kept(page)).toEqual({});
+  await open(page, "./");
   await expectLanguage(page, CODE);
   await expect(line(page)).toBeVisible();
-  await answerButton(page, "denied").click();
-  await expect(question(page)).toHaveCount(0);
-  await expectLanguage(page, CODE);
-  expect(await keptLanguage(page)).toBe(null);
+  expect(await kept(page)).toEqual({});
+  await pageAtRest(page);
+  // A pick on the page a link opened: kept, and Back shows what the link
+  // named and keeps the pick.
+  await open(page, `./?lang=${UNREAD}`);
+  await expectLanguage(page, UNREAD);
+  await pick(page, "en");
+  await expectLanguage(page, "en");
+  await expectParams(page, {});
+  expect(await kept(page)).toEqual({ [KEPT]: "en" });
+  await page.goBack();
+  await expectParams(page, { lang: UNREAD });
+  await expectLanguage(page, UNREAD);
+  expect(await kept(page)).toEqual({ [KEPT]: "en" });
+  expectHealthyPage(page);
 });
 
-test("nothing is written to the store or read from it before the question is answered", async ({ page }) => {
+test("a first visit without a pick writes nothing to the store, and a pick writes the language alone", async ({ page }) => {
   // Every read and write of the store, by key, from before the page's own code runs.
   await page.addInitScript(() => {
     window.storeLog = [];
-    for (const name of ["getItem", "setItem", "removeItem"]) {
+    for (const name of ["getItem", "setItem", "removeItem", "clear"]) {
       const original = Storage.prototype[name];
       Storage.prototype[name] = function (key, ...rest) {
         window.storeLog.push(`${name} ${key}`);
@@ -739,39 +682,36 @@ test("nothing is written to the store or read from it before the question is ans
       };
     }
   });
-  const ofLanguage = () => page.evaluate((key) => window.storeLog.filter((entry) => entry.endsWith(` ${key}`)), KEPT);
-  // A choice from an earlier time is in the store, and the answer is not
-  // (it was given more than 180 days ago, say).
+  const written = () => page.evaluate(() => window.storeLog.filter((entry) => !entry.startsWith("getItem ")));
+  const readOfLanguage = () => page.evaluate((key) => window.storeLog.filter((entry) => entry === `getItem ${key}`).length, KEPT);
   await siteWithLanguages(page, { browser: [CODE, "en"] });
-  await page.addInitScript((key) => (localStorage[key] = "qps-plocm"), KEPT);
   await open(page);
   await expectLanguage(page, CODE);
   await expect(line(page)).toBeVisible();
   await pageAtRest(page);
-  // The page is in the browser's language, not in the kept one, and the store was not asked.
-  expect(await ofLanguage()).toEqual([]);
-  // A pick is not written either.
+  // Shown in the browser's language: the store was asked for a choice, and nothing was written.
+  expect(await readOfLanguage()).toBeGreaterThan(0);
+  expect(await written()).toEqual([]);
+  expect(await kept(page)).toEqual({});
+  // A pick is written when it is made, and that is all.
   await pick(page, "en");
   await expectLanguage(page, "en");
-  await expectParams(page, { lang: "en" });
-  expect(await ofLanguage()).toEqual([]);
-  expect(await keptLanguage(page)).toBe(UNREAD);
-  // With the answer, the pick of this page view is written, and that is all.
-  await answerButton(page, "denied").click();
-  await expect(question(page)).toHaveCount(0);
   await expectParams(page, {});
-  expect(await ofLanguage()).toEqual([`setItem ${KEPT}`]);
-  expect(await keptLanguage(page)).toBe("en");
+  expect(await written()).toEqual([`setItem ${KEPT}`]);
+  expect(await kept(page)).toEqual({ [KEPT]: "en" });
+  // The same pick again writes the same again, and nothing else.
+  await pick(page, UNREAD);
+  await expectLanguage(page, UNREAD);
+  expect(await written()).toEqual([`setItem ${KEPT}`, `setItem ${KEPT}`]);
+  expect(await kept(page)).toEqual({ [KEPT]: UNREAD });
   expectHealthyPage(page);
 });
 
-test("a choice kept from before is read once the question is answered, and one the site no longer has counts as none", async ({ page }) => {
+test("a choice kept from before is read when the page loads, and one the site no longer has counts as none", async ({ page }) => {
   await siteWithLanguages(page, { browser: [CODE, "en"] });
   await page.addInitScript((key) => localStorage.getItem(key) ?? localStorage.setItem(key, "qps-plocm"), KEPT);
   await open(page);
-  await expectLanguage(page, CODE);
-  await answerButton(page, "granted").click();
-  // The visitor's own language is the kept one now, and the line is gone.
+  // The visitor's own language is the kept one, not the browser's, and there is no line.
   await expectLanguage(page, UNREAD);
   await expect(line(page)).toHaveCount(0);
   await expectParams(page, {});
@@ -783,6 +723,39 @@ test("a choice kept from before is read once the question is answered, and one t
   await expectLanguage(page, CODE);
   await expect(line(page)).toBeVisible();
   await expectParams(page, {});
+  expectHealthyPage(page);
+});
+
+test("a browser that can keep nothing: a pick lasts the page view, the address stays plain, and nothing fails", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const name of ["getItem", "setItem", "removeItem"])
+      Storage.prototype[name] = () => {
+        throw new DOMException("The operation is insecure.", "SecurityError");
+      };
+  });
+  await siteWithLanguages(page, { browser: [CODE, "en"] });
+  await open(page);
+  await expectLanguage(page, CODE);
+  await expect(line(page)).toBeVisible();
+  await english(page).click();
+  await expectLanguage(page, "en");
+  await expect(line(page)).toHaveCount(0);
+  await expectParams(page, {});
+  // A search and back: the choice of this page view still holds.
+  await searchBox(page).fill("a");
+  await expectParams(page, { find: "a" });
+  await searchBox(page).fill("");
+  await expectParams(page, {});
+  await expectLanguage(page, "en");
+  await pick(page, UNREAD);
+  await expectLanguage(page, UNREAD);
+  await expectParams(page, {});
+  await pageAtRest(page);
+  // After a reload nothing is known of it: the browser's language and the line again.
+  await page.reload();
+  await expect(ready(page)).toBeVisible();
+  await expectLanguage(page, CODE);
+  await expect(line(page)).toBeVisible();
   expectHealthyPage(page);
 });
 
@@ -800,9 +773,8 @@ test("a language that was read is shown by itself, with one line in it and the b
   await expect(english(page)).toHaveAttribute("lang", "en");
   await expect(english(page)).toHaveAttribute("dir", "ltr");
   for (const way of await line(page).getByRole("button").all()) expect((await way.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  // The question is still there to be answered, and the line stands with it, under the search panel.
-  await expect(question(page)).toBeVisible();
-  const [search, lineBox, bar] = [await page.locator(".search-container").boundingBox(), await line(page).boundingBox(), await question(page).boundingBox()];
+  // The line stands under the search panel and above the row with the picker.
+  const [search, lineBox, bar] = [await page.locator(".search-container").boundingBox(), await line(page).boundingBox(), await page.locator(".page-bar").boundingBox()];
   expect(lineBox.y).toBeGreaterThanOrEqual(search.y + search.height);
   expect(lineBox.y + lineBox.height).toBeLessThanOrEqual(bar.y);
   // Shown by itself: nothing is kept and the address says nothing.
@@ -827,12 +799,12 @@ test("a language nobody has read is offered in one line, in that language, and t
   expect((await line(page).getByRole("button").boundingBox()).height).toBeGreaterThanOrEqual(44);
   expect(asked).toEqual(["languages"]);
   expect(await kept(page)).toEqual({});
-  // The button is a choice: the language is shown, the line goes.
+  // The button is a choice: the language is shown and kept, the line goes.
   await line(page).getByRole("button").click();
   await expectLanguage(page, UNREAD);
   await expect(line(page)).toHaveCount(0);
-  await expectParams(page, { lang: UNREAD });
-  expect(await kept(page)).toEqual({});
+  await expectParams(page, {});
+  expect(await kept(page)).toEqual({ [KEPT]: UNREAD });
   expectHealthyPage(page);
 });
 
@@ -885,15 +857,14 @@ test("a link with a search text is English to everyone, and one that names a lan
   expectHealthyPage(page);
 });
 
-// On a first visit, with the question about analytics still on the page:
-// every control this adds, and those around it, is what lies at its own
-// middle and takes a press there.
+// On a first visit: every control this adds, and those around it, is what
+// lies at its own middle and takes a press there.
 for (const size of [
   { width: 1280, height: 800 },
   { width: 1000, height: 800 },
   { width: 390, height: 844 },
   // A tablet held upright, where the row wraps, and a low window, where
-  // the line and the question leave little room under the button.
+  // the line leaves little room under the button.
   { width: 768, height: 1024 },
   { width: 1280, height: 720 },
 ])
@@ -903,17 +874,7 @@ for (const size of [
     await open(page);
     await expectLanguage(page, CODE);
     await expect(line(page)).toBeVisible();
-    await expect(question(page)).toBeVisible();
-    for (const control of [
-      searchBox(page),
-      english(page),
-      keep(page),
-      answerButton(page, "granted"),
-      answerButton(page, "denied"),
-      button(page),
-      ...countSite.nearTheQuestion(page),
-    ])
-      await middle(page, control);
+    for (const control of [searchBox(page), english(page), keep(page), button(page), ...countSite.nearTheLine(page)]) await middle(page, control);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(size.width);
     // The picker, and a row of it. The page is where a visitor finds it:
     // nothing was scrolled for the panel.
@@ -925,33 +886,37 @@ for (const size of [
     await press(page, row(page, UNREAD, "all"), testInfo);
     await expect(panel(page)).toHaveCount(0);
     await expectLanguage(page, UNREAD);
-    await expectParams(page, { lang: UNREAD });
-    await expect(question(page)).toBeVisible();
+    await expectParams(page, {});
+    expect(await kept(page)).toEqual({ [KEPT]: UNREAD });
     await pageAtRest(page);
-    // The line again, and its two buttons.
-    await open(page, "./");
-    await expectLanguage(page, CODE);
+    // The line again, as on a first visit, and its two buttons.
+    const firstVisitAgain = async () => {
+      await page.evaluate((key) => localStorage.removeItem(key), KEPT);
+      await open(page, "./");
+      await expectLanguage(page, CODE);
+      await expect(line(page)).toBeVisible();
+    };
+    await firstVisitAgain();
     await press(page, keep(page), testInfo);
     await expect(line(page)).toHaveCount(0);
-    await expectParams(page, { lang: CODE });
+    await expectParams(page, {});
+    expect(await kept(page)).toEqual({ [KEPT]: CODE });
     await pageAtRest(page);
-    await open(page, "./");
-    await expectLanguage(page, CODE);
+    await firstVisitAgain();
     await press(page, english(page), testInfo);
     await expectLanguage(page, "en");
-    await expect(question(page)).toBeVisible();
-    expect(await kept(page)).toEqual({});
+    await expect(line(page)).toHaveCount(0);
+    expect(await kept(page)).toEqual({ [KEPT]: "en" });
     expectHealthyPage(page);
   });
 
 // ---------------------------------------------------------------------------
-// What the counters learn of a language: nothing.
+// What the count learns of a language: nothing.
 
 test("the title, the description and the preview texts are the same in every language", async ({ page }) => {
   const head = () =>
     page.evaluate(() => [document.title, ...[...document.head.querySelectorAll("meta[name=description], meta[property^='og:'], meta[name^='twitter:'], link[rel=canonical]")].map((one) => one.outerHTML)]);
   await siteWithLanguages(page, { browser: [CODE] });
-  await answeredBefore(page);
   await open(page, "./?lang=en");
   const inEnglish = await head();
   expect(inEnglish[0]).toBe(TITLE);
@@ -968,97 +933,36 @@ test("the title, the description and the preview texts are the same in every lan
   expect(await head()).toEqual(inEnglish);
 });
 
-test("Google's tag learns nothing of a language that is shown by itself, offered, picked, kept or written into the address", async ({ page }) => {
-  const tag = await watchingTag(page, ANALYTICS);
-  await answeredBefore(page, "granted");
-  await siteWithLanguages(page, { browser: [CODE, UNREAD], more: MORE });
-  // Shown by itself, with the line.
-  await open(page, `./?utm_source=bgg&${countSite.short}`);
-  await expectLanguage(page, CODE);
-  await expect(line(page)).toBeVisible();
-  const { protocol, hostname, pathname } = new URL(page.url());
-  const plain = `${protocol}//${hostname}${pathname}?utm_source=bgg`;
-  // The stand-in reports a page view when it starts, one for every change
-  // of the address it hears of, and every click.
-  const views = () => tag.hits.filter((hit) => hit.en === "page_view").length;
-  await expect.poll(views, { message: "the tag's first hit" }).toBe(1);
-  // English from the line: kept. Then picked in the picker, by its search field.
-  await english(page).click();
-  await expectLanguage(page, "en");
-  expect(await keptLanguage(page)).toBe("en");
-  await openPicker(page);
-  await finder(page).fill("unread");
-  await row(page, UNREAD).click();
-  await expectLanguage(page, UNREAD);
-  expect(await keptLanguage(page)).toBe(UNREAD);
-  // A search in it writes the language into the address, with the pushState the tag listens for.
-  await searchBox(page).fill(madeUp("a"));
-  await expect.poll(() => params(page).lang).toBe(UNREAD);
-  await searchBox(page).fill("");
-  await expect.poll(() => params(page).lang).toBe(undefined);
-  // A link that names a language, opened in this tab; the page shown again from the back/forward cache.
-  await pageAtRest(page);
-  await open(page, `./?utm_source=bgg&lang=${CODE}&${countSite.short}`);
-  await expectLanguage(page, CODE);
-  await expect.poll(views).toBe(2);
-  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
-  await expect.poll(views).toBe(3);
-  // Every link of the page, and every button of the picker, pressed: a tag
-  // with "Outbound clicks" on reports a link's address.
-  await page.evaluate(() => document.addEventListener("click", (event) => event.target.closest("a[href]") && event.preventDefault()));
-  await expect(page.getByRole("contentinfo")).toBeVisible();
-  const links = page.locator("a[href]");
-  const count = await links.count();
-  expect(count).toBeGreaterThan(5);
-  for (let i = 0; i < count; i++) await links.nth(i).dispatchEvent("click");
-  await openPicker(page);
-  await row(page, UNREAD).click();
-  await expectLanguage(page, UNREAD);
-  await expect.poll(() => tag.hits.filter((hit) => hit["ep.link_url"]).length, { message: "a click for each link" }).toBe(count);
-  // Two page loads and the page shown again: no change of the address was heard of.
-  expect(views()).toBe(3);
-  // The address it was told never held the view; the title is the English one.
-  expect([...new Set(tag.hits.map((hit) => hit.dl))].sort()).toEqual([plain, `${new URL("./", page.url()).href}?utm_source=bgg`].sort());
-  expect([...new Set(tag.hits.map((hit) => hit.dt))]).toEqual([TITLE]);
-  expect(tag.hits.filter((hit) => hit["ep.link_url"]).length).toBe(count);
-  expect(ofTheLanguage(tag.sent)).toEqual([]);
-  for (const link of await page.locator(".site-links a").all()) await expect(link).toHaveAttribute("referrerpolicy", "origin");
-  // The check itself: told the address bar as it is while it names the
-  // language, the stand-in does pass the language on.
-  await searchBox(page).fill(madeUp("a"));
-  await expect.poll(() => params(page).lang).toBe(UNREAD);
-  expect(ofTheLanguage(tag.sent)).toEqual([]);
-  await page.evaluate(() => window.dataLayer.push(["config", "G-CHECK", { page_location: window.location.href }]));
-  await expect.poll(() => ofTheLanguage(tag.sent).length, { message: "a leak, when there is one" }).toBeGreaterThan(0);
-});
-
 test.describe("where visits are counted without cookies", () => {
   test.use({ site: "views" });
 
   test("the count's requests carry nothing of the language, whatever is shown, picked or kept", async ({ page, context }) => {
     await siteWithLanguages(page, { browser: [CODE, "en"] });
     const said = () => context.counted.map((request) => decodeURIComponent(`${request.method} ${request.url} ${request.body || ""} ${JSON.stringify(request.headers)}`));
-    // Shown by itself; then a pick, held in the address; then kept.
+    // Shown by itself; then a link that names a language, which the address
+    // holds through a reload; then a pick, kept.
     await open(page);
     await expectLanguage(page, CODE);
     await expect.poll(() => context.counted.length).toBe(2);
-    await pick(page, UNREAD);
+    await pageAtRest(page);
+    await open(page, `./?lang=${UNREAD}`);
+    await expectLanguage(page, UNREAD);
     await expectParams(page, { lang: UNREAD });
+    await expect.poll(() => context.counted.length).toBe(4);
     await pageAtRest(page);
     await page.reload();
     await expectLanguage(page, UNREAD);
-    await expect.poll(() => context.counted.length).toBe(4);
-    await answerButton(page, "denied").click();
+    await expect.poll(() => context.counted.length).toBe(6);
     await pick(page, CODE);
     expect(await keptLanguage(page)).toBe(CODE);
     await pageAtRest(page);
     await page.reload();
     await expectLanguage(page, CODE);
-    await expect.poll(() => context.counted.length).toBe(6);
+    await expect.poll(() => context.counted.length).toBe(8);
     await pageAtRest(page);
     // What each load sent is what a load in English sends.
     const [visit, view] = countRequests(context);
-    expect(countRequests(context)).toEqual([visit, view, visit, view, visit, view]);
+    expect(countRequests(context)).toEqual([visit, view, visit, view, visit, view, visit, view]);
     expect(ofTheLanguage(said())).toEqual([]);
     // The check itself finds the language where it is.
     expect(ofTheLanguage([`POST https://example.org/count?p=/&lang=${CODE}`]).length).toBe(1);

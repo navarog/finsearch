@@ -205,20 +205,13 @@ export const sortIds = (ids, cardsById, sortBy = "number", sortOrder = "asc", lo
 // a filter is listed by its switched-on values (an empty value means none),
 // so `?zone=twilight&sort=points&order=desc` is a full, shareable view.
 
-// The search text. Not `q`: with "Site search" on in the Analytics property
-// (it was on for this site until December 2026 and can be switched on
-// again), Google's tag looks in the address bar by itself for `q`, `s`,
-// `search`, `query` and `keyword` when it starts, and sends what it finds
-// there to Google Analytics as a search term. No parameter the site writes
-// may have one of those names; test/address-guards.test.mjs checks it. See
-// "View in the address" in CLAUDE.md.
+// The search text. See "View in the address" in CLAUDE.md.
 const TEXT_PARAM = "find";
 
 // The name the search text had at first, in early December 2026. Links with
 // it have been shared, so an address that holds it and no `find` opens the
 // same search. It is never written, and it is taken out of the address like
-// a parameter of the view, so the address bar says `find` before Google's
-// tag can read it.
+// a parameter of the view, so the address bar then says `find`.
 const OLD_TEXT_PARAM = "q";
 
 // Whom an address is written for when nobody says: a visitor whose own
@@ -229,8 +222,7 @@ const ANYBODY = { own: ENGLISH, keep: null };
  * The view's parameters. `visitor` says whom the address is written for:
  * `own`, the language a plain address is shown in to this visitor, and
  * `keep`, a language that is named whatever the rule says (the one the
- * visitor picked while a pick cannot be kept in the browser, or the one
- * the address came with).
+ * address came with, while the visitor has no choice kept).
  */
 export const toSearchParams = (query, visitor = ANYBODY) => {
   const params = new URLSearchParams();
@@ -304,18 +296,3 @@ export const withView = (search, query, visitor) =>
 
 /** The language `search` names, as a code, or null when it names none. */
 export const languageNamed = (search) => languageCode(new URLSearchParams(search).get(LANG_PARAM));
-
-/** Whether `search` names the search text the old way (see OLD_TEXT_PARAM). */
-export const holdsOldName = (search) => new URLSearchParams(search).has(OLD_TEXT_PARAM);
-
-/**
- * The page's address as Google Analytics is told it (App.js): `location`
- * without the view's parameters, put together the way Google's tag does it
- * when it is told nothing (scheme, host name, path and query; no port and
- * no fragment). So the tag is told what it read by itself before the view
- * was kept in the address.
- */
-export const addressWithoutView = ({ protocol, hostname, pathname, search }) => {
-  const rest = withoutView(search);
-  return `${protocol}//${hostname}${pathname}${rest ? `?${rest}` : ""}`;
-};

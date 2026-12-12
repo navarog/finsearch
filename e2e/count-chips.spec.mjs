@@ -4,9 +4,9 @@
 // keyboard; what a screen reader hears; the address; the contrast of the
 // chips' text and of the line round a picked chip (read with contrast.mjs);
 // the tooltip, which a press shuts; every one of these controls on a first
-// visit, with the analytics question still on the page; and the area round
-// each chip that takes a finger's press on a touch screen. Runs at 1280x800
-// and 390x844, and some of it at other sizes as well.
+// visit; and the area round each chip that takes a finger's press on a
+// touch screen. Runs at 1280x800 and 390x844, and some of it at other sizes
+// as well.
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/count-chips.test.mjs pins it). What differs between the sites is in
@@ -31,7 +31,7 @@ const showAll = (page) => page.getByRole("button", { name: "Show all", exact: tr
 const hiddenNote = (page) => page.locator(".hidden-matches");
 const suggestionNote = (page) => page.locator(".suggestion-note");
 const tooltip = (page, text) => page.getByRole("tooltip").filter({ hasText: text });
-const question = (page) => page.getByRole("region", { name: "May we count your visit?" });
+const rowUnderPanel = (page) => page.locator(".page-bar");
 
 // "a", "a and b", "a, b and c": the test's own copy of the page's rule.
 const listed = (words) =>
@@ -620,9 +620,8 @@ test("a look is enough to tell which kinds are in the list: no tooltip is needed
   await expect(shownLine(page)).toHaveText(`Showing only ${FIRST.many}.`);
 });
 
-// A first visit: the analytics question is on the page, between the search
-// panel and the cards, and stays unanswered. Every chip, Show all and the
-// button of the note are hit at their middle, by a pointer or a finger.
+// A first visit, with nothing kept in the browser. Every chip, Show all and
+// the button of the note are hit at their middle, by a pointer or a finger.
 for (const size of [
   { width: 1280, height: 800 },
   { width: 1000, height: 800 },
@@ -631,7 +630,6 @@ for (const size of [
   test(`on a first visit at ${size.width}x${size.height} every chip and button takes a click at its middle`, async ({ page }, testInfo) => {
     await page.setViewportSize(size);
     await open(page);
-    await expect(question(page)).toBeVisible();
 
     const hit = async (locator) => {
       await locator.scrollIntoViewIfNeeded();
@@ -669,8 +667,7 @@ for (const size of [
     await hit(hiddenNote(page).getByRole("button"));
     await expect(entries(page)).toHaveCount(1);
 
-    // The question was in nobody's way and is still there to be answered.
-    await expect(question(page)).toBeVisible();
+    // No press went to the panel behind the chips.
     await expect(panelHeader(page)).toHaveAttribute("aria-expanded", "false");
     expectHealthyPage(page);
   });
@@ -680,7 +677,7 @@ for (const size of [
 // round its middle, and in all of itself where it is larger. The areas of
 // two chips do not overlap and reach neither the search field nor the arrow
 // that opens the panel. With a mouse a chip is as it was. Each of these is
-// a first visit too: the analytics question is on the page, under the panel.
+// a first visit too.
 const FINGER = 44;
 // A press is placed this far inside an edge. The browser takes a point for
 // the whole pixel it lies in, so the last pixel of one area can be the first
@@ -729,7 +726,6 @@ for (const { size, search } of [
     if (size) await page.setViewportSize(size);
     await open(page);
     expect(await onTouchScreen(page), "the browser says the first pointer is a finger").toBe(true);
-    await expect(question(page)).toBeVisible();
     if (search) {
       await searchBox(page).fill(search);
       await expect(entries(page)).toHaveCount(1);
@@ -752,14 +748,12 @@ for (const { size, search } of [
     // No tap went to the panel behind the chips or to the search field.
     await expect(panelHeader(page)).toHaveAttribute("aria-expanded", "false");
     await expect(searchBox(page)).not.toBeFocused();
-    await expect(question(page)).toBeVisible();
     expectHealthyPage(page);
   });
 
 test("a finger between two chips presses one of the two, never the panel behind them", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.use.hasTouch, "on a touch screen only");
   await open(page);
-  await expect(question(page)).toBeVisible();
   for (let i = 0; i + 1 < KINDS.length; i++) {
     const pair = [KINDS[i], KINDS[i + 1]];
     const keys = pair.map((kind) => kind.key);
@@ -781,10 +775,10 @@ test("a finger between two chips presses one of the two, never the panel behind 
   expectHealthyPage(page);
 });
 
-test("the areas of the chips leave the search field, the arrow, Show all and the question their own", async ({ page }, testInfo) => {
+test("the areas of the chips leave the search field, the arrow, Show all and the row under the panel their own", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.use.hasTouch, "on a touch screen only");
   await open(page);
-  await expect(question(page)).toBeVisible();
+  await expect(rowUnderPanel(page)).toBeVisible();
   const arrow = panelHeader(page).getByTestId("ExpandMoreIcon");
   const [first, last] = [await areaOf(page, FIRST), await areaOf(page, LAST)];
   const [field, arrowBox] = [await searchBox(page).boundingBox(), await arrow.boundingBox()];
@@ -806,10 +800,10 @@ test("the areas of the chips leave the search field, the arrow, Show all and the
   else expect(first.left, "the first area begins after the search field").toBeGreaterThanOrEqual(field.x + field.width);
   expect(last.right, "the last area ends before the arrow").toBeLessThanOrEqual(arrowBox.x);
 
-  // The question lies under the panel, clear of every area.
-  const asked = await question(page).boundingBox();
+  // The row with the links and the picker lies under the panel, clear of every area.
+  const row = await rowUnderPanel(page).boundingBox();
   for (const kind of KINDS)
-    expect((await areaOf(page, kind)).bottom, `the area of the ${kind.many} ends above the question`).toBeLessThanOrEqual(asked.y);
+    expect((await areaOf(page, kind)).bottom, `the area of the ${kind.many} ends above the row under the panel`).toBeLessThanOrEqual(row.y);
 
   // A tap on the end of the field gives it the keyboard and presses no chip.
   await page.touchscreen.tap(field.x + field.width - INSIDE, field.y + field.height / 2);
@@ -842,7 +836,6 @@ test("the areas of the chips leave the search field, the arrow, Show all and the
   expect(await chipAt(page, all.x + all.width / 2, all.y + 1), "a chip at the upper edge of Show all").toBeNull();
   await page.touchscreen.tap(all.x + all.width / 2, all.y + INSIDE);
   await expectAllShown(page);
-  await expect(question(page)).toBeVisible();
   expectHealthyPage(page);
 });
 

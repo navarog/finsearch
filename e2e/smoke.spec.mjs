@@ -22,8 +22,8 @@ test("the page is not blank and cards render", async ({ page, context }) => {
   await expect(groupCounter(page, "Cards")).toHaveText("200");
   await expect(groupCounter(page, "Starters")).toHaveText("15");
   await imagesSettled(page);
-  // Nothing asks Google for anything until the visitor accepts (e2e/consent.spec.mjs).
-  expect(context.analyticsBlocked).toEqual([]);
+  // Nothing was asked of another host.
+  expect(context.elsewhere).toEqual([]);
   expectHealthyPage(page);
 });
 

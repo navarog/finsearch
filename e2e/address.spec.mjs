@@ -1,13 +1,8 @@
 // The view (search, filters, sorting) is kept in the address bar: a reload
 // keeps it, a copied link shows the same list, and Back and Forward step
-// through the changes. Google Analytics is told nothing of it. Runs at
-// 1280x800 and 390x844.
-import { readFileSync } from "node:fs";
-import { test, expect, expectHealthyPage, ANALYTICS, openFilters, pageAtRest, runLaterTimers } from "./fixtures.mjs";
-
-const SITE = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).name;
-const ID = readFileSync(new URL("../src/App.js", import.meta.url), "utf8").match(/measurementId="(G-[A-Z0-9]+)"/)[1];
-const TAG = `https://www.googletagmanager.com/gtag/js?id=${ID}`;
+// through the changes. A link to a sister site names only the site while the
+// address holds a view. Runs at 1280x800 and 390x844.
+import { test, expect, expectHealthyPage, openFilters, pageAtRest } from "./fixtures.mjs";
 
 const cards = (page) => page.locator(".cards-container .card");
 const searchBox = (page) => page.getByRole("textbox", { name: "Search the cards" });
@@ -41,12 +36,11 @@ const expectList = (page, expected) =>
 // A browser of its own for a second visitor, who opens an address of the
 // page's. It has none of the fixtures' routes, so it is cut off here as
 // theirs are: every request to a host that is not this build's own address
-// is stopped before it leaves, Google's and the counter's among them. (On
+// is stopped before it leaves, the counter's among them. (On
 // this machine's address nothing is counted anyway: e2e/count.spec.mjs.)
 async function freshBrowser(browser, page) {
   const own = new URL(page.url()).origin;
   const fresh = await browser.newContext({ viewport: page.viewportSize() });
-  await fresh.route(ANALYTICS, (route) => route.abort());
   await fresh.route((url) => url.origin !== own, (route) => route.abort("blockedbyclient"));
   return fresh;
 }
@@ -315,21 +309,16 @@ test.describe("an old link, with q for the search text", () => {
     await expect(page).toHaveURL("about:blank");
   });
 
-  test("shows the analytics question with the first list, like any other link", async ({ page }) => {
-    // The address is put right before anything is drawn, so the question
-    // does not have to wait for it and push the cards down a moment later.
-    await page.addInitScript((entries) => {
-      window.drawn = [];
-      new MutationObserver(() => {
-        if (!document.querySelector(entries)) return;
-        const now = document.querySelector(".consent-banner") ? "the list and the question" : "the list alone";
-        if (window.drawn.at(-1) !== now) window.drawn.push(now);
-      }).observe(document, { childList: true, subtree: true });
-    }, ".cards-container .card");
+  test("shows its list from the start, never the full one, like any other link", async ({ page }) => {
+    // The address is put right in place, and the first list drawn is the
+    // old link's own.
+    await recordLists(page);
     await page.goto("./?q=shark&zone=twilight");
-    await expect(page.getByRole("region", { name: "May we count your visit?" })).toBeVisible();
+    await expect(searchBox(page)).toHaveValue("shark");
+    await expect(groupCounter(page, "Cards")).toHaveText("26");
+    await expectParams(page, { find: "shark", zone: "twilight" });
     await pageAtRest(page);
-    expect(await page.evaluate(() => window.drawn)).toEqual(["the list and the question"]);
+    expect(await page.evaluate(() => window.listsDrawn)).toEqual(["26/0/0, 26 on screen"]);
     expectHealthyPage(page);
   });
 
@@ -376,261 +365,10 @@ test("the second visitor's browser stops every request to another host before it
   await fresh.close();
 });
 
-// What Google Analytics is told. The site has one page; before the view was
-// kept in the address the tag was told that page's address once per visit,
-// and it must stay that way.
-test.describe("Google Analytics and the view", () => {
-  const PLAIN = (page) => {
-    const { protocol, hostname, pathname } = new URL(page.url());
-    return `${protocol}//${hostname}${pathname}`;
-  };
-  const configured = (page) =>
-    page.evaluate(() => window.dataLayer.map((args) => [...args]).filter((args) => args[0] === "config"));
-  const accept = (page) => page.getByRole("region", { name: "May we count your visit?" }).getByRole("button", { name: "Accept" });
-  // The visitor accepted on an earlier visit, so the tag starts with the page.
-  const acceptedEarlier = (page) =>
-    page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
-      `${SITE}.analytics-choice`,
-      JSON.stringify({ choice: "granted", date: new Date().toISOString() }),
-    ]);
-  // What the browser reports when it shows a page again from its
-  // back/forward cache. Played: Playwright's Chromium keeps no page there.
-  const comeBack = (page) =>
-    page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
-
-  test("after Accept on a filtered view the site asks for the tag and names the plain address", async ({ page, context }) => {
-    await page.goto("./");
-    await expect(cards(page).first()).toBeVisible();
-    await searchBox(page).fill("shark");
-    await groupCounter(page, "Cards").click();
-    await expectParams(page, { find: "shark", deck: "main" });
-
-    const asked = page.waitForRequest(TAG);
-    await accept(page).click();
-    const request = await asked;
-    // The request for the tag carries the id and nothing else, and the
-    // browser names only the site as its referrer.
-    expect(request.url()).toBe(TAG);
-    expect(request.headers().referer).toBe(`${new URL(page.url()).origin}/`);
-    expect(await configured(page)).toEqual([["config", ID, { page_location: PLAIN(page) }]]);
-
-    // The same on a later visit to a link, with the answer stored. A
-    // parameter that is not the view's is passed on as before.
-    await pageAtRest(page);
-    const again = page.waitForRequest(TAG);
-    await page.goto("./?utm_source=bgg&find=shark&zone=twilight&sort=name");
-    await again;
-    await expect(searchBox(page)).toHaveValue("shark");
-    expect(await configured(page)).toEqual([["config", ID, { page_location: `${PLAIN(page)}?utm_source=bgg` }]]);
-    expect(context.analyticsBlocked).toEqual([TAG, TAG]);
-  });
-
-  // In place of Google's tag, which a test must not load: a script that
-  // reports every address it is given or shown, the ways Google's tag for
-  // this site was seen to learn of one (its code as served on the morning
-  // of 4 Dec 2026, with Enhanced measurement on in the Analytics property).
-  // - It takes the address given with "config" for its hits, and reads the
-  //   address bar when it was given none.
-  // - When it starts it looks in the address bar, whatever it was given, for
-  //   the names Google's "Site search" reads, and reports what it finds as a
-  //   search.
-  // - It wraps history.pushState and history.replaceState and listens for
-  //   popstate and hashchange, and reports each as a page view of the
-  //   address bar.
-  // - It reports a page shown again from the back/forward cache as a page
-  //   view of the address bar.
-  // - It reports every click.
-  // Its hits go to Google's address for hits and are answered here.
-  const STAND_IN = `(() => {
-    let told = null;
-    let count = 0;
-    const hit = (event, address, term) =>
-      fetch("https://www.google-analytics.com/g/collect?n=" + ++count + "&en=" + event + "&dl=" + encodeURIComponent(address) + (term === undefined ? "" : "&ep.search_term=" + encodeURIComponent(term)), { method: "POST", mode: "no-cors", keepalive: true }).catch(() => {});
-    const run = (args) => {
-      if (args[0] !== "config") return;
-      told = (args[2] && args[2].page_location) || null;
-      hit("page_view", told || location.href);
-    };
-    [...window.dataLayer].forEach(run);
-    const push = window.dataLayer.push;
-    window.dataLayer.push = function (...list) {
-      list.forEach(run);
-      return push.apply(this, list);
-    };
-    const inAddressBar = new URLSearchParams(location.search);
-    const name = ["q", "s", "search", "query", "keyword"].find((name) => inAddressBar.has(name));
-    if (name) hit("view_search_results", told || location.href, inAddressBar.get(name));
-    for (const name of ["pushState", "replaceState"]) {
-      const original = history[name];
-      history[name] = function (...args) {
-        const result = original.apply(this, args);
-        hit("page_view", location.href);
-        return result;
-      };
-    }
-    for (const name of ["popstate", "hashchange"]) addEventListener(name, () => hit("page_view", location.href));
-    addEventListener("pageshow", (event) => event.persisted && hit("page_view", location.href));
-    addEventListener("click", () => hit("click", told || location.href), true);
-  })();`;
-
-  // Answers every request to an analytics host here, with the stand-in for
-  // the tag, and keeps them all.
-  async function standIn(page) {
-    const tag = { sent: [], loads: 0 };
-    await page.route(ANALYTICS, (route) => {
-      const request = route.request();
-      const url = new URL(request.url());
-      const isTag = url.pathname === "/gtag/js";
-      if (isTag) tag.loads++;
-      const term = url.searchParams.get("ep.search_term");
-      tag.sent.push({
-        url: request.url(),
-        referer: request.headers().referer,
-        load: tag.loads,
-        n: Number(url.searchParams.get("n")),
-        hit: url.searchParams.has("en") && [url.searchParams.get("en"), url.searchParams.get("dl"), ...(term === null ? [] : [term])],
-      });
-      if (isTag) return route.fulfill({ contentType: "text/javascript", body: STAND_IN });
-      return route.fulfill({ status: 204, body: "" });
-    });
-    // The hits of this page load (the stand-in numbers them), once hit
-    // number `last` has arrived and none before it is missing.
-    tag.hitsUpTo = async (last) => {
-      const hits = () => tag.sent.filter((request) => request.hit && request.load === tag.loads).sort((a, b) => a.n - b.n);
-      await expect.poll(() => hits().map((request) => request.n), { message: "hits" }).toEqual(Array.from({ length: last }, (_, i) => i + 1));
-      return hits().map((request) => request.hit);
-    };
-    return tag;
-  }
-
-  test("a tag that reports every address it can see is told nothing of the view", async ({ page }) => {
-    const tag = await standIn(page);
-    await page.goto("./");
-    await expect(cards(page).first()).toBeVisible();
-    await groupCounter(page, "Cards").click();
-    await searchBox(page).pressSequentially("shark");
-    await expectParams(page, { find: "shark", deck: "main" });
-    // The address the site gives the tag, and the address bar without the view.
-    const plain = PLAIN(page);
-    const bare = new URL("./", page.url()).href;
-
-    // Accepted on a view with a search and a filter: one page view, of the
-    // plain address, and no search.
-    await accept(page).click();
-    expect(await tag.hitsUpTo(1)).toEqual([["page_view", plain]]);
-
-    // A filter changes the address, and the tag hears of no page view.
-    await forageCounter(page).click();
-    await expectParams(page, { find: "shark", deck: "main,forage" });
-    // The page is shown again from the back/forward cache: the tag reports
-    // the address bar, which is without the view for that moment and holds
-    // it again right after.
-    await comeBack(page);
-    expect(await tag.hitsUpTo(3)).toEqual([["page_view", plain], ["click", plain], ["page_view", bare]]);
-    await expectParams(page, { find: "shark", deck: "main,forage" });
-    // Back and Forward go the same steps as without it, and the tag hears
-    // of none; what it reports otherwise has the plain address.
-    await page.goBack();
-    await expectParams(page, { find: "shark", deck: "main" });
-    await page.goBack();
-    await expectParams(page, {});
-    await page.goForward();
-    await expectParams(page, { find: "shark", deck: "main" });
-    await page.locator(".site-note span").first().click();
-    expect(await tag.hitsUpTo(4)).toEqual([["page_view", plain], ["click", plain], ["page_view", bare], ["click", plain]]);
-
-    // A reload of the address with the search and the filter, the answer
-    // stored: again one page view of the plain address, and no search.
-    await pageAtRest(page);
-    await page.reload();
-    await expect(searchBox(page)).toHaveValue("shark");
-    await expectParams(page, { find: "shark", deck: "main" });
-    await expect.poll(() => tag.loads, { message: "requests for the tag" }).toBe(2);
-    expect(await tag.hitsUpTo(1)).toEqual([["page_view", plain]]);
-
-    // An old link, the answer stored: the address says `find` before the
-    // tag starts, so it finds no search there either.
-    await pageAtRest(page);
-    await page.goto("./?q=shark&zone=twilight");
-    await expect(searchBox(page)).toHaveValue("shark");
-    await expect.poll(() => tag.loads, { message: "requests for the tag" }).toBe(3);
-    expect(await tag.hitsUpTo(1)).toEqual([["page_view", plain]]);
-    expect(new URL(page.url()).search).toBe("?find=shark&zone=twilight");
-
-    // Nothing the browser sent to an analytics host, in its address or as
-    // its referrer, holds a word of the view.
-    expect(tag.sent).toHaveLength(9);
-    for (const request of tag.sent) {
-      expect(decodeURIComponent(request.url)).not.toMatch(/shark|find|deck|forage|zone|twilight/);
-      expect(request.referer).toBe(`${new URL(page.url()).origin}/`);
-    }
-
-    // The stand-in does report what it is shown. A change of the address
-    // through the method it wrapped:
-    await page.evaluate(() => window.history.pushState(null, "", "?seen=yes"));
-    expect(await tag.hitsUpTo(2)).toEqual([["page_view", plain], ["page_view", page.url()]]);
-    expect(page.url()).toContain("?seen=yes");
-    // And a search in the address bar. `query` is one of the names Google's
-    // tag reads and is not a parameter of this site's view: the list is the
-    // full one, the parameter stays, and the tag reports it as it did
-    // before the view was kept in the address.
-    await pageAtRest(page);
-    await page.goto("./?query=shark");
-    await expect(cards(page)).toHaveCount(30);
-    await expect(searchBox(page)).toHaveValue("");
-    await expect.poll(() => tag.loads, { message: "requests for the tag" }).toBe(4);
-    expect(await tag.hitsUpTo(2)).toEqual([["page_view", `${plain}?query=shark`], ["view_search_results", `${plain}?query=shark`, "shark"]]);
-    expect(new URL(page.url()).search).toBe("?query=shark");
-    expect(page.problems.consoleErrors).toEqual([]);
-    expect(page.problems.ownFailures).toEqual([]);
-  });
-
-  for (const how of REFUSALS) {
-    test(`while the browser refuses to put an old link right, the tag is not asked for (${how})`, async ({ page }) => {
-      await refusing(page, how);
-      await page.addInitScript(() => (window.refuseHistory = true));
-      await acceptedEarlier(page);
-      const tag = await standIn(page);
-      // The page's timers are Playwright's, so the next ten seconds of
-      // them can be run at once.
-      await page.clock.install();
-      await page.goto("./?q=shark&zone=twilight");
-      // The list is the link's, and the address still names the search `q`.
-      await expect(searchBox(page)).toHaveValue("shark");
-      await expect(groupCounter(page, "Cards")).toHaveText("26");
-      await runLaterTimers(page);
-      expect(params(page)).toEqual({ q: "shark", zone: "twilight" });
-      expect(tag.sent).toEqual([]);
-      expect(await page.evaluate(() => typeof window.gtag)).toBe("undefined");
-      // Once the browser allows it the address says `find`, and only then
-      // is the tag asked for. It finds no search.
-      await page.evaluate(() => (window.refuseHistory = false));
-      await page.clock.runFor(1000);
-      await expectParams(page, { find: "shark", zone: "twilight" });
-      await expect.poll(() => tag.loads, { message: "requests for the tag" }).toBe(1);
-      expect(await tag.hitsUpTo(1)).toEqual([["page_view", PLAIN(page)]]);
-      expect(page.problems.consoleErrors).toEqual([]);
-    });
-
-    test(`a page shown again while the browser refuses to change the address is kept from the tag (${how})`, async ({ page }) => {
-      await refusing(page, how);
-      const tag = await standIn(page);
-      await page.goto("./?zone=twilight");
-      await expect(cards(page).first()).toBeVisible();
-      const plain = PLAIN(page);
-      await accept(page).click();
-      expect(await tag.hitsUpTo(1)).toEqual([["page_view", plain]]);
-      // The address cannot be shown without the view, so the tag is not
-      // shown the event: its next hit is the click after it.
-      await page.evaluate(() => (window.refuseHistory = true));
-      await comeBack(page);
-      await page.locator(".site-note span").first().click();
-      expect(await tag.hitsUpTo(2)).toEqual([["page_view", plain], ["click", plain]]);
-      expect(params(page)).toEqual({ zone: "twilight" });
-      expect(page.problems.consoleErrors).toEqual([]);
-    });
-  }
-
+// The sister sites share this site's host, so a link to one would hand it
+// this page's whole address as the referrer. While the address holds a
+// view, the links name the site alone (src/App.js).
+test.describe("the links to the sister sites and the view", () => {
   test("a link to a sister site names only the site as referrer while the address holds a view", async ({ page }) => {
     await page.goto("./");
     await expect(cards(page).first()).toBeVisible();

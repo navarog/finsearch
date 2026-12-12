@@ -4,13 +4,12 @@
 //
 // A choice is a pick in the picker or a press on a button of the first
 // visit's line; "English" is a choice like any other. It is kept in
-// localStorage under a key per site, beside the answer to the question
-// about analytics, and under that question's rule: nothing is kept, and
-// nothing kept is read, until the question has an answer. A pick made
-// before the answer is held for this page view (the view writes it into
-// the address meanwhile, src/search/useViewInAddress.js) and is kept when
-// the answer comes, whichever it is. A language the site showed by itself
-// is not a choice and is never kept, and neither is one a link names.
+// localStorage under a key per site (the card searches share one host),
+// from the moment the visitor makes it, and what is kept is read each time
+// the page loads. The visitor asked for it, so nothing is asked of them
+// first. A language the site showed by itself is not a choice and is never
+// kept, and neither is one a link names: a first visit without a choice
+// writes nothing.
 //
 // A site whose page does not say that it has languages (SWITCH in
 // languages.mjs) does none of this: no list is asked for, the browser's
@@ -18,8 +17,7 @@
 //
 // The same file in wyrmsearch, finsearch and expeditions
 // (test/i18n.test.mjs pins its checksum).
-import { useEffect, useSyncExternalStore } from "react";
-import { getState as analyticsAnswer, subscribe as onAnalyticsAnswer } from "../consent/consent";
+import { useSyncExternalStore } from "react";
 import { ENGLISH, languageCode } from "./i18n.mjs";
 import { siteLanguages } from "./language";
 import { SWITCH, listOf, visitorOf } from "./languages.mjs";
@@ -27,17 +25,12 @@ import { SWITCH, listOf, visitorOf } from "./languages.mjs";
 /** Whether the page says the site has languages besides English. */
 export const MORE = document.querySelector(`meta[name="${SWITCH}"]`)?.getAttribute("content") === "on";
 
-const NOBODY = Object.freeze({ known: !MORE, list: [], browser: [], chosen: null, followed: null, offered: null, own: ENGLISH, pick: null });
+const NOBODY = Object.freeze({ known: !MORE, list: [], browser: [], chosen: null, followed: null, offered: null, own: ENGLISH });
 
 let site = null;
 // The site's languages, once the list has arrived; an empty list when it
 // did not.
 let list = null;
-// Whether the page has been drawn once: only then has the question about
-// analytics read its stored answer.
-let drawn = false;
-// A pick of this page view that could not be kept yet.
-let pick = null;
 // A choice of this page view, for the rest of it when the browser refuses
 // to keep anything.
 let chosenNow = null;
@@ -45,9 +38,7 @@ let state = NOBODY;
 const listeners = new Set();
 
 const key = () => `${site}.language`;
-const answered = () => analyticsAnswer().choice !== null;
 
-// Only ever called once the question is answered.
 function readKept() {
   if (chosenNow) return chosenNow;
   try {
@@ -83,17 +74,9 @@ const same = (a, b) => Object.keys(a).every((name) => a[name] === b[name]);
 // Works out what is known now, and tells whoever listens when it changed.
 function look() {
   if (!MORE || !site) return;
-  const isAnswered = answered();
-  // The answer has come: the pick of this page view is kept.
-  if (isAnswered && pick) {
-    keep(pick);
-    pick = null;
-  }
-  const known = !!list && drawn;
+  const known = !!list;
   const wanted = browserLanguages();
-  const next = known
-    ? { known, list, browser: wanted, pick, ...visitorOf({ list, browser: wanted, answered: isAnswered, stored: isAnswered ? readKept() : null }) }
-    : { ...NOBODY, known: false, pick };
+  const next = known ? { known, list, browser: wanted, ...visitorOf({ list, browser: wanted, stored: readKept() }) } : { ...NOBODY, known: false };
   if (same(next, state)) return;
   state = next;
   listeners.forEach((fn) => fn());
@@ -105,7 +88,6 @@ export function keepLanguageFor(siteId) {
   if (site) return;
   site = siteId;
   if (!MORE) return;
-  onAnalyticsAnswer(look);
   siteLanguages().then(
     (all) => {
       list = listOf(all);
@@ -119,20 +101,10 @@ export function keepLanguageFor(siteId) {
   );
 }
 
-/** The visitor chose `code`. It is kept at once where the question about
- * analytics is answered, and held for the answer where it is not. */
+/** The visitor chose `code`: it is kept at once. */
 export function chooseLanguage(code) {
   if (!MORE || !site) return;
-  if (answered()) keep(code);
-  else pick = code;
-  look();
-}
-
-/** The pick that is held for the answer is dropped: the visitor went back
- * to a view that does not show it. */
-export function dropPick() {
-  if (!pick) return;
-  pick = null;
+  keep(code);
   look();
 }
 
@@ -148,17 +120,10 @@ const getState = () => state;
 
 /**
  * What the site knows of the visitor (see visitorOf in languages.mjs), with
- * `known`: whether it is known yet (the list has arrived and the page was
- * drawn once), `list`: the site's languages, `browser`: the browser's, and
- * `pick`: a choice that is held until the question about analytics is
- * answered. On a site with no languages besides English it is nobody, for
- * good.
+ * `known`: whether it is known yet (the list has arrived), `list`: the
+ * site's languages, and `browser`: the browser's. On a site with no
+ * languages besides English it is nobody, for good.
  */
 export function useVisitor() {
-  const visitor = useSyncExternalStore(subscribe, getState);
-  useEffect(() => {
-    drawn = true;
-    look();
-  }, []);
-  return visitor;
+  return useSyncExternalStore(subscribe, getState);
 }
