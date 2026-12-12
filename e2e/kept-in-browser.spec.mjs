@@ -47,17 +47,19 @@ async function open(page, address = "./") {
 }
 
 /**
- * Further down the list: scrolls to the end of what is drawn and waits until
- * the list has grown by its next cards (or stands at its end, where the
- * footer is drawn), and then for their pictures. The list grows a moment
- * after the scroll, not with it, so a walk that only waited for the page to
- * rest could open its next address while the new cards' pictures were still
- * on their way, and the browser cuts those off.
+ * Further down the list: scrolls once to the end of what is drawn, then only
+ * looks until the list has grown by its next cards (or stands at its end,
+ * where the footer is drawn), and then waits for their pictures. The list
+ * grows a moment after the scroll, not with it, so a walk that only waited
+ * for the page to rest could open its next address while the new cards'
+ * pictures were still on their way, and the browser cuts those off. One
+ * scroll and no more: a scroll made again once the cards are there moves the
+ * page further and calls for cards that no look here waits for.
  */
 async function further(page) {
   const before = await entries(page).count();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(async () => {
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const grown = (await entries(page).count()) > before;
     const atItsEnd = (await page.getByRole("contentinfo").count()) > 0;
     expect(grown || atItsEnd, "the list grows by its next cards, or stands at its end").toBe(true);

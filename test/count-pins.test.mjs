@@ -23,7 +23,7 @@ const SHARED = {
   "test/what-is-counted.test.mjs": "4ed7386ee78db025ab42395de2ba9a3f7063583335e08d6a47cf44cf20b447e6",
   // What the site keeps in a browser.
   "e2e/kept.mjs": "f9fa1e21605b428770b861b44201f08d80ca4e121e91ef541bf80fc0f9ce4861",
-  "e2e/kept-in-browser.spec.mjs": "e8c600892baab669bc567ff444f8ab1a4b2084eb958e09554c674fae81c26cd1",
+  "e2e/kept-in-browser.spec.mjs": "63e40114424dcded04bbb81b0a00ee53bb8138bde58ce1a1b23662022b3cf0dc",
   // What is left of the time with Google Analytics.
   "src/leftovers/leftovers.mjs": "936232952165f9626bcac3ae39544736148e6fd1dabab41ac4816b44af17e3a4",
   "e2e/leftovers.spec.mjs": "eb2b753d581002082775003e40168278e3862a7469fa7eca792e3cf58cd78392",
