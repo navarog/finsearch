@@ -9,6 +9,14 @@ import FlexSearch from "flexsearch";
 const searchKeywords = (card) =>
   card.keywords ?? (card.group === "forage" ? "forage fish forager ocean mat" : "");
 
+// How many matches the index is asked for: more than the site will ever
+// have entries, which is every match. Asked for no number, FlexSearch hands
+// back at most 100 for each text it reads of an entry, the ones where the
+// text typed stands earliest, and the site has more entries than that: a
+// short text or a common word ("fish") then left entries out of the list,
+// and nothing on the page said so.
+const EVERY_MATCH = 100000;
+
 /** Indexes `cards` and returns a function from a query to the matching ids. */
 export function textSearch(cards) {
   const cardIndex = FlexSearch.Document({
@@ -26,7 +34,7 @@ export function textSearch(cards) {
   return (text) => [
     ...new Set(
       cardIndex
-        .search(text)
+        .search(text, { limit: EVERY_MATCH })
         .reduce((acc, item) => [...acc, ...item.result], [])
     ),
   ];
