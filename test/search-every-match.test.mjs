@@ -35,21 +35,27 @@ for (const [what, text] of [
   });
 }
 
-test("150 made-up entries that all hold one word are all found", () => {
-  const entries = Array.from({ length: 150 }, (_, i) => ({
-    id: i + 1,
-    name: `Made-up Fish ${i + 1}`,
-    latin: "Piscis fictus",
-    ability: "Draw a card, then tuck one",
-  }));
-  const all = entries.map((entry) => entry.id);
-  const find = textSearch(entries);
-  // In the name, in the latin name and in the ability.
-  assert.deepEqual(ascending(find("fish")), all);
-  assert.deepEqual(ascending(find("fictus")), all);
-  assert.deepEqual(ascending(find("tuck")), all);
-  // A text of two words, which the index puts together another way.
-  assert.deepEqual(ascending(find("made fish")), all);
-  // And one of them alone, by its number.
-  assert.deepEqual(find("150"), [150]);
-});
+// Made-up entries that all hold one word. 150 is more than the index hands
+// back unasked. 1000 is far more than one text of the site's entries has
+// matches today: a number that is asked for and is too small (200, say)
+// would pass every test above and cut the list of a site with more entries.
+for (const count of [150, 1000]) {
+  test(`${count} made-up entries that all hold one word are all found`, () => {
+    const entries = Array.from({ length: count }, (_, i) => ({
+      id: i + 1,
+      name: `Made-up Fish ${i + 1}`,
+      latin: "Piscis fictus",
+      ability: "Draw a card, then tuck one",
+    }));
+    const all = entries.map((entry) => entry.id);
+    const find = textSearch(entries);
+    // In the name, in the latin name and in the ability.
+    assert.deepEqual(ascending(find("fish")), all);
+    assert.deepEqual(ascending(find("fictus")), all);
+    assert.deepEqual(ascending(find("tuck")), all);
+    // A text of two words, which the index puts together another way.
+    assert.deepEqual(ascending(find("made fish")), all);
+    // And one of them alone, by its number.
+    assert.deepEqual(find(String(count)), [count]);
+  });
+}

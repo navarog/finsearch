@@ -240,7 +240,11 @@ UPDATE_TYPO_SNAPSHOT=1 npm run test:data  # re-record test/fixtures/typo-measure
 and read the diff of those two files: it shows what the data change did to
 the search. The test itself, the same in the three repos, does not change.
 
-`test/search-every-match.test.mjs` and `e2e/search-every-match.spec.mjs` check that a text search lists every entry that matches, also for a short text or a common word that stands in more than 100 entries, which is as many as the index hands back for each text it reads of an entry unless it is asked for more.
+`test/search-every-match.test.mjs` and `e2e/search-every-match.spec.mjs`
+check that a text search lists every entry that matches, also for a short
+text or a common word that stands in more than 100 entries, which is as many
+as the index hands back for each text it reads of an entry unless it is
+asked for more.
 
 `e2e/readable-text.spec.mjs` checks that the search panel's own text can be
 read: the field's label while the field is in use, and every label and button
