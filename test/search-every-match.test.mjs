@@ -36,9 +36,9 @@ for (const [what, text] of [
 }
 
 // Made-up entries that all hold one word. 150 is more than the index hands
-// back unasked. 1000 is far more than one text of the site's entries has
-// matches today: a number that is asked for and is too small (200, say)
-// would pass every test above and cut the list of a site with more entries.
+// back unasked. 1000 is far more than the site has entries: a number that
+// is asked for and is too small (200, say) passes every test above and can
+// still leave entries out of a list.
 for (const count of [150, 1000]) {
   test(`${count} made-up entries that all hold one word are all found`, () => {
     const entries = Array.from({ length: count }, (_, i) => ({
