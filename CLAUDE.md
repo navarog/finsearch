@@ -171,6 +171,7 @@ The icon tokens in the data, `[Discard]` in particular, are right as they stand:
 - `src/suggest/suggest.mjs` is the matcher: wingsearch's edit distance over runs of words of each fish's name (not the latin name), six guesses chosen from the closest sixty after the panel's filters; the six closest with rulings are chosen apart, as `guessIdsWithRulings`, which App uses for the "Has rulings" switch and its count. `SuggestionNote.jsx` draws the note; App shows it above the cards
 - `src/suggest/` and `scripts/typo-fixture.mjs` are the same in wyrmsearch, finsearch and expeditions; `test/typo-search.test.mjs` pins their checksums, measures the typo set in `test/fixtures/typo-search.json` and checks the control queries against `test/fixtures/typo-controls.json`, with the counts in `test/fixtures/typo-measured.json`. After an intended change to the card data, and only in that commit, run `node scripts/typo-fixture.mjs` and `UPDATE_TYPO_SNAPSHOT=1 npm run test:data`, and check the diff of the two fixtures (README, "Testing"). Never re-record them in a commit that changes the search code
 - The text index is in `src/search/textSearch.mjs`, so the test runs the same search in Node
+- The text search asks the index for every match (`EVERY_MATCH` in `src/search/textSearch.mjs`): asked for no number, FlexSearch hands back at most 100 matches for each text it reads of an entry, and a short text or a common word then left entries out of the list; `test/search-every-match.test.mjs` and `e2e/search-every-match.spec.mjs` hold it
 
 ## Google Analytics, taken out
 
