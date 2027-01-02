@@ -38,6 +38,8 @@ const entries = (page) => page.locator(".cards-container > *");
 const searchBox = (page) => page.locator(".search-container input").first();
 const chips = (page) => page.locator(".kind-chip");
 const showAll = (page) => page.locator(".kinds-shown .kinds-button");
+/** What the list shows now: the text of each entry drawn, in the list's order. */
+const drawn = (page) => entries(page).allTextContents();
 const expectLanguage = (page, code) => expect(page.locator("html")).toHaveAttribute("lang", new RegExp(`^${code}$`, "i"));
 
 async function open(page, address = "./") {
@@ -183,6 +185,8 @@ test.describe("on the published site, where every load is counted", () => {
   test("the cards, and what opens on one, leave nothing", async ({ page }) => {
     const hosts = hostsOf(page);
     await open(page);
+    // The list as a visit first draws it, with every kind in it.
+    const whole = await drawn(page);
     for (const find of site.finds) {
       await searchBox(page).fill(find);
       await expect(entries(page).first()).toBeVisible();
@@ -194,6 +198,17 @@ test.describe("on the published site, where every load is counted", () => {
       await expect(entries(page).first()).toBeVisible();
       await pageAtRest(page);
       if (await showAll(page).count()) await showAll(page).first().click();
+      // The page answers "Show all" in two steps: the line under the chips
+      // changes with the click, and the list is drawn anew a moment later
+      // (17 to 44 ms after the click on the three sites, measured on 2 Jan
+      // 2027). Until then the cards of the one kind are still on the page.
+      // Without this wait the walk took what opens on a card from one of
+      // them, and that card left the page before the walk had scrolled to
+      // it ("Element is not attached to the DOM"): on finsearch, where the
+      // forage fish have rulings, in 260 of 300 runs with one worker and in
+      // 165 of 300 with four. So the walk goes on once the list is the
+      // whole list again.
+      await expect.poll(() => drawn(page), { message: "the list with every kind in it again, as it was first drawn" }).toEqual(whole);
     }
     for (const { name, button, opened, then } of site.opens) {
       const mark = page.locator(button).first();
