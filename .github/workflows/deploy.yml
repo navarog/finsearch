@@ -96,10 +96,14 @@ jobs:
   # ci. No test of it took longer than 17 seconds; its tests took 12m 57s between them,
   # where the first shard's 271 took 8m 7s.
   #
-  # Expected with four, from the times of that run's tests, and not measured on GitHub
-  # yet: about five and a half minutes for the second shard's job, which is the slowest,
-  # and three and a half to four and a half for the others. With five the slowest was
-  # expected to take about four and a half.
+  # Expected with four, and not measured on GitHub yet: about five and a half minutes for
+  # the second shard's job, which is the slowest, and three and a half to four and a half
+  # for the others. With five the slowest was expected to take about four and a half.
+  # The tests' times are that run's own where its logs were read (the first and the
+  # second shard's, which held every test at the desktop's size and a third of those at
+  # the phone's); the other tests were timed on another machine and their times
+  # multiplied by 2, which is how much longer the tests that were timed on both took on
+  # GitHub.
   #
   # GitHub's machines differ (the run of 8 Dec 2026 had 18 tests fewer than the one of
   # 9 Dec and took 6m 34s over its browser tests where that one took 11m 10s), and every
